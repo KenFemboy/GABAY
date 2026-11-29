@@ -33,6 +33,7 @@ export const PROFILE_TABS = [
   { key: 'ilaw', label: 'ILAW' },
   { key: 'progress', label: 'Progress' },
   { key: 'evaluations', label: 'Evaluations' },
+  { key: 'history', label: 'History' },
 ]
 
 export const LEARNER_READER_ROLES = [ROLES.SNED_COORDINATOR, ROLES.SCHOOL_HEAD, ROLES.TEACHER]

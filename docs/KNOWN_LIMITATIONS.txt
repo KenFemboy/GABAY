@@ -1,6 +1,6 @@
 GABAY - Known limitations and follow-ups
 =========================================
-Stages 3 to 13. Last updated 2026-11-29.
+Stages 3 to 14. Last updated 2026-11-29.
 
 This file is a to-do list for later. Each item says what the limit is and, where there is one,
 what to do about it. Update the file when an item is fixed or a new limit is found.
@@ -56,8 +56,7 @@ Other
   development.
 - A missing field now gives the message "This field is required." on EVERY endpoint, including
   users, not only on learner endpoints.
-- AUDIT LOGGING IS NOT DONE YET (planned for Stage 14). Nothing records who viewed or edited a
-  learner. Add it in learner_service.get_visible_learner and learner_service.update_learner.
+- (Stage 14) Audit logging is now done for this module. See STAGE 14 below.
 
 
 -------------------------------------------------------------------------------
@@ -153,9 +152,7 @@ Configuration and security
 - The learner profile only counts assessments in its summary if app/services/assessment_service.py
   has been imported. The API always imports it (through the assessments router), but a
   standalone script may not.
-- AUDIT LOGGING IS NOT DONE YET (planned for Stage 14). Nothing records uploads, downloads or
-  removals. Add it in assessment_service: get_visible_assessment, upload_document,
-  delete_document, change_status and document_signed_url.
+- (Stage 14) Audit logging is now done for this module. See STAGE 14 below.
 
 
 -------------------------------------------------------------------------------
@@ -226,8 +223,7 @@ Security and privacy
   fields, and is protected only by database access controls. It is never written to logs.
 - The worker needs the same DATABASE_URL and storage settings as the API (including
   SUPABASE_SERVICE_ROLE_KEY when using Supabase).
-- AUDIT LOGGING IS NOT DONE YET (Stage 14). Nothing records who started processing or who
-  corrected the text, beyond reviewed_by on each page.
+- (Stage 14) Audit logging is now done for this module. See STAGE 14 below.
 
 
 -------------------------------------------------------------------------------
@@ -280,8 +276,7 @@ Versions and approval
 - Approved and superseded versions are never deleted. Removing the document or deleting the
   assessment deletes its versions (ON DELETE CASCADE).
 - Only the SNED Coordinator can approve. Teachers can run extraction and edit drafts.
-- AUDIT LOGGING IS NOT DONE YET (Stage 14). Beyond created_by and approved_by on each
-  version, nothing records who edited which finding.
+- (Stage 14) Audit logging is now done for this module. See STAGE 14 below.
 
 
 -------------------------------------------------------------------------------
@@ -327,8 +322,7 @@ Versioning and status
   deactivated. A skill that goals use cannot be moved to another domain.
 - Domain codes cannot be changed, because extraction findings use the same codes.
 - There is no CSV import or export for goals yet.
-- AUDIT LOGGING IS NOT DONE YET (Stage 14). Each version records who created it, but nothing
-  records who activated or archived a goal.
+- (Stage 14) Audit logging is now done for this module. See STAGE 14 below.
 - (Stage 8) Goal vectors moved from bytes to a pgvector column in migration 0008. Find similar
   now uses the same pgvector search as matching.
 
@@ -384,8 +378,7 @@ Behaviour to know
   behavior) matches in one of them only, unless the domain filter is switched off.
 - The model runs inside the API process for matching runs and Find similar. The first run
   after a restart takes a few seconds to load it.
-- AUDIT LOGGING IS NOT DONE YET (Stage 14). Each recommendation records who decided and when.
-  Nothing else is logged.
+- (Stage 14) Audit logging is now done for this module. See STAGE 14 below.
 
 
 -------------------------------------------------------------------------------
@@ -432,8 +425,7 @@ Validation limits
 - Team members are free text (name and role), not linked user accounts. "Responsible staff" on
   goals is also free text.
 - Progress monitoring against the review dates is a later stage.
-- AUDIT LOGGING IS NOT DONE YET (Stage 14). Each version records who created and who finalized
-  it. Edits to drafts are not logged.
+- (Stage 14) Audit logging is now done for this module. See STAGE 14 below.
 
 
 -------------------------------------------------------------------------------
@@ -476,8 +468,7 @@ Other
   the teacher who created them.
 - Progress scoring per goal (using the confirmed links and the learner's response) is not built
   yet. ilaw_alignment_service.entries_for_goal() is ready for it.
-- AUDIT LOGGING IS NOT DONE YET (Stage 14). Each link records who decided and when. Entry edits
-  and deletions are not logged.
+- (Stage 14) Audit logging is now done for this module. See STAGE 14 below.
 
 
 -------------------------------------------------------------------------------
@@ -521,8 +512,7 @@ Data entry
 - Records stay linked to the IEP version they were made under. After an amendment, the charts
   of the new version start without the old data points (the goals are new copies).
 - There is no CSV export of progress data yet.
-- AUDIT LOGGING IS NOT DONE YET (Stage 14). Records keep who created them, but edits and
-  deletions are not logged.
+- (Stage 14) Audit logging is now done for this module. See STAGE 14 below.
 
 
 -------------------------------------------------------------------------------
@@ -578,8 +568,7 @@ Rules and scope
 - Prompt versions are files (app/prompts/year_end_evaluation/v1.md). Never edit a released
   version: add v2.md and bump YEAR_END_PROMPT_VERSION in app/prompts/__init__.py.
 - No DOCX/PDF export of evaluations yet.
-- AUDIT LOGGING IS NOT DONE YET (Stage 14). Each evaluation records who created and who
-  finalized it, plus the full AI provenance. Edits are not logged.
+- (Stage 14) Audit logging is now done for this module. See STAGE 14 below.
 
 
 -------------------------------------------------------------------------------
@@ -618,6 +607,77 @@ Other
 - No CSV/PDF export of analytics yet.
 - The analytics are computed on request. With many learners, goal statuses take longer,
   because each goal's status is calculated. That is fine at school size.
+
+
+-------------------------------------------------------------------------------
+STAGE 14 - AUDIT LOGGING AND SECURITY
+-------------------------------------------------------------------------------
+
+Not yet confirmed or checked
+- The privacy notice, retention policy and backup procedure (docs\PRIVACY_NOTICE.md,
+  RETENTION_POLICY.md, BACKUP_PROCEDURE.md) are DRAFTS. The school's Data Protection Officer
+  must review them. Items marked [to confirm] need decisions: learner-record retention
+  periods, the legal basis wording, the OpenAI data processing agreement, the breach
+  notification deadline, and the reply time for data-subject requests.
+- The Audit log page and the History panels have not been clicked through in a browser. The
+  automated tests check the API, not the layout.
+- Backup and restore were tested once on the development database (2026-11-29). The nightly
+  Task Scheduler job and the off-site copy are not set up yet.
+
+What is logged, and what is not
+- Sensitive READS logged: learner profile (the summary call the profile page makes), document
+  preview/download (when the signed link is made), OCR text, IEP DOCX download, AI evidence
+  preview, analytics drill-down lists, audit CSV export. NOT logged: list pages, dashboards,
+  charts, the plain GET of a single learner/IEP/evaluation, timelines and goal-bank browsing.
+  Opening the IEP builder or an evaluation therefore leaves no "viewed" row by itself.
+- The profile view is logged at most once per user and learner every 5 minutes, because the
+  page re-fetches the summary after every change.
+- Edits log field NAMES and status changes (from -> to), never old or new values. The audit log
+  shows THAT the IEP accommodations changed, not what they said. Earlier values of finalized
+  records are kept by versioning (IEP versions, goal versions, extraction versions), but draft
+  edits are not reconstructable.
+- Failed sign-ins record the email that was tried (so attacks on one account can be seen). A
+  mistyped email therefore appears in the log.
+- Document uploads log extension, type, size and a checksum prefix, but NOT the file name,
+  because file names often contain the learner's name.
+- AI fallback: for "AI service unavailable" errors (rate limit, timeout, HTTP status) the
+  message is logged. For "draft failed the checks" only the code is logged, because those
+  messages may quote the model's output.
+- The background worker (OCR jobs, goal re-indexing) writes no audit rows. Queuing OCR is
+  logged as the user's action (ocr.process); the job outcome is visible on the assessment.
+- Changes made directly in the database or by scripts (seed scripts, create_admin,
+  reindex_goals) are not audit-logged.
+
+Integrity and limits
+- Audit rows are written right after the change commits (most services commit their own
+  change). A failed or rejected change leaves no audit row. If the server crashed in the
+  instant between the two commits, a change could exist without its audit row. The reverse
+  cannot happen.
+- Triggers stop UPDATE/DELETE/TRUNCATE, but a database superuser can still drop the trigger.
+  Revoke the app role's rights and keep superuser credentials separate
+  (BACKUP_PROCEDURE.md section 6). There is no hash chain or external write-once copy, so
+  tampering by a superuser would not be detectable.
+- "Keep forever" means the table only grows. The size is small, but the viewer filters run on
+  plain indexes. With hundreds of thousands of rows, consider date partitioning.
+- `alembic downgrade` below 0013 DROPS the audit log. Never downgrade a real database.
+- IP addresses come from the TCP connection unless TRUST_PROXY_HEADERS=true. Behind a reverse
+  proxy without that setting, every row shows the proxy's IP.
+- The History panels do not refresh by themselves after an action on the same page. Use
+  "Refresh".
+- History for an entity type shows that record's own events only. The assessment history does
+  not include its extraction versions' events (the learner History tab shows everything).
+- There is no automatic disposal of learner records yet (RETENTION_POLICY.md, "How disposal
+  works today").
+
+Security hardening done in this stage
+- Security headers (nosniff, no-referrer, frame-ancestors / X-Frame-Options, no-store).
+- App log redaction of tokens, JWTs, sk- keys, password=... and database URL passwords, for both
+  the API and the worker. The 24 existing log calls were reviewed: none prints request bodies,
+  OCR text or keys. The Supabase error body log was shortened to 200 characters.
+- Failed sign-in responses are identical for unknown emails and wrong passwords (tested).
+- Not done: rate limiting or lockout after repeated failed sign-ins, MFA, a Content Security
+  Policy for the frontend itself (that belongs in the web server or hosting configuration), and
+  HTTPS/HSTS (that belongs in the reverse proxy).
 
 
 -------------------------------------------------------------------------------

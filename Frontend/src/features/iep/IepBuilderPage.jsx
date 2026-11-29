@@ -21,6 +21,7 @@ import {
 import { getLearner } from '../../api/learnersApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
+import HistoryPanel from '../../shared/components/HistoryPanel'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { DOMAIN_LABELS, FINDING_CATEGORIES, FINDING_DOMAINS } from '../assessments/constants'
@@ -488,6 +489,7 @@ function IepBuilder({ learnerId, iepId }) {
           )}
         </aside>
       </div>
+      <HistoryPanel entityId={iep.id} entityType="iep" key={iep.id} title="IEP history" />
     </div>
   )
 }

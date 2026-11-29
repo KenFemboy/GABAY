@@ -6,6 +6,8 @@ import ChangePasswordPage from '../features/auth/ChangePasswordPage'
 import LoginPage from '../features/auth/LoginPage'
 import AnalysisPage from '../features/assessments/AnalysisPage'
 import AnalyticsPage from '../features/analytics/AnalyticsPage'
+import AuditPage from '../features/audit/AuditPage'
+import { AUDIT_ROLES } from '../features/audit/format'
 import { ANALYTICS_ROLES } from '../features/analytics/constants'
 import DrilldownPage from '../features/analytics/DrilldownPage'
 import OcrReviewPage from '../features/assessments/OcrReviewPage'
@@ -58,6 +60,10 @@ export default function Routes() {
 
           <Route element={<ProtectedRoute roles={GOAL_READER_ROLES} />}>
             <Route element={<GoalBankPage />} path="/goals" />
+          </Route>
+
+          <Route element={<ProtectedRoute roles={AUDIT_ROLES} />}>
+            <Route element={<AuditPage />} path="/admin/audit" />
           </Route>
 
           <Route element={<ProtectedRoute roles={[ROLES.SYSTEM_ADMIN]} />}>

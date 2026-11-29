@@ -564,6 +564,60 @@ Endpoints:
 - `GET /api/analytics/overview`, `GET /api/analytics/activity`, `GET /api/analytics/drilldown`
   (query: `school_year`, `grade`, `section`, `from`, `to`, `metric`, `value`)
 
+## Security and audit log
+
+**Audit log:** every security-relevant event is written to the append-only `audit_logs`
+table through one helper (`Backend/app/services/audit.py`):
+- **sign-in:** sign-in, failed sign-in (with the email tried), sign-out, password change;
+- **accounts:** user created or updated (field names, role and status changes), password reset;
+- **sensitive views:** opening a learner profile, document preview or download, viewing OCR
+  text, IEP DOCX download, the AI evidence preview, analytics drill-down lists, audit CSV
+  export. Lists, dashboards and charts are not logged;
+- **changes:** create, edit and delete in every module (field *names* only, never values);
+- **approvals:** extraction approval, IEP finalize and amend, evaluation finalize;
+- **AI decisions:** goal matching runs and accept, edit or reject decisions, ILAW suggestions and
+  link decisions, AI evaluation drafts (model, prompt version, evidence hash and count, or the
+  fallback reason).
+
+Each row records who (name and role at that moment), when, what, which record and learner, the
+IP address, the browser, and a request id (also returned as the `X-Request-ID` header).
+
+**Never logged:** passwords, tokens, API keys, document or OCR text, findings, goal
+statements, notes, narratives or learner names. `audit.sanitize` drops such keys and shortens
+everything else. Tests scan every audit row produced by full workflows for leaks. Application
+logs mask bearer tokens, JWTs, `sk-` keys and passwords (`app/core/log_redaction.py`).
+
+**Cannot be edited or deleted:** database triggers reject `UPDATE`, `DELETE` and `TRUNCATE` on
+`audit_logs` (migration `0013`). ORM events refuse updates and deletes, and the API has no
+route for them. Audit records are kept forever (`docs/RETENTION_POLICY.md`).
+
+**Who sees what:**
+- **Audit log** page (`/admin/audit`): the System Admin sees everything; the SNED Coordinator
+  sees learner and record events, but not sign-ins or account changes. Filters, details and
+  CSV export are available.
+- **History** panels (learner profile tab, IEP builder, evaluation editor, OCR review, goal
+  detail) are open to anyone who can see that record. They show no IP addresses.
+
+**Security headers** on every response: `X-Content-Type-Options: nosniff`,
+`Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` with `frame-ancestors 'none'` (signed
+document links allow framing by the frontend only), and `Cache-Control: no-store` on the API.
+
+**Procedures:** [`docs/PRIVACY_NOTICE.md`](docs/PRIVACY_NOTICE.md),
+[`docs/RETENTION_POLICY.md`](docs/RETENTION_POLICY.md) and
+[`docs/BACKUP_PROCEDURE.md`](docs/BACKUP_PROCEDURE.md). These are drafts for the school's DPO.
+
+```powershell
+# Backup (database + documents) and the monthly restore test
+powershell -ExecutionPolicy Bypass -File Backend\scripts\backup.ps1 -BackupDir D:\GABAY-backups
+powershell -ExecutionPolicy Bypass -File Backend\scripts\restore.ps1 -DumpFile <dump> -TargetDatabase gabay_restore_test -Verify -DropAfterVerify
+```
+
+Endpoints:
+- `GET /api/audit` (query: `from`, `to`, `actor`, `category`, `action`, `learner_id`,
+  `entity_type`, `entity_id`, `q`, `offset`, `limit`), `GET /api/audit/options`,
+  `GET /api/audit/export.csv`: Admin and Coordinator.
+- `GET /api/audit/history?entity_type=&entity_id=`: anyone who can see the record.
+
 ## Validation
 
 ```powershell

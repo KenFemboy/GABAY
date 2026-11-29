@@ -120,7 +120,7 @@ class SupabaseStorage:
         if response.is_success:
             return
         # Body may include the bucket/key; log it server-side only.
-        logger.warning("Supabase Storage %s failed: %s %s", action, response.status_code, response.text[:500])
+        logger.warning("Supabase Storage %s failed: %s %s", action, response.status_code, response.text[:200])
         raise StorageError(f"Supabase Storage {action} failed with HTTP {response.status_code}")
 
     def save(self, key: str, data: bytes, content_type: str) -> None:

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { activateGoal, archiveGoal, deleteGoal, getGoal, updateGoal } from '../../api/goalsApi'
 import Alert from '../../shared/components/Alert'
+import HistoryPanel from '../../shared/components/HistoryPanel'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { formatTarget, GOAL_STATUS, GRADE_BAND_LABELS, METHOD_LABELS } from './constants'
@@ -130,6 +131,7 @@ export default function GoalDetail({ goalId, taxonomy, canManage, onClose, onCha
                   )}
                 </div>
               )}
+              <HistoryPanel entityId={goal.id} entityType="goal" title="Goal history" />
               <div className="space-y-2">
                 {goal.versions.map((v) => <VersionBlock current={v.id === goal.current_version.id} key={v.id} version={v} />)}
               </div>

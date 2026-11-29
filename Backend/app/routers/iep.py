@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.permissions import require_assessment_writers, require_iep_finalizers, require_learner_readers
 from app.db.session import get_db
+from app.models.audit import AuditCategory
 from app.models.iep import Iep
 from app.models.learner import Learner
 from app.models.user import User
@@ -24,7 +25,7 @@ from app.schemas.iep import (
     IssueRead,
     OrderBody,
 )
-from app.services import iep_document, iep_service, learner_service
+from app.services import audit, iep_document, iep_service, learner_service
 
 router = APIRouter(prefix="/api", tags=["iep"])
 
@@ -35,6 +36,12 @@ def _visible(db: Session, iep_id: int, user: User) -> tuple[Iep, Learner]:
     iep = iep_service.get_iep(db, iep_id)
     learner = learner_service.get_visible_learner(db, iep.learner_id, user)
     return iep, learner
+
+
+def _audit(db: Session, user: User, iep_id: int, learner_id: int, action: str, summary: str,
+           details: dict | None = None, category: AuditCategory = AuditCategory.CHANGE) -> None:
+    audit.record(db, user=user, action=action, category=category, summary=summary,
+                 entity=("iep", iep_id), learner_id=learner_id, details=details, commit=True)
 
 
 def _summary(iep: Iep) -> IepSummary:
@@ -82,6 +89,9 @@ def list_ieps(learner_id: int, db: Session = Depends(get_db), user: User = Depen
 def create_iep(learner_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     learner = learner_service.get_visible_learner(db, learner_id, user)
     iep, counts = iep_service.create_draft(db, user, learner)
+    _audit(db, user, iep.id, learner.id, "iep.create", "Started IEP draft",
+           {"version_number": iep.version_number, "school_year": iep.school_year,
+            **{k: v for k, v in counts.items() if isinstance(v, int)}})
     return ImportResult(**counts, iep=_read(iep))
 
 
@@ -93,20 +103,29 @@ def get_iep(iep_id: int, db: Session = Depends(get_db), user: User = Depends(req
 @router.patch("/ieps/{iep_id}", response_model=IepRead)
 def update_iep(iep_id: int, payload: IepUpdate, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     iep, _ = _visible(db, iep_id, user)
-    return _read(iep_service.update_iep(db, iep, _changes(payload)))
+    changes = _changes(payload)
+    fields = audit.changed_fields(iep, changes)
+    iep = iep_service.update_iep(db, iep, changes)
+    if fields:
+        _audit(db, user, iep.id, iep.learner_id, "iep.update", "Edited IEP details", {"fields": fields})
+    return _read(iep)
 
 
 @router.post("/ieps/{iep_id}/import", response_model=ImportResult)
 def reimport(iep_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     iep, _ = _visible(db, iep_id, user)
     counts = iep_service.import_sources(db, iep)
+    _audit(db, user, iep.id, iep.learner_id, "iep.import", "Re-imported findings and goals",
+           {k: v for k, v in counts.items() if isinstance(v, int)})
     return ImportResult(**counts, iep=_read(iep))
 
 
 @router.delete("/ieps/{iep_id}", status_code=status.HTTP_204_NO_CONTENT)
 def discard(iep_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     iep, _ = _visible(db, iep_id, user)
+    learner_id, number = iep.learner_id, iep.version_number
     iep_service.discard_draft(db, iep)
+    _audit(db, user, iep_id, learner_id, "iep.discard", "Discarded IEP draft", {"version_number": number})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -119,19 +138,31 @@ def validation(iep_id: int, db: Session = Depends(get_db), user: User = Depends(
 @router.post("/ieps/{iep_id}/finalize", response_model=IepRead)
 def finalize(iep_id: int, db: Session = Depends(get_db), user: User = Depends(require_iep_finalizers)):
     iep, _ = _visible(db, iep_id, user)
-    return _read(iep_service.finalize(db, user, iep))
+    iep = iep_service.finalize(db, user, iep)
+    _audit(db, user, iep.id, iep.learner_id, "iep.finalize", "Finalized IEP",
+           {"version_number": iep.version_number, "school_year": iep.school_year, "goal_count": len(iep.goals)},
+           category=AuditCategory.APPROVAL)
+    return _read(iep)
 
 
 @router.post("/ieps/{iep_id}/amend", response_model=IepRead, status_code=status.HTTP_201_CREATED)
 def amend(iep_id: int, payload: AmendBody, db: Session = Depends(get_db), user: User = Depends(require_iep_finalizers)):
     iep, _ = _visible(db, iep_id, user)
-    return _read(iep_service.amend(db, user, iep, payload.reason))
+    new = iep_service.amend(db, user, iep, payload.reason)
+    _audit(db, user, new.id, new.learner_id, "iep.amend", "Started IEP amendment",
+           {"amends_iep_id": iep.id, "version_number": new.version_number,
+            "reason_length": len(payload.reason or "")},
+           category=AuditCategory.APPROVAL)
+    return _read(new)
 
 
 @router.get("/ieps/{iep_id}/document")
 def document(iep_id: int, db: Session = Depends(get_db), user: User = Depends(require_learner_readers)) -> Response:
     iep, learner = _visible(db, iep_id, user)
     content = iep_document.build_iep_docx(iep, learner)
+    _audit(db, user, iep.id, learner.id, "iep.download", "Downloaded IEP document",
+           {"version_number": iep.version_number, "status": iep.status, "format": "docx"},
+           category=AuditCategory.ACCESS)
     return Response(
         content=content,
         media_type=DOCX_MIME,
@@ -149,27 +180,36 @@ def document(iep_id: int, db: Session = Depends(get_db), user: User = Depends(re
 @router.post("/ieps/{iep_id}/findings", response_model=IepFindingRead, status_code=status.HTTP_201_CREATED)
 def add_finding(iep_id: int, payload: IepFindingCreate, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     iep, _ = _visible(db, iep_id, user)
-    return iep_service.add_finding(db, iep, _changes(payload))
+    finding = iep_service.add_finding(db, iep, _changes(payload))
+    _audit(db, user, iep.id, iep.learner_id, "iep.finding_add", "Added IEP finding",
+           {"finding_id": finding.id, "category": finding.category})
+    return finding
 
 
 @router.patch("/ieps/{iep_id}/findings/{finding_id}", response_model=IepFindingRead)
 def update_finding(iep_id: int, finding_id: int, payload: IepFindingUpdate, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     iep, _ = _visible(db, iep_id, user)
     changes = {k: v for k, v in _changes(payload).items() if v is not None or k == "domain"}
-    return iep_service.update_finding(db, iep, finding_id, changes)
+    finding = iep_service.update_finding(db, iep, finding_id, changes)
+    _audit(db, user, iep.id, iep.learner_id, "iep.finding_edit", "Edited IEP finding",
+           {"finding_id": finding_id, "fields": sorted(changes)})
+    return finding
 
 
 @router.delete("/ieps/{iep_id}/findings/{finding_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_finding(iep_id: int, finding_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     iep, _ = _visible(db, iep_id, user)
     iep_service.delete_finding(db, iep, finding_id)
+    _audit(db, user, iep.id, iep.learner_id, "iep.finding_delete", "Deleted IEP finding", {"finding_id": finding_id})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.put("/ieps/{iep_id}/findings/order", response_model=IepRead)
 def order_findings(iep_id: int, payload: OrderBody, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     iep, _ = _visible(db, iep_id, user)
-    return _read(iep_service.reorder_findings(db, iep, payload.ids))
+    iep = iep_service.reorder_findings(db, iep, payload.ids)
+    _audit(db, user, iep.id, iep.learner_id, "iep.finding_reorder", "Reordered IEP findings")
+    return _read(iep)
 
 
 # --- Goals -----------------------------------------------------------------------------------
@@ -180,7 +220,10 @@ def add_goal(iep_id: int, payload: IepGoalCreate, db: Session = Depends(get_db),
     iep, _ = _visible(db, iep_id, user)
     data = _changes(payload)
     goal_id = data.pop("goal_id", None)
-    return iep_service.add_goal(db, iep, data, goal_id)
+    goal = iep_service.add_goal(db, iep, data, goal_id)
+    _audit(db, user, iep.id, iep.learner_id, "iep.goal_add", "Added IEP goal",
+           {"iep_goal_id": goal.id, "bank_goal_id": goal_id})
+    return goal
 
 
 @router.patch("/ieps/{iep_id}/goals/{goal_id}", response_model=IepGoalRead)
@@ -189,17 +232,23 @@ def update_goal(iep_id: int, goal_id: int, payload: IepGoalFields, db: Session =
     changes = _changes(payload)
     if changes.get("statement", "") is None:
         changes.pop("statement")  # the statement can't be cleared
-    return iep_service.update_goal(db, iep, goal_id, changes)
+    goal = iep_service.update_goal(db, iep, goal_id, changes)
+    _audit(db, user, iep.id, iep.learner_id, "iep.goal_edit", "Edited IEP goal",
+           {"iep_goal_id": goal_id, "fields": sorted(changes)})
+    return goal
 
 
 @router.delete("/ieps/{iep_id}/goals/{goal_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_goal(iep_id: int, goal_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     iep, _ = _visible(db, iep_id, user)
     iep_service.delete_goal(db, iep, goal_id)
+    _audit(db, user, iep.id, iep.learner_id, "iep.goal_delete", "Deleted IEP goal", {"iep_goal_id": goal_id})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.put("/ieps/{iep_id}/goals/order", response_model=IepRead)
 def order_goals(iep_id: int, payload: OrderBody, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     iep, _ = _visible(db, iep_id, user)
-    return _read(iep_service.reorder_goals(db, iep, payload.ids))
+    iep = iep_service.reorder_goals(db, iep, payload.ids)
+    _audit(db, user, iep.id, iep.learner_id, "iep.goal_reorder", "Reordered IEP goals")
+    return _read(iep)

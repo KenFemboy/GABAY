@@ -16,6 +16,7 @@ from collections.abc import Callable
 
 from sqlalchemy.orm import Session
 
+from app.core import log_redaction
 from app.core.config import Settings, get_settings
 from app.models.assessment import Document
 from app.services import ocr_job_service
@@ -102,6 +103,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--once", action="store_true", help="process at most one job and exit")
     args = parser.parse_args(argv)
 
+    log_redaction.install()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     from app.db.session import SessionLocal  # imported late so tests never touch the real DB
 

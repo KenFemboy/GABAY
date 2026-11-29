@@ -5,6 +5,7 @@ import { discardEvaluation, finalizeEvaluation, getEvaluation, updateEvaluation 
 import { getGoalProgress } from '../../api/progressApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
+import HistoryPanel from '../../shared/components/HistoryPanel'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { describeEvidence, EVALUATION_FINALIZER_ROLES, EVALUATION_WRITER_ROLES, RATINGS } from './constants'
@@ -196,6 +197,7 @@ function EvaluationEditor({ learnerId, evaluationId }) {
           ? <>Drafted by AI · model <code>{evaluation.model}</code> · prompt <code>{evaluation.prompt_version}</code> · {evaluation.evidence_ids.length} evidence items · {new Date(evaluation.created_at).toLocaleString()} by {evaluation.created_by_name}</>
           : <>Written manually from {evaluation.evidence_ids.length} evidence items · started {new Date(evaluation.created_at).toLocaleString()} by {evaluation.created_by_name}{evaluation.generation_error && <> · AI fallback reason: {evaluation.generation_error}</>}</>}
       </footer>
+      <HistoryPanel entityId={evaluation.id} entityType="evaluation" title="Evaluation history" />
     </div>
   )
 }

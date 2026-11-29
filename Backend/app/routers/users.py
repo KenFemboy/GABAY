@@ -4,9 +4,10 @@ from sqlalchemy.orm import Session
 from app.core.errors import not_found
 from app.core.permissions import require_admin, require_roles
 from app.db.session import get_db
+from app.models.audit import AuditCategory
 from app.models.user import Role, User, UserStatus
 from app.schemas.user import UserBrief, UserCreate, UserList, UserRead, UserUpdate
-from app.services import learner_service, user_service
+from app.services import audit, learner_service, user_service
 
 router = APIRouter(prefix="/api/users", tags=["users"])
 
@@ -40,9 +41,13 @@ def list_teachers(
 def create_user(
     payload: UserCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(require_admin),
+    admin: User = Depends(require_admin),
 ) -> User:
-    return user_service.create_user(db, payload)
+    user = user_service.create_user(db, payload)
+    audit.record(db, user=admin, action="user.create", category=AuditCategory.ADMIN,
+                 summary="Created user account", entity=("user", user.id),
+                 details={"role": user.role, "status": user.status}, commit=True)
+    return user
 
 
 @router.get("/{user_id}", response_model=UserRead)
@@ -67,4 +72,21 @@ def update_user(
     user = db.get(User, user_id)
     if user is None:
         raise not_found("User not found.")
-    return user_service.update_user(db, user, payload, acting_user=admin)
+    changes = payload.model_dump(exclude_unset=True)
+    password_reset = changes.pop("password", None) is not None
+    fields = audit.changed_fields(user, changes)
+    old_role, old_status = user.role, user.status
+    updated = user_service.update_user(db, user, payload, acting_user=admin)
+    details: dict = {"fields": fields}
+    if updated.role != old_role:
+        details["role"] = {"from": old_role, "to": updated.role}
+    if updated.status != old_status:
+        details["status"] = {"from": old_status, "to": updated.status}
+    if fields:
+        audit.record(db, user=admin, action="user.update", category=AuditCategory.ADMIN,
+                     summary="Updated user account", entity=("user", updated.id), details=details)
+    if password_reset:
+        audit.record(db, user=admin, action="user.password_reset", category=AuditCategory.ADMIN,
+                     summary="Reset user password", entity=("user", updated.id))
+    db.commit()
+    return updated

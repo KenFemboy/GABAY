@@ -5,6 +5,7 @@ import { getAssessment, getDocumentUrl, getOcr, processAssessment, updateOcrPage
 import { getLearner } from '../../api/learnersApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
+import HistoryPanel from '../../shared/components/HistoryPanel'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import AssessmentStatusBadge from './AssessmentStatusBadge'
@@ -310,6 +311,7 @@ function OcrReview({ learnerId, assessmentId }) {
           </div>
         </>
       )}
+      <HistoryPanel entityId={assessmentId} entityType="assessment" title="Assessment history" />
     </div>
   )
 }

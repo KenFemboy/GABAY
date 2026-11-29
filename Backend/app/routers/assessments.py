@@ -9,6 +9,7 @@ from app.core.permissions import (
 )
 from app.db.session import get_db
 from app.models.assessment import Assessment
+from app.models.audit import AuditCategory
 from app.models.user import User
 from app.schemas.assessment import (
     AssessmentCreate,
@@ -20,10 +21,28 @@ from app.schemas.assessment import (
 from app.core.config import get_settings
 from app.models.ocr import OcrPageSource, OcrPageStatus
 from app.schemas.ocr import OcrJobRead, OcrPageRead, OcrPageUpdate, OcrResultRead, OcrSummary
-from app.services import assessment_service, ocr_job_service
+from app.services import assessment_service, audit, ocr_job_service
 from app.services.storage_service import StorageBackend, get_storage
 
 router = APIRouter(prefix="/api/assessments", tags=["assessments"])
+
+
+def _audit(db: Session, user: User, assessment: Assessment, action: str, category: AuditCategory,
+           summary: str, details: dict | None = None) -> None:
+    audit.record(db, user=user, action=action, category=category, summary=summary,
+                 entity=("assessment", assessment.id), learner_id=assessment.learner_id,
+                 details=details, commit=True)
+
+
+def _doc_details(assessment: Assessment) -> dict:
+    """Document metadata safe for the audit log. The filename is left out because
+    it may contain a learner's name; only its extension is kept."""
+    doc = assessment.document
+    if doc is None:
+        return {}
+    ext = doc.original_filename.rsplit(".", 1)[-1].lower() if "." in doc.original_filename else ""
+    return {"document_id": doc.id, "extension": ext, "mime_type": doc.mime_type,
+            "size_bytes": doc.file_size, "checksum_prefix": doc.checksum[:12]}
 
 
 @router.get("", response_model=AssessmentList)
@@ -46,7 +65,10 @@ def create_assessment(
     db: Session = Depends(get_db),
     user: User = Depends(require_assessment_writers),
 ) -> Assessment:
-    return assessment_service.create_assessment(db, user, payload)
+    assessment = assessment_service.create_assessment(db, user, payload)
+    _audit(db, user, assessment, "assessment.create", AuditCategory.CHANGE, "Created assessment",
+           {"assessment_type": assessment.assessment_type})
+    return assessment
 
 
 @router.get("/{assessment_id}", response_model=AssessmentRead)
@@ -66,7 +88,11 @@ def change_status(
     user: User = Depends(require_status_managers),
 ) -> Assessment:
     assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
-    return assessment_service.change_status(db, assessment, payload.status)
+    old = assessment.processing_status
+    assessment = assessment_service.change_status(db, assessment, payload.status)
+    _audit(db, user, assessment, "assessment.status", AuditCategory.CHANGE, "Changed assessment status",
+           {"status": {"from": old, "to": assessment.processing_status}})
+    return assessment
 
 
 @router.post(
@@ -79,7 +105,9 @@ def process_assessment(
 ) -> Assessment:
     """Queue OCR for the document and return immediately (the worker does the work)."""
     assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
-    return ocr_job_service.enqueue(db, user, assessment)
+    assessment = ocr_job_service.enqueue(db, user, assessment)
+    _audit(db, user, assessment, "ocr.process", AuditCategory.CHANGE, "Queued OCR processing")
+    return assessment
 
 
 @router.get("/{assessment_id}/ocr", response_model=OcrResultRead)
@@ -91,6 +119,8 @@ def get_ocr(
     assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
     pages = ocr_job_service.list_pages(db, assessment)
     job = ocr_job_service.latest_job(db, assessment.id)
+    _audit(db, user, assessment, "ocr.view", AuditCategory.ACCESS, "Viewed OCR text",
+           {"page_count": len(pages)})
     threshold = get_settings().ocr_review_confidence
     ocr_conf = [p.confidence for p in pages if p.source == OcrPageSource.OCR and p.confidence is not None]
     summary = OcrSummary(
@@ -117,7 +147,10 @@ def update_ocr_page(
     user: User = Depends(require_assessment_writers),
 ):
     assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
-    return ocr_job_service.update_reviewed_text(db, user, assessment, page_number, payload.reviewed_text)
+    page = ocr_job_service.update_reviewed_text(db, user, assessment, page_number, payload.reviewed_text)
+    _audit(db, user, assessment, "ocr.page_edit", AuditCategory.CHANGE, "Edited OCR page text",
+           {"page_number": page_number, "cleared": payload.reviewed_text is None})
+    return page
 
 
 @router.post("/{assessment_id}/document", response_model=AssessmentRead)
@@ -129,9 +162,12 @@ def upload_document(
     user: User = Depends(require_assessment_writers),
 ) -> Assessment:
     assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
-    return assessment_service.upload_document(
+    assessment = assessment_service.upload_document(
         db, storage, user, assessment, file.file, file.filename
     )
+    _audit(db, user, assessment, "document.upload", AuditCategory.CHANGE, "Uploaded document",
+           _doc_details(assessment))
+    return assessment
 
 
 @router.get("/{assessment_id}/document", response_model=SignedUrlRead)
@@ -145,6 +181,12 @@ def get_document_url(
     """Short-lived signed URL for preview (inline) or download (attachment)."""
     assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
     url, expires_in = assessment_service.document_signed_url(storage, assessment, download=download)
+    if download:
+        _audit(db, user, assessment, "document.download", AuditCategory.ACCESS, "Downloaded document",
+               _doc_details(assessment))
+    else:
+        _audit(db, user, assessment, "document.view", AuditCategory.ACCESS, "Previewed document",
+               _doc_details(assessment))
     return SignedUrlRead(url=url, expires_in=expires_in)
 
 
@@ -156,4 +198,7 @@ def delete_document(
     user: User = Depends(require_document_deleters),
 ) -> Assessment:
     assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
-    return assessment_service.delete_document(db, storage, assessment)
+    details = _doc_details(assessment)
+    assessment = assessment_service.delete_document(db, storage, assessment)
+    _audit(db, user, assessment, "document.delete", AuditCategory.CHANGE, "Deleted document", details)
+    return assessment

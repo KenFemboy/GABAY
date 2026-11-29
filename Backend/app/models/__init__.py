@@ -1,5 +1,6 @@
 """Import every model here so Alembic autogenerate sees the full metadata."""
 
+from app.models.audit import AuditCategory, AuditLog
 from app.models.assessment import Assessment, AssessmentType, Document, ProcessingStatus
 from app.models.evaluation import Evaluation, EvaluationSource, EvaluationStatus, GoalRating
 from app.models.extraction import (
@@ -36,6 +37,8 @@ __all__ = [
     "AlignmentSource",
     "AlignmentStatus",
     "Assessment",
+    "AuditCategory",
+    "AuditLog",
     "AssessmentType",
     "Document",
     "Evaluation",

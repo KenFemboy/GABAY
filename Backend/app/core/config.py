@@ -99,6 +99,10 @@ class Settings(BaseSettings):
     openai_model: str = Field(default="", validation_alias="OPENAI_MODEL")
     openai_timeout_seconds: float = Field(default=60, gt=0, le=600, validation_alias="OPENAI_TIMEOUT_SECONDS")
 
+    # Audit log (Stage 14). Only trust X-Forwarded-For when the API runs behind a
+    # reverse proxy you control; otherwise clients could fake their IP address.
+    trust_proxy_headers: bool = Field(default=False, validation_alias="TRUST_PROXY_HEADERS")
+
     @property
     def evaluation_ai_configured(self) -> bool:
         return bool(self.openai_api_key and self.openai_model)

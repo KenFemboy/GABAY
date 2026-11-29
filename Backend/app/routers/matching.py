@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.permissions import require_assessment_writers, require_learner_readers
 from app.db.session import get_db
+from app.models.audit import AuditCategory
 from app.models.matching import GoalRecommendation, MatchingRun
 from app.models.user import User
 from app.schemas.matching import (
@@ -20,7 +21,7 @@ from app.schemas.matching import (
     RunRead,
     SelectedGoals,
 )
-from app.services import learner_service, matching_service
+from app.services import audit, learner_service, matching_service
 from app.services.embedding_service import Embedder, EmbeddingUnavailable, embeddings_unavailable, get_embedder
 from app.services.matching_service import MatchOptions
 
@@ -56,6 +57,17 @@ def run_detail(db: Session, run: MatchingRun) -> RunDetail:
     return RunDetail(**RunRead.model_validate(run).model_dump(), needs=needs)
 
 
+def _audit_rec(db: Session, user: User, rec: GoalRecommendation, action: str, summary: str,
+               details: dict | None = None) -> None:
+    """A staff decision on a (usually model-suggested) goal recommendation."""
+    audit.record(db, user=user, action=action, category=AuditCategory.AI, summary=summary,
+                 entity=("recommendation", rec.id), learner_id=rec.learner_id,
+                 details={"goal_id": rec.goal_id, "goal_code": rec.goal.code if rec.goal else None,
+                          "source": rec.source, "status": rec.status, "score": rec.score,
+                          "rank": rec.rank, "model_version": rec.model_version, **(details or {})},
+                 commit=True)
+
+
 def _visible_rec(db: Session, rec_id: int, user: User) -> GoalRecommendation:
     rec = matching_service.get_recommendation(db, rec_id)
     learner_service.get_visible_learner(db, rec.learner_id, user)
@@ -85,6 +97,12 @@ def run_matching(
     except EmbeddingUnavailable as exc:
         db.rollback()
         raise embeddings_unavailable(exc) from exc
+    audit.record(db, user=user, action="matching.run", category=AuditCategory.AI,
+                 summary="Ran goal matching", entity=("matching_run", run.id), learner_id=learner.id,
+                 details={"model": run.model, "model_version": run.model_version, "top_k": run.top_k,
+                          "min_score": run.min_score, "same_domain": run.same_domain,
+                          "need_count": run.need_count, "suggestion_count": len(run.recommendations)},
+                 commit=True)
     return run_detail(db, run)
 
 
@@ -124,25 +142,36 @@ def selected_goals(learner_id: int, db: Session = Depends(get_db), user: User = 
 @router.post("/recommendations/{rec_id}/accept", response_model=RecommendationRead)
 def accept(rec_id: int, payload: GoalEdits, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     rec = _visible_rec(db, rec_id, user)
-    return rec_read(matching_service.accept(db, user, rec, payload.model_dump(exclude_unset=True)))
+    edits = payload.model_dump(exclude_unset=True)
+    rec = matching_service.accept(db, user, rec, edits)
+    _audit_rec(db, user, rec, "recommendation.accept", "Accepted goal recommendation", {"edited_fields": sorted(edits)})
+    return rec_read(rec)
 
 
 @router.patch("/recommendations/{rec_id}", response_model=RecommendationRead)
 def edit(rec_id: int, payload: GoalEdits, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     rec = _visible_rec(db, rec_id, user)
-    return rec_read(matching_service.edit(db, user, rec, payload.model_dump(exclude_unset=True)))
+    edits = payload.model_dump(exclude_unset=True)
+    rec = matching_service.edit(db, user, rec, edits)
+    _audit_rec(db, user, rec, "recommendation.edit", "Edited accepted goal", {"edited_fields": sorted(edits)})
+    return rec_read(rec)
 
 
 @router.post("/recommendations/{rec_id}/reject", response_model=RecommendationRead)
 def reject(rec_id: int, payload: RejectBody, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     rec = _visible_rec(db, rec_id, user)
-    return rec_read(matching_service.reject(db, user, rec, payload.reason))
+    rec = matching_service.reject(db, user, rec, payload.reason)
+    _audit_rec(db, user, rec, "recommendation.reject", "Rejected goal recommendation",
+               {"reason_given": bool(payload.reason)})
+    return rec_read(rec)
 
 
 @router.post("/recommendations/{rec_id}/reset", response_model=RecommendationRead)
 def reset(rec_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     rec = _visible_rec(db, rec_id, user)
-    return rec_read(matching_service.reset(db, rec))
+    rec = matching_service.reset(db, rec)
+    _audit_rec(db, user, rec, "recommendation.reset", "Reset goal recommendation decision")
+    return rec_read(rec)
 
 
 @router.post(
@@ -155,11 +184,18 @@ def add_manual(
 ):
     learner = learner_service.get_visible_learner(db, learner_id, user)
     edits = payload.model_dump(exclude_unset=True, exclude={"goal_id", "finding_id"})
-    return rec_read(matching_service.add_manual(db, user, learner, payload.goal_id, payload.finding_id, edits))
+    rec = matching_service.add_manual(db, user, learner, payload.goal_id, payload.finding_id, edits)
+    _audit_rec(db, user, rec, "recommendation.manual_add", "Added goal manually",
+               {"finding_id": payload.finding_id, "edited_fields": sorted(edits)})
+    return rec_read(rec)
 
 
 @router.delete("/recommendations/{rec_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_manual(rec_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     rec = _visible_rec(db, rec_id, user)
+    learner_id, goal_id = rec.learner_id, rec.goal_id
     matching_service.remove_manual(db, rec)
+    audit.record(db, user=user, action="recommendation.manual_remove", category=AuditCategory.AI,
+                 summary="Removed manually added goal", entity=("recommendation", rec_id),
+                 learner_id=learner_id, details={"goal_id": goal_id}, commit=True)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import APIError
 from app.core.permissions import require_learner_readers
 from app.db.session import get_db
+from app.models.audit import AuditCategory
 from app.models.learner import GradeLevel
 from app.models.user import User
 from app.schemas.analytics import (
@@ -26,7 +27,7 @@ from app.schemas.analytics import (
     MetricDefinition,
     Overview,
 )
-from app.services import analytics_service
+from app.services import analytics_service, audit
 from app.services.analytics_definitions import BASE_POPULATION, METRICS
 from app.services.analytics_service import GOAL_METRICS, LEARNER_METRICS, STATUSES, Filters
 
@@ -122,5 +123,11 @@ def drilldown(
     goals = [DrillGoal(learner_id=r.learner.id, learner_name=r.learner.full_name, learner_code=r.learner.learner_code,
                        goal_id=r.goal.id, goal_number=r.number, domain=r.goal.domain, statement=r.goal.statement,
                        status=r.status, latest=r.latest, target=r.target, unit=r.unit) for r in d.goals]
+    # A drill-down lists named learners, so it is logged as a sensitive read.
+    audit.record(db, user=user, action="analytics.drilldown", category=AuditCategory.ACCESS,
+                 summary="Opened analytics drill-down list",
+                 details={"metric": metric, "value": value, "kind": d.kind, "count": len(learners) + len(goals),
+                          "school_year": f.school_year, "grade": f.grade, "section": f.section},
+                 commit=True)
     return DrilldownRead(metric=metric, value=value, kind=d.kind, total=len(learners) + len(goals),
                          learners=learners, goals=goals)

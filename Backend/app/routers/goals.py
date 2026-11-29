@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.permissions import require_goal_managers, require_learner_readers
 from app.db.session import get_db
+from app.models.audit import AuditCategory
 from app.models.goal import Goal, GoalEmbedding, GoalStatus, GradeBand, MeasurementMethod
 from app.models.user import Role, User
 from app.schemas.goal import (
@@ -29,10 +30,16 @@ from app.schemas.goal import (
     SkillUpdate,
     TaxonomyRead,
 )
-from app.services import embedding_service, goal_service
+from app.services import audit, embedding_service, goal_service
 from app.services.embedding_service import Embedder, EmbeddingUnavailable, get_embedder
 
 router = APIRouter(prefix="/api", tags=["goals"])
+
+
+def _audit(db: Session, user: User, entity: tuple[str, int], action: str, summary: str,
+           details: dict | None = None) -> None:
+    audit.record(db, user=user, action=action, category=AuditCategory.CHANGE, summary=summary,
+                 entity=entity, details=details, commit=True)
 
 
 def _is_manager(user: User) -> bool:
@@ -75,31 +82,43 @@ def get_taxonomy(db: Session = Depends(get_db), user: User = Depends(require_lea
 
 
 @router.post("/goal-taxonomy/domains", response_model=DomainRead, status_code=status.HTTP_201_CREATED)
-def create_domain(payload: DomainCreate, db: Session = Depends(get_db), _: User = Depends(require_goal_managers)):
-    return goal_service.create_domain(db, payload.model_dump())
+def create_domain(payload: DomainCreate, db: Session = Depends(get_db), user: User = Depends(require_goal_managers)):
+    domain = goal_service.create_domain(db, payload.model_dump())
+    _audit(db, user, ("goal_domain", domain.id), "taxonomy.domain_create", "Created goal domain", {"code": domain.code})
+    return domain
 
 
 @router.patch("/goal-taxonomy/domains/{domain_id}", response_model=DomainRead)
 def update_domain(
-    domain_id: int, payload: DomainUpdate, db: Session = Depends(get_db), _: User = Depends(require_goal_managers)
+    domain_id: int, payload: DomainUpdate, db: Session = Depends(get_db), user: User = Depends(require_goal_managers)
 ):
     domain = goal_service.get_domain(db, domain_id)
     changes = {k: v for k, v in payload.model_dump(exclude_unset=True).items() if v is not None or k == "description"}
-    return goal_service.update_domain(db, domain, changes)
+    fields = audit.changed_fields(domain, changes)
+    domain = goal_service.update_domain(db, domain, changes)
+    _audit(db, user, ("goal_domain", domain.id), "taxonomy.domain_update", "Updated goal domain",
+           {"code": domain.code, "fields": fields})
+    return domain
 
 
 @router.post("/goal-taxonomy/skills", response_model=SkillRead, status_code=status.HTTP_201_CREATED)
-def create_skill(payload: SkillCreate, db: Session = Depends(get_db), _: User = Depends(require_goal_managers)):
-    return goal_service.create_skill(db, payload.model_dump())
+def create_skill(payload: SkillCreate, db: Session = Depends(get_db), user: User = Depends(require_goal_managers)):
+    skill = goal_service.create_skill(db, payload.model_dump())
+    _audit(db, user, ("goal_skill", skill.id), "taxonomy.skill_create", "Created goal skill", {"code": skill.code})
+    return skill
 
 
 @router.patch("/goal-taxonomy/skills/{skill_id}", response_model=SkillRead)
 def update_skill(
-    skill_id: int, payload: SkillUpdate, db: Session = Depends(get_db), _: User = Depends(require_goal_managers)
+    skill_id: int, payload: SkillUpdate, db: Session = Depends(get_db), user: User = Depends(require_goal_managers)
 ):
     skill = goal_service.get_skill(db, skill_id)
     changes = {k: v for k, v in payload.model_dump(exclude_unset=True).items() if v is not None or k == "description"}
-    return goal_service.update_skill(db, skill, changes)
+    fields = audit.changed_fields(skill, changes)
+    skill = goal_service.update_skill(db, skill, changes)
+    _audit(db, user, ("goal_skill", skill.id), "taxonomy.skill_update", "Updated goal skill",
+           {"code": skill.code, "fields": fields})
+    return skill
 
 
 # --- Index / search (declared before /goals/{goal_id}) ---------------------------
@@ -117,7 +136,7 @@ def get_index_status(
 @router.post("/goals/reindex", response_model=ReindexResult)
 def reindex_goals(
     db: Session = Depends(get_db),
-    _: User = Depends(require_goal_managers),
+    user: User = Depends(require_goal_managers),
     embedder: Embedder = Depends(get_embedder),
 ) -> ReindexResult:
     try:
@@ -126,6 +145,10 @@ def reindex_goals(
         db.rollback()
         raise embedding_service.embeddings_unavailable(exc) from exc
     status_ = IndexStatusRead(**asdict(embedding_service.index_status(db, embedder.model)))
+    audit.record(db, user=user, action="goals.reindex", category=AuditCategory.CHANGE,
+                 summary="Rebuilt goal bank index",
+                 details={"model": embedder.model, **{k: v for k, v in result.items() if isinstance(v, int)}},
+                 commit=True)
     return ReindexResult(**result, status=status_)
 
 
@@ -195,6 +218,7 @@ def create_goal(
     data = payload.model_dump(exclude={"code"})
     data = {k: (v.value if hasattr(v, "value") else v) for k, v in data.items()}
     goal = goal_service.create_goal(db, user, data, code=payload.code)
+    _audit(db, user, ("goal", goal.id), "goal.create", "Created goal", {"code": goal.code})
     return _goal_detail(db, goal, embedder.model)
 
 
@@ -212,7 +236,11 @@ def update_goal(
         for k, v in payload.model_dump(exclude_unset=True).items()
         if v is not None or k in ("criterion", "change_note")
     }
+    fields = sorted(changes)
     goal, new_version = goal_service.update_goal(db, user, goal, changes)
+    _audit(db, user, ("goal", goal.id), "goal.update", "Updated goal",
+           {"code": goal.code, "fields": fields, "new_version": new_version,
+            "version_number": goal.current_version.version_number if goal.current_version else None})
     return GoalUpdateResult(goal=_goal_detail(db, goal, embedder.model), new_version=new_version)
 
 
@@ -220,25 +248,32 @@ def update_goal(
 def activate_goal(
     goal_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_goal_managers),
+    user: User = Depends(require_goal_managers),
     embedder: Embedder = Depends(get_embedder),
 ):
     goal = goal_service.get_goal(db, goal_id, manager=True)
-    return _goal_detail(db, goal_service.activate(db, goal), embedder.model)
+    goal = goal_service.activate(db, goal)
+    _audit(db, user, ("goal", goal.id), "goal.activate", "Activated goal", {"code": goal.code})
+    return _goal_detail(db, goal, embedder.model)
 
 
 @router.post("/goals/{goal_id}/archive", response_model=GoalDetail)
 def archive_goal(
     goal_id: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_goal_managers),
+    user: User = Depends(require_goal_managers),
     embedder: Embedder = Depends(get_embedder),
 ):
     goal = goal_service.get_goal(db, goal_id, manager=True)
-    return _goal_detail(db, goal_service.archive(db, goal), embedder.model)
+    goal = goal_service.archive(db, goal)
+    _audit(db, user, ("goal", goal.id), "goal.archive", "Archived goal", {"code": goal.code})
+    return _goal_detail(db, goal, embedder.model)
 
 
 @router.delete("/goals/{goal_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_goal(goal_id: int, db: Session = Depends(get_db), _: User = Depends(require_goal_managers)) -> Response:
-    goal_service.delete_goal(db, goal_service.get_goal(db, goal_id, manager=True))
+def delete_goal(goal_id: int, db: Session = Depends(get_db), user: User = Depends(require_goal_managers)) -> Response:
+    goal = goal_service.get_goal(db, goal_id, manager=True)
+    code = goal.code
+    goal_service.delete_goal(db, goal)
+    _audit(db, user, ("goal", goal_id), "goal.delete", "Deleted goal", {"code": code})
     return Response(status_code=status.HTTP_204_NO_CONTENT)

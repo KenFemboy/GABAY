@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -5,12 +7,14 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.core import log_redaction
 from app.core.config import get_settings
 from app.core.errors import APIError
 from app.db.session import engine
 from app.routers import (
     analytics,
     assessments,
+    audit as audit_router,
     auth,
     evaluations,
     extractions,
@@ -23,10 +27,52 @@ from app.routers import (
     progress,
     users,
 )
+from app.services import audit
 from app.services.ocr_service import tesseract_status
 
+log_redaction.install()
 settings = get_settings()
 app = FastAPI(title=settings.app_name, version=settings.app_version)
+
+
+def client_ip(request: Request) -> str | None:
+    if settings.trust_proxy_headers:
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            return forwarded.split(",")[0].strip()[:45]
+    return request.client.host if request.client else None
+
+
+@app.middleware("http")
+async def request_context_and_security_headers(request: Request, call_next):
+    """Request context for audit rows, plus security headers on every response."""
+    request_id = str(uuid.uuid4())
+    token = audit.set_request_context(
+        audit.RequestContext(
+            ip_address=client_ip(request),
+            user_agent=request.headers.get("user-agent"),
+            request_id=request_id,
+        )
+    )
+    try:
+        response = await call_next(request)
+    finally:
+        audit.reset_request_context(token)
+
+    path = request.url.path
+    response.headers["X-Request-ID"] = request_id
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    if path.startswith("/api/files/"):
+        # Signed document links are shown in an <iframe> by the frontend.
+        response.headers["Content-Security-Policy"] = f"frame-ancestors 'self' {settings.frontend_origin}"
+    else:
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'none'")
+    if path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -89,6 +135,7 @@ app.include_router(ilaw.router)
 app.include_router(progress.router)
 app.include_router(evaluations.router)
 app.include_router(analytics.router)
+app.include_router(audit_router.router)
 
 
 @app.get("/api/health")

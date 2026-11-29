@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.permissions import require_assessment_writers, require_learner_readers
 from app.db.session import get_db
+from app.models.audit import AuditCategory
 from app.models.ilaw import IlawAlignment, IlawEntry
 from app.models.learner import Learner
 from app.models.user import User
@@ -22,7 +23,7 @@ from app.schemas.ilaw import (
     LinkRead,
 )
 from app.services import ilaw_alignment_service as alignment
-from app.services import ilaw_service, learner_service
+from app.services import audit, ilaw_service, learner_service
 from app.services.embedding_service import Embedder, get_embedder
 
 router = APIRouter(prefix="/api", tags=["ilaw"])
@@ -38,6 +39,29 @@ def _link(db: Session, link_id: int, user: User) -> tuple[IlawAlignment, Learner
     link = alignment.get_link(db, link_id)
     learner = learner_service.get_visible_learner(db, link.entry.learner_id, user)
     return link, learner
+
+
+def _audit_entry(db: Session, user: User, entry_id: int, learner_id: int, action: str, summary: str,
+                 details: dict | None = None, category: AuditCategory = AuditCategory.CHANGE) -> None:
+    audit.record(db, user=user, action=action, category=category, summary=summary,
+                 entity=("ilaw_entry", entry_id), learner_id=learner_id, details=details, commit=True)
+
+
+def _suggestion_details(entry: IlawEntry, error: str | None) -> dict:
+    suggested = [a for a in entry.alignments if a.source != "manual"]
+    return {"suggestion_count": len(suggested),
+            "model_version": next((a.model_version for a in suggested if a.model_version), None),
+            "suggestions_error": bool(error)}
+
+
+def _audit_link(db: Session, user: User, link: IlawAlignment, learner_id: int, action: str, summary: str,
+                details: dict | None = None) -> None:
+    audit.record(db, user=user, action=action, category=AuditCategory.AI, summary=summary,
+                 entity=("ilaw_entry", link.entry_id), learner_id=learner_id,
+                 details={"link_id": link.id, "iep_goal_id": link.iep_goal_id, "source": link.source,
+                          "status": link.status, "score": link.score, "model_version": link.model_version,
+                          **(details or {})},
+                 commit=True)
 
 
 def _read(entry: IlawEntry, error: str | None = None) -> EntryRead:
@@ -87,6 +111,9 @@ def create_entry(
 ) -> EntryRead:
     learner = learner_service.get_visible_learner(db, learner_id, user)
     entry, error = ilaw_service.create_entry(db, user, learner, payload.model_dump(), embedder)
+    _audit_entry(db, user, entry.id, learner.id, "ilaw.create", "Logged ILAW activity",
+                 {"activity_date": entry.activity_date.isoformat(), "iep_id": entry.iep_id,
+                  **_suggestion_details(entry, error)})
     return _read(entry, error)
 
 
@@ -108,14 +135,19 @@ def update_entry(
         k: v for k, v in payload.model_dump(exclude_unset=True).items()
         if v is not None or k in ("materials", "learner_response", "duration_minutes", "notes")
     }
+    fields = audit.changed_fields(entry, changes)
     entry, error = ilaw_service.update_entry(db, entry, learner, changes, embedder)
+    _audit_entry(db, user, entry.id, learner.id, "ilaw.update", "Edited ILAW activity", {"fields": fields})
     return _read(entry, error)
 
 
 @router.delete("/ilaw/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_entry(entry_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
-    entry, _ = _entry(db, entry_id, user)
+    entry, learner = _entry(db, entry_id, user)
+    activity_date = entry.activity_date.isoformat()
     ilaw_service.delete_entry(db, entry)
+    _audit_entry(db, user, entry_id, learner.id, "ilaw.delete", "Deleted ILAW activity",
+                 {"activity_date": activity_date})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -128,35 +160,50 @@ def resuggest(
 ) -> EntryRead:
     entry, learner = _entry(db, entry_id, user)
     entry, error = ilaw_service.resuggest(db, entry, learner, embedder)
+    _audit_entry(db, user, entry.id, learner.id, "ilaw.suggest", "Re-ran goal suggestions",
+                 _suggestion_details(entry, error), category=AuditCategory.AI)
     return _read(entry, error)
 
 
 @router.post("/ilaw/{entry_id}/links", response_model=LinkRead, status_code=status.HTTP_201_CREATED)
 def add_link(entry_id: int, payload: GoalChoice, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     entry, learner = _entry(db, entry_id, user)
-    return alignment.add_manual(db, user, entry, learner, payload.iep_goal_id)
+    link = alignment.add_manual(db, user, entry, learner, payload.iep_goal_id)
+    _audit_link(db, user, link, learner.id, "ilaw.link_manual", "Linked activity to goal manually")
+    return link
 
 
 @router.post("/ilaw-links/{link_id}/confirm", response_model=LinkRead)
 def confirm(link_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
-    link, _ = _link(db, link_id, user)
-    return alignment.confirm(db, user, link)
+    link, learner = _link(db, link_id, user)
+    link = alignment.confirm(db, user, link)
+    _audit_link(db, user, link, learner.id, "ilaw.link_confirm", "Confirmed goal link")
+    return link
 
 
 @router.post("/ilaw-links/{link_id}/reject", response_model=LinkRead)
 def reject(link_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
-    link, _ = _link(db, link_id, user)
-    return alignment.reject(db, user, link)
+    link, learner = _link(db, link_id, user)
+    link = alignment.reject(db, user, link)
+    _audit_link(db, user, link, learner.id, "ilaw.link_reject", "Rejected goal link")
+    return link
 
 
 @router.post("/ilaw-links/{link_id}/reset", status_code=status.HTTP_204_NO_CONTENT)
 def reset(link_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
-    link, _ = _link(db, link_id, user)
+    link, learner = _link(db, link_id, user)
+    entry_id, goal_id, source = link.entry_id, link.iep_goal_id, link.source
     alignment.reset(db, link)
+    audit.record(db, user=user, action="ilaw.link_reset", category=AuditCategory.AI,
+                 summary="Reset goal link decision", entity=("ilaw_entry", entry_id), learner_id=learner.id,
+                 details={"link_id": link_id, "iep_goal_id": goal_id, "source": source}, commit=True)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/ilaw-links/{link_id}/change", response_model=LinkRead)
 def change(link_id: int, payload: GoalChoice, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     link, learner = _link(db, link_id, user)
-    return alignment.change(db, user, link, learner, payload.iep_goal_id)
+    old_goal = link.iep_goal_id
+    new = alignment.change(db, user, link, learner, payload.iep_goal_id)
+    _audit_link(db, user, new, learner.id, "ilaw.link_change", "Changed linked goal", {"from_iep_goal_id": old_goal})
+    return new

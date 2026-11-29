@@ -1,5 +1,6 @@
 import { ALL_ROLES, ROLES } from '../auth/roles'
 import { ANALYTICS_ROLES } from '../features/analytics/constants'
+import { AUDIT_ROLES } from '../features/audit/format'
 import { GOAL_READER_ROLES } from '../features/goals/constants'
 import { LEARNER_READER_ROLES } from '../features/learners/constants'
 import { ATTENTION_VIEWER_ROLES } from '../features/progress/constants'
@@ -14,5 +15,6 @@ export const NAV_ITEMS = [
   { to: '/goals', label: 'Goal bank', roles: GOAL_READER_ROLES },
   { to: '/progress/attention', label: 'Progress alerts', roles: ATTENTION_VIEWER_ROLES },
   { to: '/analytics', label: 'Analytics', roles: ANALYTICS_ROLES },
+  { to: '/admin/audit', label: 'Audit log', roles: AUDIT_ROLES },
   { to: '/admin/users', label: 'Users', roles: [ROLES.SYSTEM_ADMIN] },
 ]

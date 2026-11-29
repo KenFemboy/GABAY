@@ -4,6 +4,7 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { getLearnerSummary, updateLearner } from '../../api/learnersApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
+import HistoryPanel from '../../shared/components/HistoryPanel'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import AssessmentsTab from '../assessments/AssessmentsTab'
@@ -193,6 +194,13 @@ function LearnerProfile({ learnerId }) {
             <ProgressTab learner={learner} onChanged={reloadSummary} />
           ) : activeTab === 'evaluations' ? (
             <EvaluationsTab learner={learner} onChanged={reloadSummary} />
+          ) : activeTab === 'history' ? (
+            <div className="space-y-2 py-4">
+              <p className="text-sm text-slate-600">
+                Who opened, changed or approved this learner&apos;s records, across all modules. Record text is never stored here.
+              </p>
+              <HistoryPanel defaultOpen entityId={learner.id} entityType="learner" showEntity title="Learner history" />
+            </div>
           ) : (
             <ModuleTab
               label={PROFILE_TABS.find((t) => t.key === activeTab).label}

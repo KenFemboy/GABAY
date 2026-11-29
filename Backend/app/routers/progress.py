@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.permissions import require_assessment_writers, require_learner_readers
 from app.db.session import get_db
+from app.models.audit import AuditCategory
 from app.models.user import User
 from app.schemas.progress import (
     AimPoint,
@@ -23,7 +24,7 @@ from app.schemas.progress import (
     Timeline,
     TimelineItem,
 )
-from app.services import learner_service, progress_service
+from app.services import audit, learner_service, progress_service
 from app.services.progress_analysis import ATTENTION
 from app.services.progress_service import TIMELINE_KINDS, GoalProgress
 
@@ -54,6 +55,18 @@ def progress_read(gp: GoalProgress) -> GoalProgressRead:
         points=[RecordRead.model_validate(r) for r in gp.points],
         other=[RecordRead.model_validate(r) for r in gp.other],
     )
+
+
+def _audit(db: Session, user: User, record_id: int, learner_id: int, action: str, summary: str,
+           details: dict | None = None) -> None:
+    audit.record(db, user=user, action=action, category=AuditCategory.CHANGE, summary=summary,
+                 entity=("progress_record", record_id), learner_id=learner_id, details=details, commit=True)
+
+
+def _record_details(record) -> dict:
+    """Identifiers only: no values or notes."""
+    return {"evidence_type": record.evidence_type, "iep_goal_id": record.iep_goal_id, "unit": record.unit,
+            "recorded_on": record.recorded_on.isoformat() if record.recorded_on else None}
 
 
 def _payload(model) -> dict:
@@ -101,21 +114,30 @@ def list_records(
 @router.post("/learners/{learner_id}/progress", response_model=RecordRead, status_code=status.HTTP_201_CREATED)
 def create_record(learner_id: int, payload: RecordCreate, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     learner = learner_service.get_visible_learner(db, learner_id, user)
-    return progress_service.create(db, user, learner, _payload(payload))
+    record = progress_service.create(db, user, learner, _payload(payload))
+    _audit(db, user, record.id, learner.id, "progress.create", "Added progress record", _record_details(record))
+    return record
 
 
 @router.patch("/progress/{record_id}", response_model=RecordRead)
 def update_record(record_id: int, payload: RecordUpdate, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     record = progress_service.get_record(db, record_id)
     learner = learner_service.get_visible_learner(db, record.learner_id, user)
-    return progress_service.update(db, record, learner, _payload(payload))
+    changes = _payload(payload)
+    fields = audit.changed_fields(record, changes)
+    record = progress_service.update(db, record, learner, changes)
+    _audit(db, user, record.id, learner.id, "progress.update", "Edited progress record",
+           {**_record_details(record), "fields": fields})
+    return record
 
 
 @router.delete("/progress/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_record(record_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
     record = progress_service.get_record(db, record_id)
     learner_service.get_visible_learner(db, record.learner_id, user)
+    details, learner_id = _record_details(record), record.learner_id
     progress_service.delete(db, record)
+    _audit(db, user, record_id, learner_id, "progress.delete", "Deleted progress record", details)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

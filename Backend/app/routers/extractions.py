@@ -9,6 +9,7 @@ from app.core.permissions import (
     require_learner_readers,
 )
 from app.db.session import get_db
+from app.models.audit import AuditCategory
 from app.models.extraction import ExtractionVersion
 from app.models.user import User
 from app.schemas.extraction import (
@@ -22,9 +23,16 @@ from app.schemas.extraction import (
     VersionRead,
     VersionSummary,
 )
-from app.services import assessment_service, extraction_service, learner_service
+from app.services import assessment_service, audit, extraction_service, learner_service
 
 router = APIRouter(prefix="/api", tags=["extractions"])
+
+
+def _audit(db: Session, user: User, version_id: int, assessment, action: str, summary: str,
+           details: dict | None = None, category: AuditCategory = AuditCategory.CHANGE) -> None:
+    audit.record(db, user=user, action=action, category=category, summary=summary,
+                 entity=("extraction", version_id), learner_id=assessment.learner_id,
+                 details={"assessment_id": assessment.id, **(details or {})}, commit=True)
 
 
 def _summary(db: Session, version: ExtractionVersion, current_hash: str) -> dict:
@@ -55,6 +63,8 @@ def run_extraction(
 ) -> VersionRead:
     assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
     version = extraction_service.run_extraction(db, user, assessment)
+    _audit(db, user, version.id, assessment, "extraction.run", "Ran information extraction",
+           {"version_number": version.version_number, "finding_count": len(version.findings)})
     return _read(db, version, assessment)
 
 
@@ -91,8 +101,11 @@ def add_finding(
     db: Session = Depends(get_db),
     user: User = Depends(require_assessment_writers),
 ):
-    version, _ = extraction_service.get_visible_version(db, version_id, user)
-    return extraction_service.add_finding(db, version, payload.category, payload.text, payload.domain)
+    version, assessment = extraction_service.get_visible_version(db, version_id, user)
+    finding = extraction_service.add_finding(db, version, payload.category, payload.text, payload.domain)
+    _audit(db, user, version.id, assessment, "finding.add", "Added finding",
+           {"finding_id": finding.id, "category": finding.category, "domain": finding.domain})
+    return finding
 
 
 @router.patch("/extractions/{version_id}/findings/{finding_id}", response_model=FindingRead)
@@ -103,7 +116,7 @@ def update_finding(
     db: Session = Depends(get_db),
     user: User = Depends(require_assessment_writers),
 ):
-    version, _ = extraction_service.get_visible_version(db, version_id, user)
+    version, assessment = extraction_service.get_visible_version(db, version_id, user)
     # Only fields that were sent; "domain": null clears the domain, while a null
     # category or text is ignored (both are required on a finding).
     changes = {
@@ -111,7 +124,10 @@ def update_finding(
         for k, v in payload.model_dump(exclude_unset=True).items()
         if v is not None or k == "domain"
     }
-    return extraction_service.update_finding(db, version, finding_id, changes)
+    finding = extraction_service.update_finding(db, version, finding_id, changes)
+    _audit(db, user, version.id, assessment, "finding.edit", "Edited finding",
+           {"finding_id": finding_id, "fields": sorted(changes)})
+    return finding
 
 
 @router.delete(
@@ -123,8 +139,9 @@ def delete_finding(
     db: Session = Depends(get_db),
     user: User = Depends(require_assessment_writers),
 ) -> Response:
-    version, _ = extraction_service.get_visible_version(db, version_id, user)
+    version, assessment = extraction_service.get_visible_version(db, version_id, user)
     extraction_service.delete_finding(db, version, finding_id)
+    _audit(db, user, version.id, assessment, "finding.delete", "Deleted finding", {"finding_id": finding_id})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -137,6 +154,7 @@ def reorder_findings(
 ) -> VersionRead:
     version, assessment = extraction_service.get_visible_version(db, version_id, user)
     version = extraction_service.reorder(db, version, payload.finding_ids)
+    _audit(db, user, version.id, assessment, "finding.reorder", "Reordered findings")
     return _read(db, version, assessment)
 
 
@@ -150,6 +168,8 @@ def copy_extraction(
 ) -> VersionRead:
     version, assessment = extraction_service.get_visible_version(db, version_id, user)
     copy = extraction_service.copy_to_draft(db, user, version, assessment)
+    _audit(db, user, copy.id, assessment, "extraction.copy", "Copied extraction to a new draft",
+           {"from_version_id": version.id, "version_number": copy.version_number})
     return _read(db, copy, assessment)
 
 
@@ -161,6 +181,9 @@ def approve_extraction(
 ) -> VersionRead:
     version, assessment = extraction_service.get_visible_version(db, version_id, user)
     version = extraction_service.approve(db, user, version, assessment)
+    _audit(db, user, version.id, assessment, "extraction.approve", "Approved extraction",
+           {"version_number": version.version_number, "finding_count": len(version.findings)},
+           category=AuditCategory.APPROVAL)
     return _read(db, version, assessment)
 
 
@@ -170,8 +193,11 @@ def discard_extraction(
     db: Session = Depends(get_db),
     user: User = Depends(require_assessment_writers),
 ) -> Response:
-    version, _ = extraction_service.get_visible_version(db, version_id, user)
+    version, assessment = extraction_service.get_visible_version(db, version_id, user)
+    number = version.version_number
     extraction_service.discard_draft(db, version)
+    _audit(db, user, version_id, assessment, "extraction.discard", "Discarded extraction draft",
+           {"version_number": number})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

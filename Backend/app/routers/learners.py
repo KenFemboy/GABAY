@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.permissions import require_learner_editors, require_learner_readers
 from app.db.session import get_db
+from app.models.audit import AuditCategory
 from app.models.learner import GradeLevel, Learner, LearnerAssignment, LearnerStatus
 from app.models.user import User
 from app.schemas.learner import (
@@ -14,9 +15,11 @@ from app.schemas.learner import (
     LearnerSummary,
     LearnerUpdate,
 )
-from app.services import learner_service
+from app.services import audit, learner_service
 
 router = APIRouter(prefix="/api/learners", tags=["learners"])
+
+LEARNER_VIEW_DEDUPE_MINUTES = 5
 
 
 @router.get("", response_model=LearnerList)
@@ -49,9 +52,13 @@ def list_learners(
 def create_learner(
     payload: LearnerCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(require_learner_editors),
+    user: User = Depends(require_learner_editors),
 ) -> Learner:
-    return learner_service.create_learner(db, payload)
+    learner = learner_service.create_learner(db, payload)
+    audit.record(db, user=user, action="learner.create", category=AuditCategory.CHANGE,
+                 summary="Created learner record", entity=("learner", learner.id),
+                 learner_id=learner.id, details={"learner_code": learner.learner_code}, commit=True)
+    return learner
 
 
 @router.get("/{learner_id}", response_model=LearnerRead)
@@ -71,7 +78,17 @@ def update_learner(
     user: User = Depends(require_learner_editors),
 ) -> Learner:
     learner = learner_service.get_visible_learner(db, learner_id, user)
-    return learner_service.update_learner(db, learner, payload)
+    changes = payload.model_dump(exclude_unset=True)
+    fields = audit.changed_fields(learner, changes)
+    old_status = learner.status
+    learner = learner_service.update_learner(db, learner, payload)
+    details: dict = {"fields": fields}
+    if learner.status != old_status:
+        details["status"] = {"from": old_status, "to": learner.status}
+    audit.record(db, user=user, action="learner.update", category=AuditCategory.CHANGE,
+                 summary="Updated learner record", entity=("learner", learner.id),
+                 learner_id=learner.id, details=details, commit=True)
+    return learner
 
 
 @router.get("/{learner_id}/summary", response_model=LearnerSummary)
@@ -81,6 +98,13 @@ def get_learner_summary(
     user: User = Depends(require_learner_readers),
 ) -> LearnerSummary:
     learner = learner_service.get_visible_learner(db, learner_id, user)
+    # Opening the learner profile is a sensitive read (Stage 14). The page re-fetches
+    # this summary after every change, so one row per user and learner per 5 minutes.
+    if not audit.recently_recorded(db, user=user, action="learner.view", learner_id=learner.id,
+                                   minutes=LEARNER_VIEW_DEDUPE_MINUTES):
+        audit.record(db, user=user, action="learner.view", category=AuditCategory.ACCESS,
+                     summary="Opened learner profile", entity=("learner", learner.id),
+                     learner_id=learner.id, commit=True)
     return LearnerSummary(
         learner=LearnerRead.model_validate(learner),
         modules=learner_service.get_summary(db, learner),
@@ -109,7 +133,11 @@ def add_assignment(
     user: User = Depends(require_learner_editors),
 ) -> LearnerAssignment:
     learner = learner_service.get_visible_learner(db, learner_id, user)
-    return learner_service.add_assignment(db, learner, payload)
+    assignment = learner_service.add_assignment(db, learner, payload)
+    audit.record(db, user=user, action="learner.assign", category=AuditCategory.CHANGE,
+                 summary="Assigned teacher to learner", entity=("learner", learner.id),
+                 learner_id=learner.id, details={"teacher_id": assignment.user_id}, commit=True)
+    return assignment
 
 
 @router.delete("/{learner_id}/assignments/{assignment_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -121,4 +149,7 @@ def remove_assignment(
 ) -> Response:
     learner = learner_service.get_visible_learner(db, learner_id, user)
     learner_service.remove_assignment(db, learner, assignment_id)
+    audit.record(db, user=user, action="learner.unassign", category=AuditCategory.CHANGE,
+                 summary="Removed teacher assignment", entity=("learner", learner.id),
+                 learner_id=learner.id, details={"assignment_id": assignment_id}, commit=True)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

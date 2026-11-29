@@ -113,6 +113,7 @@ Backend (from Backend, with the virtual environment active):
     python -m alembic current                          # show the database version
     python -m app.scripts.analytics_check --school-year 2025-2026   # analytics vs hand-written SQL
     python -m app.scripts.write_metrics_doc            # regenerate docs\METRICS.md
+    python -m app.scripts.export_documents --out D:\docs.zip   # copy of all uploaded documents
 
 Frontend (from Frontend):
 
@@ -135,7 +136,22 @@ Restart the API afterwards.
 
 
 -------------------------------------------------------------------------------
-F. COMMON PROBLEMS
+F. BACKUP AND RESTORE (details: docs\BACKUP_PROCEDURE.md)
+-------------------------------------------------------------------------------
+
+From the project folder. The backup contains learner data: use an encrypted drive.
+
+    powershell -ExecutionPolicy Bypass -File Backend\scripts\backup.ps1 -BackupDir D:\GABAY-backups
+
+Monthly restore test (restores into a scratch database, checks it, drops it):
+
+    powershell -ExecutionPolicy Bypass -File Backend\scripts\restore.ps1 -DumpFile D:\GABAY-backups\daily\gabay-db-YYYYMMDD-HHmm.dump -TargetDatabase gabay_restore_test -Verify -DropAfterVerify
+
+If pg_dump is not found, add -PgBin "C:\path\to\postgresql\bin".
+
+
+-------------------------------------------------------------------------------
+G. COMMON PROBLEMS
 -------------------------------------------------------------------------------
 
 - "Activate.ps1 cannot be loaded because running scripts is disabled":

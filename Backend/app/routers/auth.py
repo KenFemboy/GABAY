@@ -1,20 +1,37 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
+from app.core.errors import APIError
 from app.core.permissions import get_current_user
 from app.core.security import create_access_token
 from app.db.session import get_db
+from app.models.audit import AuditCategory
 from app.models.user import User
 from app.schemas.auth import ChangePasswordRequest, LoginRequest, TokenResponse
 from app.schemas.user import UserRead
-from app.services import user_service
+from app.services import audit, user_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
-    user = user_service.authenticate(db, payload.email, payload.password)
+    try:
+        user = user_service.authenticate(db, payload.email, payload.password)
+    except APIError as exc:
+        # The attempted email is recorded (never the password) so repeated failures
+        # against one account can be spotted. The response stays generic.
+        known = user_service.get_by_email(db, payload.email)
+        audit.record(
+            db, user=None, actor_label="anonymous", action="auth.login_failed",
+            category=AuditCategory.AUTH, summary="Failed sign-in",
+            entity=("user", known.id) if known else None,
+            details={"email": payload.email.strip().lower(), "code": exc.code},
+            commit=True,
+        )
+        raise
+    audit.record(db, user=user, action="auth.login", category=AuditCategory.AUTH,
+                 summary="Signed in", entity=("user", user.id), commit=True)
     token, expires_in = create_access_token(user.id, user.token_version)
     return TokenResponse(
         access_token=token,
@@ -35,13 +52,17 @@ def change_password(
     db: Session = Depends(get_db),
 ) -> None:
     user_service.change_password(db, current_user, payload.current_password, payload.new_password)
+    audit.record(db, user=current_user, action="auth.password_changed", category=AuditCategory.AUTH,
+                 summary="Changed own password", entity=("user", current_user.id), commit=True)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(current_user: User = Depends(get_current_user)) -> None:
+def logout(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> None:
     """Access tokens are stateless; the client discards its token.
 
     Changing the password or being deactivated invalidates all existing tokens.
-    This endpoint exists so logout can later be audit-logged (Stage 14).
+    The call is audit-logged.
     """
+    audit.record(db, user=current_user, action="auth.logout", category=AuditCategory.AUTH,
+                 summary="Signed out", entity=("user", current_user.id), commit=True)
     return None
