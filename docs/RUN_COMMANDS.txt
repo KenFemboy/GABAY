@@ -1,0 +1,151 @@
+GABAY - Commands to run the backend and frontend
+=================================================
+All commands are for Windows PowerShell and start from the project folder
+(...\GitHub\GABAY). Always run backend commands from the Backend folder.
+
+
+-------------------------------------------------------------------------------
+A. FIRST-TIME SETUP (do once)
+-------------------------------------------------------------------------------
+
+Needed on the computer first:
+  - Python 3.14
+  - Node.js 20 or newer
+  - PostgreSQL 18, with an empty database named "gabay"
+  - pgvector installed in PostgreSQL (see README "Install pgvector")
+  - Tesseract OCR with English + Filipino (see README "Install Tesseract")
+
+1) Backend: create the virtual environment and install packages
+
+    cd Backend
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install -r requirements.txt
+
+2) Backend: create the settings file, then edit it
+
+    copy .env.example .env
+
+   In Backend\.env set at least:
+     DATABASE_URL    (your PostgreSQL user, password and database)
+     JWT_SECRET_KEY  (generate one with the command below)
+     TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe
+
+    python -c "import secrets; print(secrets.token_urlsafe(48))"
+
+3) Backend: create the database tables
+
+    python -m alembic upgrade head
+
+4) Backend: create the first System Administrator account (it asks for a password)
+
+    python -m app.scripts.create_admin --email you@school.edu.ph --name "Your Name"
+
+5) Backend (optional, development only): load test data
+
+    python -m app.scripts.seed_learners        # fake learners
+    python -m app.scripts.seed_goal_bank       # draft starter goal bank
+    python -m app.scripts.make_ocr_samples     # sample documents in Backend\samples
+
+6) Frontend: install packages and create the settings file
+
+    cd ..\Frontend
+    npm install
+    copy .env.example .env
+   (The default VITE_API_BASE_URL=http://localhost:8000/api is fine for local use.)
+
+
+-------------------------------------------------------------------------------
+B. EVERY DAY: START GABAY (3 terminals)
+-------------------------------------------------------------------------------
+
+Terminal 1 - API (backend)
+
+    cd Backend
+    .\.venv\Scripts\Activate.ps1
+    python -m uvicorn app.main:app --reload
+
+Terminal 2 - Worker (OCR processing + goal bank indexing)
+
+    cd Backend
+    .\.venv\Scripts\Activate.ps1
+    python -m app.workers.ocr_worker
+
+Terminal 3 - Frontend
+
+    cd Frontend
+    npm run dev
+
+Then open:
+    App:      http://localhost:5173
+    API docs: http://localhost:8000/docs
+    Status:   http://localhost:8000/api/config/status
+
+Stop each one with Ctrl+C.
+
+
+-------------------------------------------------------------------------------
+C. AFTER PULLING NEW CODE (or switching branches)
+-------------------------------------------------------------------------------
+
+    cd Backend
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install -r requirements.txt
+    python -m alembic upgrade head
+
+    cd ..\Frontend
+    npm install
+
+Then restart the API and the worker. Also restart the API after every change to
+Backend\.env.
+
+
+-------------------------------------------------------------------------------
+D. USEFUL EXTRA COMMANDS
+-------------------------------------------------------------------------------
+
+Backend (from Backend, with the virtual environment active):
+
+    python -m pytest                                   # run all backend tests
+    python -m app.scripts.reindex_goals                # rebuild goal embeddings now
+    python -m app.workers.ocr_worker --once            # process one OCR job, then stop
+    python -m app.scripts.benchmark_matching --out ..\docs\benchmarks   # goal matching benchmark
+    python -m alembic current                          # show the database version
+    python -m app.scripts.analytics_check --school-year 2025-2026   # analytics vs hand-written SQL
+    python -m app.scripts.write_metrics_doc            # regenerate docs\METRICS.md
+
+Frontend (from Frontend):
+
+    npm run lint       # check the code
+    npm run build      # production build (output in Frontend\dist)
+    npm run preview    # serve the production build locally
+
+
+-------------------------------------------------------------------------------
+E. OPTIONAL: AI-DRAFTED YEAR-END EVALUATIONS
+-------------------------------------------------------------------------------
+
+Pay for the OpenAI API first (see docs\NOTES.txt). Then in Backend\.env set:
+
+    EVALUATION_AI_ENABLED=true
+    OPENAI_API_KEY=sk-...
+    OPENAI_MODEL=gpt-5-mini
+
+Restart the API afterwards.
+
+
+-------------------------------------------------------------------------------
+F. COMMON PROBLEMS
+-------------------------------------------------------------------------------
+
+- "Activate.ps1 cannot be loaded because running scripts is disabled":
+    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+  (or skip activation and run .\.venv\Scripts\python instead of python)
+
+- The project folder was moved and the .venv commands stopped working:
+  delete Backend\.venv and repeat step A1.
+
+- Documents stay in "Processing": the worker (Terminal 2) is not running.
+
+- "pgvector extension is not installed" during alembic upgrade: install pgvector
+  first (README "Install pgvector"), then run the upgrade again.

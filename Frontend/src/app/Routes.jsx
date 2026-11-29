@@ -5,6 +5,9 @@ import { ROLES } from '../auth/roles'
 import ChangePasswordPage from '../features/auth/ChangePasswordPage'
 import LoginPage from '../features/auth/LoginPage'
 import AnalysisPage from '../features/assessments/AnalysisPage'
+import AnalyticsPage from '../features/analytics/AnalyticsPage'
+import { ANALYTICS_ROLES } from '../features/analytics/constants'
+import DrilldownPage from '../features/analytics/DrilldownPage'
 import OcrReviewPage from '../features/assessments/OcrReviewPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
 import { GOAL_READER_ROLES } from '../features/goals/constants'
@@ -42,6 +45,11 @@ export default function Routes() {
             <Route element={<GoalRecommendationsPage />} path="/learners/:learnerId/goals" />
             <Route element={<IepBuilderPage />} path="/learners/:learnerId/ieps/:iepId" />
             <Route element={<EvaluationEditorPage />} path="/learners/:learnerId/evaluations/:evaluationId" />
+          </Route>
+
+          <Route element={<ProtectedRoute roles={ANALYTICS_ROLES} />}>
+            <Route element={<AnalyticsPage />} path="/analytics" />
+            <Route element={<DrilldownPage />} path="/analytics/drilldown" />
           </Route>
 
           <Route element={<ProtectedRoute roles={ATTENTION_VIEWER_ROLES} />}>

@@ -526,6 +526,44 @@ Endpoints:
   `POST /api/learners/{id}/evaluations/manual`
 - `GET/PATCH/DELETE /api/evaluations/{id}`, `POST /api/evaluations/{id}/finalize`
 
+## Analytics
+
+**Analytics** (sidebar, plus a summary on the dashboard) shows three groups of metrics for the
+selected school year:
+- **Caseload & IEP coverage:** active learners, learners by grade, finalized / draft-only / no
+  IEP, coverage %, and annual reviews due in the next 30 days.
+- **Goal progress:** goals of finalized IEPs by status (the Stage 11 rules, as of today), by
+  domain, and the % on track or met.
+- **Activity over time:** ILAW activities and progress records per month, and the % of ILAW
+  entries with a confirmed goal link.
+
+**Visibility:** the Coordinator and School Head see all learners; Teachers see only their
+assigned learners; the System Admin has no access.
+
+**Filters:** one row of school year, grade and section, plus a date range for the activity
+chart. The filters are kept in the page address, so a filtered view can be shared as a link.
+
+**Drill-down:** every tile, bar and segment opens the list of learners or goals behind it, and
+the list's total equals the number that was clicked.
+
+**Definitions:** all definitions live in `Backend/app/services/analytics_definitions.py`. They
+are shown on the page (ⓘ and "Metric definitions") and in `docs/METRICS.md`, which is
+regenerated with `python -m app.scripts.write_metrics_doc`.
+
+**Checking the numbers:** `docs/analytics_sql_checks.sql` has hand-written SQL for every
+metric. Compare it with the app on the real database:
+
+```powershell
+cd Backend
+python -m app.scripts.analytics_check --school-year 2025-2026
+python -m app.scripts.analytics_check --school-year 2025-2026 --grade 3 --section Rosal
+```
+
+Endpoints:
+- `GET /api/analytics/filters|definitions`
+- `GET /api/analytics/overview`, `GET /api/analytics/activity`, `GET /api/analytics/drilldown`
+  (query: `school_year`, `grade`, `section`, `from`, `to`, `metric`, `value`)
+
 ## Validation
 
 ```powershell

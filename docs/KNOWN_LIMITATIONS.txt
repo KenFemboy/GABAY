@@ -1,6 +1,6 @@
 GABAY - Known limitations and follow-ups
 =========================================
-Stages 3 to 12. Last updated 2026-11-28.
+Stages 3 to 13. Last updated 2026-11-29.
 
 This file is a to-do list for later. Each item says what the limit is and, where there is one,
 what to do about it. Update the file when an item is fixed or a new limit is found.
@@ -580,6 +580,44 @@ Rules and scope
 - No DOCX/PDF export of evaluations yet.
 - AUDIT LOGGING IS NOT DONE YET (Stage 14). Each evaluation records who created and who
   finalized it, plus the full AI provenance. Edits are not logged.
+
+
+-------------------------------------------------------------------------------
+STAGE 13 - ANALYTICS AND DASHBOARD
+-------------------------------------------------------------------------------
+
+Not yet confirmed or checked
+- "Metrics and definitions agreed": the metric GROUPS were chosen with the developer
+  (caseload & IEP coverage, goal progress, activity over time). The exact definitions in
+  docs/METRICS.md still need sign-off by the SNED Coordinator.
+- The Analytics page, its charts and the drill-down page have not been clicked through in a
+  browser. The automated tests check the numbers, but not the layout.
+- The SQL checks (python -m app.scripts.analytics_check) were run on the development database
+  on 2026-11-29: 11/11 metrics matched, with and without a grade filter. That database has
+  very little data (8 learners, 1 finalized IEP, no progress records yet), so run the checks
+  again once there is real data.
+
+How the numbers work
+- Only ACTIVE learners of the selected school year count. Transferred, graduated and inactive
+  learners are left out everywhere.
+- Goal statuses are calculated "as of today" with the Stage 11 rules. They are not stored, so
+  there is no history ("how many goals were below aim in January"), and they have no SQL
+  check. The tests compare them with the progress rules instead.
+- "On track or met %" counts only goals with a baseline and at least one data point.
+- Activity is counted per CALENDAR month of the activity or record date. The default period is
+  the school year (1 June - 31 May). The custom range is at most 24 months.
+- "IEP coverage" counts finalized IEPs of the selected school year only. A finalized IEP from
+  an earlier year does not count.
+- The default school year is the current one (June-May) if it has learners. Otherwise it is
+  the latest year that has data.
+- The assessment and evaluation pipeline metrics were left out on purpose.
+
+Other
+- Teachers see the same page, limited to the learners assigned to them for the learner's
+  current school year. A Teacher with no assignments sees an explanation instead of zeros.
+- No CSV/PDF export of analytics yet.
+- The analytics are computed on request. With many learners, goal statuses take longer,
+  because each goal's status is calculated. That is fine at school size.
 
 
 -------------------------------------------------------------------------------

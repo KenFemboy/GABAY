@@ -9,6 +9,7 @@ from app.core.config import get_settings
 from app.core.errors import APIError
 from app.db.session import engine
 from app.routers import (
+    analytics,
     assessments,
     auth,
     evaluations,
@@ -87,6 +88,7 @@ app.include_router(iep.router)
 app.include_router(ilaw.router)
 app.include_router(progress.router)
 app.include_router(evaluations.router)
+app.include_router(analytics.router)
 
 
 @app.get("/api/health")
