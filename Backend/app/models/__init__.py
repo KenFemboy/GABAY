@@ -1,7 +1,7 @@
 """Import every model here so Alembic autogenerate sees the full metadata."""
 
-from app.models.audit import AuditCategory, AuditLog
 from app.models.assessment import Assessment, AssessmentType, Document, ProcessingStatus
+from app.models.audit import AuditCategory, AuditLog
 from app.models.evaluation import Evaluation, EvaluationSource, EvaluationStatus, GoalRating
 from app.models.extraction import (
     ExtractionFinding,
@@ -21,6 +21,7 @@ from app.models.goal import (
 )
 from app.models.iep import Iep, IepFinding, IepGoal, IepGoalSource, IepStatus
 from app.models.ilaw import AlignmentSource, AlignmentStatus, IlawAlignment, IlawEntry
+from app.models.learner import GradeLevel, Learner, LearnerAssignment, LearnerStatus, Sex
 from app.models.matching import (
     GoalRecommendation,
     MatchingRun,
@@ -28,9 +29,8 @@ from app.models.matching import (
     RecommendationSource,
     RecommendationStatus,
 )
-from app.models.progress import EvidenceType, GradingPeriod, ProgressRecord, ProgressUnit
 from app.models.ocr import OcrJob, OcrJobStatus, OcrPage, OcrPageSource, OcrPageStatus
-from app.models.learner import GradeLevel, Learner, LearnerAssignment, LearnerStatus, Sex
+from app.models.progress import EvidenceType, GradingPeriod, ProgressRecord, ProgressUnit
 from app.models.user import Role, User, UserStatus
 
 __all__ = [

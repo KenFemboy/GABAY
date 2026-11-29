@@ -14,11 +14,11 @@ from datetime import datetime
 from enum import StrEnum
 
 from sqlalchemy import (
+    DDL,
     JSON,
     BigInteger,
     CheckConstraint,
     DateTime,
-    DDL,
     ForeignKey,
     Index,
     Integer,

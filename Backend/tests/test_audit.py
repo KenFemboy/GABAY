@@ -5,19 +5,10 @@ import logging
 import os
 
 import pytest
+from conftest import DEFAULT_PASSWORD
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import sessionmaker
-
-from app.core.config import get_settings
-from app.core.log_redaction import redact
-from app.models.audit import AuditImmutableError, AuditLog
-from app.models.learner import LearnerAssignment
-from app.models.user import Role
-from app.services import audit
-from app.services.evaluation_ai import AiUnavailable
-from app.workers.ocr_worker import process_one
-from conftest import DEFAULT_PASSWORD
 from test_evaluations import FakeModel, ai_on, frozen, good_draft, preview, setup, use_model  # noqa: F401
 from test_extraction import NoOcr
 from test_iep import complete, create, prepared  # noqa: F401
@@ -30,8 +21,16 @@ from test_matching import (  # noqa: F401
     embedder,
     learner_with_needs,
 )
-from app.scripts.make_ocr_samples import FORMAL_REPORT_PAGES, text_layer_pdf
 
+from app.core.config import get_settings
+from app.core.log_redaction import redact
+from app.models.audit import AuditImmutableError, AuditLog
+from app.models.learner import LearnerAssignment
+from app.models.user import Role
+from app.scripts.make_ocr_samples import FORMAL_REPORT_PAGES, text_layer_pdf
+from app.services import audit
+from app.services.evaluation_ai import AiUnavailable
+from app.workers.ocr_worker import process_one
 
 # --- helpers ---------------------------------------------------------------------------------
 

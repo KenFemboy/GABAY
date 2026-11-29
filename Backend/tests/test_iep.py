@@ -6,10 +6,6 @@ from datetime import date
 import pytest
 from docx import Document
 from sqlalchemy import func, select
-
-from app.models.goal import GoalUsage
-from app.models.iep import Iep
-from app.models.user import Role
 from test_matching import (  # noqa: F401  (pytest fixtures reused from the matching tests)
     FakeEmbedder,
     bank,
@@ -18,6 +14,10 @@ from test_matching import (  # noqa: F401  (pytest fixtures reused from the matc
     embedder,
     learner_with_needs,
 )
+
+from app.models.goal import GoalUsage
+from app.models.iep import Iep
+from app.models.user import Role
 
 TEAM = [{"name": "Ana Cruz", "role": "SNED Coordinator"}, {"name": "Ben Reyes", "role": "Adviser"}]
 
@@ -324,3 +324,22 @@ def test_default_period_and_quarterly_reviews():
     assert default_period("2025-2026", today=date(2027, 1, 1)) == (date(2025, 6, 1), date(2026, 5, 31))
     dates = quarterly_reviews(date(2025, 6, 1), date(2026, 5, 31))
     assert dates[0] < dates[1] < dates[2] < dates[3] == "2026-05-31"
+
+
+def test_changing_the_iep_period_moves_default_goal_dates(client, coord_headers, prepared):
+    """Stage 15 E2E finding: goals kept the old start date, so earlier progress was refused."""
+    learner, _, _ = prepared(code="IEP-PERIOD")
+    iep = create(client, coord_headers, learner["id"])["iep"]
+    goal = iep["goals"][0]
+    assert goal["start_date"] == iep["start_date"]
+    custom = client.post(f"/api/ieps/{iep['id']}/goals", headers=coord_headers, json={
+        "statement": "During recess the learner will greet a classmate on 4 of 5 days.",
+        "domain": "behavior_social", "measurement_method": "frequency", "target_value": 4, "target_unit": "count",
+        "start_date": iep["end_date"][:4] + "-01-15", "target_date": iep["end_date"][:4] + "-03-31"}).json()
+    new_start = iep["start_date"][:4] + "-06-01" if iep["start_date"][5:] != "06-01" else iep["start_date"][:4] + "-06-02"
+    r = client.patch(f"/api/ieps/{iep['id']}", headers=coord_headers, json={"start_date": new_start})
+    assert r.status_code == 200, r.text
+    goals = {g["id"]: g for g in client.get(f"/api/ieps/{iep['id']}", headers=coord_headers).json()["goals"]}
+    assert goals[goal["id"]]["start_date"] == new_start            # followed the IEP
+    assert goals[goal["id"]]["review_dates"][-1] == iep["end_date"]
+    assert goals[custom["id"]]["start_date"].endswith("-01-15")      # set by hand: unchanged

@@ -4,14 +4,6 @@ import json
 from datetime import date
 
 import pytest
-
-from app.core.config import get_settings
-from app.main import app
-from app.models.user import Role
-from app.prompts import YEAR_END_PROMPT_VERSION, load_prompt
-from app.routers.evaluations import get_model_factory
-from app.services import evaluation_evidence, progress_service
-from app.services.evaluation_ai import AiUnavailable, EvaluationDraft, ModelReply
 from test_iep import complete, create, prepared  # noqa: F401
 from test_ilaw import active, log  # noqa: F401
 from test_matching import (  # noqa: F401
@@ -22,6 +14,14 @@ from test_matching import (  # noqa: F401
     embedder,
     learner_with_needs,
 )
+
+from app.core.config import get_settings
+from app.main import app
+from app.models.user import Role
+from app.prompts import YEAR_END_PROMPT_VERSION, load_prompt
+from app.routers.evaluations import get_model_factory
+from app.services import evaluation_evidence, progress_service
+from app.services.evaluation_ai import AiUnavailable, EvaluationDraft, ModelReply
 
 TODAY = date(2026, 3, 1)
 

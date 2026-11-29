@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import APIError, forbidden
 from app.core.permissions import get_current_user, require_roles
+from app.db.base import LIKE_ESCAPE, contains_pattern
 from app.db.session import get_db
 from app.models.audit import AuditCategory, AuditLog
 from app.models.learner import Learner
@@ -114,9 +115,10 @@ def _query(user: User, f: AuditFilters) -> Select:
     if f.entity_id is not None:
         stmt = stmt.where(AuditLog.entity_id == f.entity_id)
     if f.q:
-        like = f"%{f.q.lower()}%"
-        stmt = stmt.where(or_(func.lower(AuditLog.summary).like(like), func.lower(AuditLog.action).like(like),
-                              func.lower(AuditLog.actor_name).like(like)))
+        like = contains_pattern(f.q)
+        stmt = stmt.where(or_(func.lower(AuditLog.summary).like(like, escape=LIKE_ESCAPE),
+                              func.lower(AuditLog.action).like(like, escape=LIKE_ESCAPE),
+                              func.lower(AuditLog.actor_name).like(like, escape=LIKE_ESCAPE)))
     return stmt
 
 

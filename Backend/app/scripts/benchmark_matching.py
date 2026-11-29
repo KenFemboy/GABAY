@@ -16,9 +16,9 @@ import argparse
 import json
 import os
 import statistics
-from math import comb
 from dataclasses import dataclass, field
 from datetime import date
+from math import comb
 from pathlib import Path
 
 os.environ.setdefault("ENVIRONMENT", "test")

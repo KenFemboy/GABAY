@@ -4,6 +4,7 @@ import jwt
 
 from app.core.config import get_settings
 from app.models.user import Role, UserStatus
+
 DEFAULT_PASSWORD = "correct-horse-battery"  # matches conftest
 
 

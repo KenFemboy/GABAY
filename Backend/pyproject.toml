@@ -1,0 +1,32 @@
+# Tool configuration only (the app is not packaged).
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+extend-exclude = [".venv", ".models", "storage", "storage_qa"]
+
+[tool.ruff.lint]
+# E9/F: syntax errors and pyflakes (unused or undefined names); I: import order;
+# B: likely bugs (bugbear); S: security (bandit rules).
+select = ["E9", "F", "I", "B", "S"]
+ignore = [
+    "B008",  # FastAPI's Depends()/Query() in argument defaults is the intended pattern
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["F811", "S101", "S105", "S106", "S108", "S311", "B017"]
+"app/scripts/**" = ["S311"]  # deterministic synthetic data, not cryptography
+"app/db/migrations/**" = ["I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/db/migrations/*", "app/scripts/*"]
+
+[tool.bandit]
+exclude_dirs = [".venv", "tests"]

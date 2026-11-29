@@ -1,7 +1,6 @@
 """Stage 8: semantic goal matching. Synthetic data; SQLite path (numpy search)."""
 
 import hashlib
-import json
 import os
 import re
 from datetime import date
@@ -19,7 +18,7 @@ from app.models.matching import NeedEmbedding
 from app.models.user import Role
 from app.scripts import benchmark_matching
 from app.scripts.seed_goal_bank import load_seed, seed
-from app.services import embedding_service, goal_service, matching_service
+from app.services import embedding_service, goal_service
 from app.services.embedding_service import get_embedder, vector_search
 
 
@@ -37,7 +36,7 @@ class FakeEmbedder:
         for i, text in enumerate(texts):
             for word in re.findall(r"[a-z]+", text.lower()):
                 if len(word) > 3:
-                    out[i, int(hashlib.md5(word.encode()).hexdigest(), 16) % EMBEDDING_DIMS] += 1
+                    out[i, int(hashlib.md5(word.encode(), usedforsecurity=False).hexdigest(), 16) % EMBEDDING_DIMS] += 1
         return embedding_service._normalize(out)
 
 
@@ -379,11 +378,18 @@ def test_benchmark_metrics_with_fake_embedder():
 @pytest.mark.skipif(not os.environ.get("TEST_PG_URL"), reason="set TEST_PG_URL to a throwaway PostgreSQL+pgvector database")
 def test_pgvector_search_matches_numpy():
     from sqlalchemy import create_engine, text
+    from sqlalchemy.engine import make_url
     from sqlalchemy.orm import sessionmaker
 
     import app.models  # noqa: F401
+    from app.core.config import get_settings
     from app.db.base import Base
 
+    # This test DROPS EVERY TABLE in TEST_PG_URL. Refuse the app's own database
+    # (a dev database was wiped this way on 2026-11-29).
+    target, live = make_url(os.environ["TEST_PG_URL"]), make_url(get_settings().database_url)
+    if (target.host, target.port, target.database) == (live.host, live.port, live.database) and not os.environ.get("CI"):
+        pytest.fail("TEST_PG_URL points at DATABASE_URL; use a throwaway database such as gabay_test.")
     engine = create_engine(os.environ["TEST_PG_URL"])
     with engine.begin() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
@@ -404,7 +410,11 @@ def test_pgvector_search_matches_numpy():
         q = fake.embed(["Mathematics – difficulty with subtraction word problems"])[0]
         a = [(h.goal.code, round(h.score, 4)) for h in vector_search(pg, q, model=fake.model, k=5, domain_code="mathematics")]
         b = [(h.goal.code, round(h.score, 4)) for h in vector_search(lite, q, model=fake.model, k=5, domain_code="mathematics")]
-        assert a == b
+        # Equal scores may come back in either order (PostgreSQL vs numpy), so order ties by code.
+        def by_score(hits):
+            return sorted(hits, key=lambda h: (-h[1], h[0]))
+
+        assert by_score(a) == by_score(b)
     finally:
         pg.close()
         Base.metadata.drop_all(engine)

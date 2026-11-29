@@ -25,8 +25,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import APIError, conflict
-from app.models.ilaw import IlawEntry
 from app.models.iep import Iep
+from app.models.ilaw import IlawEntry
 from app.models.learner import Learner
 from app.models.progress import ProgressRecord
 from app.models.user import User
@@ -133,6 +133,8 @@ def find_leaks(text: str, learner: Learner, staff_terms: list[str]) -> list[str]
             break
     if EMAIL.search(text):
         leaks.append("email address")
+    if PHONE.search(text):  # Stage 15: found missing by the accuracy benchmark
+        leaks.append("phone number")
     return leaks
 
 

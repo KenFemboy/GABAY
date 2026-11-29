@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import APIError, conflict
 from app.core.security import hash_password, password_needs_rehash, verify_password
+from app.db.base import LIKE_ESCAPE, contains_pattern
 from app.models.user import Role, User, UserStatus
 from app.schemas.user import UserCreate, UserUpdate
 
@@ -57,8 +58,9 @@ def list_users(
 ) -> tuple[list[User], int]:
     query = select(User)
     if search:
-        pattern = f"%{search.strip().lower()}%"
-        query = query.where(func.lower(User.name).like(pattern) | User.email.like(pattern))
+        pattern = contains_pattern(search)
+        query = query.where(func.lower(User.name).like(pattern, escape=LIKE_ESCAPE)
+                            | func.lower(User.email).like(pattern, escape=LIKE_ESCAPE))
     if role:
         query = query.where(User.role == role.value)
     if status:

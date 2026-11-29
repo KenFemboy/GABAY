@@ -1,0 +1,143 @@
+{
+  "description": "Hand-labelled expected findings for measuring the rule-based extractor (Stage 15). 'dev' documents are the synthetic samples the rules were developed on (scores are optimistic); 'heldout' documents were written afterwards with different headings and wording. A finding with \"optional\": true is a reasonable reading but not required: matching it is neither rewarded nor penalised. \"domain\" is only scored where it is given (null means 'no domain expected').",
+  "documents": [
+    {
+      "id": "informal_report",
+      "set": "dev",
+      "source": "REPORT_PAGES",
+      "findings": [
+        {"category": "present_level", "domain": "reading", "text": "The learner recognizes all letters of the alphabet and most letter sounds. Reads simple CVC words with support. Oral reading fluency is about 25 words per minute on a Grade 1 passage. Comprehension is limited to recalling the main character of the story."},
+        {"category": "present_level", "domain": "mathematics", "text": "Counts objects up to 50 and writes numbers up to 20. Adds single-digit numbers using counters. Has difficulty with subtraction and word problems."},
+        {"category": "present_level", "domain": "behavior_social", "text": "The learner follows simple two-step instructions. Works well in pairs but becomes restless during long seatwork. Responds well to praise and a visual schedule."},
+        {"category": "present_level", "domain": "communication", "text": "Speaks in short sentences. Understands questions asked in Filipino and English but usually answers in Filipino."},
+        {"category": "present_level", "domain": "motor", "text": "Holds a pencil with a fist grip. Copies shapes and letters slowly. Can button and unbutton large buttons independently."},
+        {"category": "strength", "domain": "reading", "text": "The learner recognizes all letters of the alphabet and most letter sounds."},
+        {"category": "strength", "domain": "behavior_social", "text": "The learner follows simple two-step instructions."},
+        {"category": "strength", "domain": "behavior_social", "text": "Responds well to praise and a visual schedule."},
+        {"category": "strength", "domain": "motor", "text": "Can button and unbutton large buttons independently."},
+        {"category": "strength", "domain": "mathematics", "text": "Counts objects up to 50 and writes numbers up to 20.", "optional": true},
+        {"category": "strength", "domain": "mathematics", "text": "Adds single-digit numbers using counters.", "optional": true},
+        {"category": "strength", "domain": "communication", "text": "Understands questions asked in Filipino and English but usually answers in Filipino.", "optional": true},
+        {"category": "need", "domain": "reading", "text": "Comprehension is limited to recalling the main character of the story."},
+        {"category": "need", "domain": "mathematics", "text": "Has difficulty with subtraction and word problems."},
+        {"category": "need", "domain": "behavior_social", "text": "Works well in pairs but becomes restless during long seatwork."},
+        {"category": "need", "domain": "motor", "text": "Holds a pencil with a fist grip."},
+        {"category": "need", "domain": "motor", "text": "Copies shapes and letters slowly."},
+        {"category": "need", "domain": "reading", "text": "Reads simple CVC words with support.", "optional": true},
+        {"category": "need", "domain": "reading", "text": "Oral reading fluency is about 25 words per minute on a Grade 1 passage.", "optional": true},
+        {"category": "need", "domain": "communication", "text": "Speaks in short sentences.", "optional": true},
+        {"category": "recommendation", "domain": "reading", "text": "Daily phonics practice using decodable texts (15 minutes)."},
+        {"category": "recommendation", "domain": "mathematics", "text": "Use of manipulatives for addition and subtraction."},
+        {"category": "recommendation", "domain": "behavior_social", "text": "Visual schedule and short work periods with breaks."},
+        {"category": "recommendation", "domain": "motor", "text": "Fine motor activities: tracing, cutting, and pegboards."},
+        {"category": "recommendation", "domain": null, "text": "Refer to the SNED Coordinator for a formal assessment."}
+      ]
+    },
+    {
+      "id": "formal_report",
+      "set": "dev",
+      "source": "FORMAL_REPORT_PAGES",
+      "findings": [
+        {"category": "diagnosis", "domain": null, "text": "Autism Spectrum Disorder, Level 1, with language delay."},
+        {"category": "strength", "text": "Strong visual memory and attention to detail."},
+        {"category": "strength", "domain": "mathematics", "text": "Recognizes numbers up to 100 and enjoys solving puzzles."},
+        {"category": "strength", "domain": "behavior_social", "text": "Follows a visual schedule with minimal prompting."},
+        {"category": "strength", "domain": "motor", "text": "Fine motor skills are within the expected range for age.", "optional": true},
+        {"category": "need", "domain": "communication", "text": "Difficulty starting and keeping conversations with peers."},
+        {"category": "need", "domain": "reading", "text": "Reading comprehension is below grade level."},
+        {"category": "need", "domain": "behavior_social", "text": "Needs support during transitions between activities."},
+        {"category": "need", "domain": "reading", "text": "Answers literal questions but has difficulty with inferential questions.", "optional": true},
+        {"category": "need", "domain": "communication", "text": "Uses short phrases and often echoes a question before answering it.", "optional": true},
+        {"category": "need", "domain": "behavior_social", "text": "Becomes upset when the daily routine changes without warning.", "optional": true},
+        {"category": "present_level", "domain": "reading", "text": "Decodes two-syllable words. Answers literal questions but has difficulty with inferential questions."},
+        {"category": "present_level", "domain": "mathematics", "text": "Adds and subtracts two-digit numbers without regrouping."},
+        {"category": "present_level", "domain": "communication", "text": "Uses short phrases and often echoes a question before answering it."},
+        {"category": "present_level", "domain": "behavior_social", "text": "Becomes upset when the daily routine changes without warning."},
+        {"category": "present_level", "domain": "motor", "text": "Fine motor skills are within the expected range for age."},
+        {"category": "recommendation", "domain": "reading", "text": "Inclusion in a regular class with SNED support for reading."},
+        {"category": "recommendation", "domain": "communication", "text": "Speech and language therapy once a week."},
+        {"category": "recommendation", "domain": "behavior_social", "text": "Social skills training in small groups."},
+        {"category": "recommendation", "domain": "behavior_social", "text": "Use of visual schedules and advance notice of changes in routine."},
+        {"category": "recommendation", "domain": null, "text": "Re-evaluation after one school year."}
+      ]
+    },
+    {
+      "id": "filipino_notes",
+      "set": "dev",
+      "source": "FILIPINO_NOTES",
+      "findings": [
+        {"category": "strength", "text": "Ang mag-aaral ay masigla at palakaibigan sa kanyang mga kaklase."},
+        {"category": "strength", "text": "The learner participates actively in group activities and enjoys singing and drawing."},
+        {"category": "strength", "text": "Mas mabuti ang kanyang pag-unawa kapag may larawan.", "optional": true},
+        {"category": "need", "domain": "reading", "text": "Nakakabasa siya ng mga simpleng salita ngunit nahihirapan sa mahahabang pangungusap."},
+        {"category": "need", "domain": "behavior_social", "text": "Needs reminders to stay on task."},
+        {"category": "recommendation", "domain": "reading", "text": "Dagdag na pagsasanay sa pagbasa araw-araw."}
+      ]
+    },
+    {
+      "id": "heldout_profile_summary",
+      "set": "heldout",
+      "pages": [[
+        "LEARNER PROFILE SUMMARY",
+        "Prepared for: IEP team meeting",
+        "",
+        "Areas of Strength:",
+        "* Enjoys listening to stories and can retell the beginning of a story.",
+        "* Writes her first name independently.",
+        "",
+        "Areas of Concern:",
+        "* Has trouble identifying the beginning sounds of words.",
+        "* Cannot yet count beyond 20 without help.",
+        "* Often leaves her seat during whole-class lessons.",
+        "",
+        "Current Performance",
+        "Reading - Identifies 15 uppercase letters. Does not yet blend sounds.",
+        "Math - Counts to 20 with one-to-one correspondence.",
+        "",
+        "Suggested Interventions:",
+        "a) Small-group phonemic awareness lessons three times a week.",
+        "b) A movement break every 15 minutes.",
+        "c) Daily counting routines with real objects."
+      ]],
+      "findings": [
+        {"category": "strength", "domain": "reading", "text": "Enjoys listening to stories and can retell the beginning of a story."},
+        {"category": "strength", "domain": "writing", "text": "Writes her first name independently."},
+        {"category": "need", "domain": "reading", "text": "Has trouble identifying the beginning sounds of words."},
+        {"category": "need", "domain": "mathematics", "text": "Cannot yet count beyond 20 without help."},
+        {"category": "need", "domain": "behavior_social", "text": "Often leaves her seat during whole-class lessons."},
+        {"category": "present_level", "domain": "reading", "text": "Identifies 15 uppercase letters. Does not yet blend sounds."},
+        {"category": "present_level", "domain": "mathematics", "text": "Counts to 20 with one-to-one correspondence."},
+        {"category": "recommendation", "domain": "reading", "text": "Small-group phonemic awareness lessons three times a week."},
+        {"category": "recommendation", "domain": "behavior_social", "text": "A movement break every 15 minutes."},
+        {"category": "recommendation", "domain": "mathematics", "text": "Daily counting routines with real objects."}
+      ]
+    },
+    {
+      "id": "heldout_filipino_report",
+      "set": "heldout",
+      "pages": [[
+        "ULAT NG PAGTATASA",
+        "",
+        "Mga Kalakasan:",
+        "- Magalang at sumusunod sa mga patakaran ng klase.",
+        "- Mahusay sa pagguhit at pagkukulay.",
+        "",
+        "Mga Pangangailangan:",
+        "- Nahihirapan sa pagbuo ng pangungusap sa Ingles.",
+        "- Kailangan ng tulong sa pagsulat ng mga numero.",
+        "",
+        "Mga Rekomendasyon:",
+        "1. Araw-araw na pagsasanay sa pagsulat ng numero.",
+        "2. Paggamit ng larawan sa pagtuturo ng bokabularyo."
+      ]],
+      "findings": [
+        {"category": "strength", "domain": "behavior_social", "text": "Magalang at sumusunod sa mga patakaran ng klase."},
+        {"category": "strength", "domain": "motor", "text": "Mahusay sa pagguhit at pagkukulay."},
+        {"category": "need", "text": "Nahihirapan sa pagbuo ng pangungusap sa Ingles."},
+        {"category": "need", "domain": "mathematics", "text": "Kailangan ng tulong sa pagsulat ng mga numero."},
+        {"category": "recommendation", "domain": "mathematics", "text": "Araw-araw na pagsasanay sa pagsulat ng numero."},
+        {"category": "recommendation", "text": "Paggamit ng larawan sa pagtuturo ng bokabularyo."}
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import APIError, conflict, not_found
+from app.db.base import LIKE_ESCAPE, contains_pattern
 from app.models.goal import (
     Goal,
     GoalDomain,
@@ -164,12 +165,12 @@ def list_goals(
     if method:
         query = query.where(GoalVersion.measurement_method == method)
     if q:
-        like = f"%{q.strip().lower()}%"
+        like = contains_pattern(q)
         query = query.where(
             or_(
-                func.lower(GoalVersion.statement).like(like),
-                func.lower(Goal.code).like(like),
-                func.lower(func.coalesce(GoalVersion.criterion, "")).like(like),
+                func.lower(GoalVersion.statement).like(like, escape=LIKE_ESCAPE),
+                func.lower(Goal.code).like(like, escape=LIKE_ESCAPE),
+                func.lower(func.coalesce(GoalVersion.criterion, "")).like(like, escape=LIKE_ESCAPE),
             )
         )
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0

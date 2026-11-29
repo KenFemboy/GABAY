@@ -3,10 +3,6 @@
 from datetime import date
 
 import pytest
-
-from app.models.user import Role
-from app.services import progress_service
-from app.services.progress_analysis import Point, aim_value, goal_status
 from test_iep import complete, create, prepared  # noqa: F401
 from test_ilaw import active, log  # noqa: F401
 from test_matching import (  # noqa: F401
@@ -17,6 +13,10 @@ from test_matching import (  # noqa: F401
     embedder,
     learner_with_needs,
 )
+
+from app.models.user import Role
+from app.services import progress_service
+from app.services.progress_analysis import Point, aim_value, goal_status
 
 TODAY = date(2026, 3, 1)  # inside the test IEP period (1 Jun 2025 - 31 May 2026)
 

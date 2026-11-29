@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-DEV_SECRET_KEY = "dev-only-insecure-secret-change-me"
+DEV_SECRET_KEY = "dev-only-insecure-secret-change-me"  # noqa: S105 - placeholder rejected outside development
 
 
 class Settings(BaseSettings):
@@ -102,6 +102,11 @@ class Settings(BaseSettings):
     # Audit log (Stage 14). Only trust X-Forwarded-For when the API runs behind a
     # reverse proxy you control; otherwise clients could fake their IP address.
     trust_proxy_headers: bool = Field(default=False, validation_alias="TRUST_PROXY_HEADERS")
+
+    # Sign-in throttling (Stage 15): after this many failed sign-ins for one email within
+    # the window, further attempts get HTTP 429 until the window has passed.
+    login_max_failures: int = Field(default=5, ge=1, le=100, validation_alias="LOGIN_MAX_FAILURES")
+    login_lockout_minutes: int = Field(default=15, ge=1, le=1440, validation_alias="LOGIN_LOCKOUT_MINUTES")
 
     @property
     def evaluation_ai_configured(self) -> bool:

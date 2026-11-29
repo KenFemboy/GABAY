@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import APIError, conflict, not_found
+from app.db.base import LIKE_ESCAPE, contains_pattern
 from app.models.learner import GradeLevel, Learner, LearnerAssignment, LearnerStatus
 from app.models.user import Role, User, UserStatus
 from app.schemas.learner import AssignmentCreate, LearnerCreate, LearnerUpdate, ModuleSummary
@@ -77,13 +78,13 @@ def list_learners(
 ) -> tuple[list[Learner], int]:
     query = visible_learners_query(user)
     if search and search.strip():
-        pattern = f"%{search.strip().lower()}%"
+        pattern = contains_pattern(search)
         query = query.where(
             or_(
-                func.lower(Learner.learner_code).like(pattern),
-                func.lower(Learner.first_name).like(pattern),
-                func.lower(Learner.last_name).like(pattern),
-                func.lower(Learner.first_name + " " + Learner.last_name).like(pattern),
+                func.lower(Learner.learner_code).like(pattern, escape=LIKE_ESCAPE),
+                func.lower(Learner.first_name).like(pattern, escape=LIKE_ESCAPE),
+                func.lower(Learner.last_name).like(pattern, escape=LIKE_ESCAPE),
+                func.lower(Learner.first_name + " " + Learner.last_name).like(pattern, escape=LIKE_ESCAPE),
             )
         )
     if grade_level:

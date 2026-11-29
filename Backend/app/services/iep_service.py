@@ -213,9 +213,23 @@ def _check_finding_link(iep: Iep, finding_id: int | None) -> None:
 
 def update_iep(db: Session, iep: Iep, changes: dict) -> Iep:
     _require_draft(iep)
+    old_start, old_end = iep.start_date, iep.end_date
+    old_reviews = quarterly_reviews(old_start, old_end) if old_start and old_end else None
     for key, value in changes.items():
         if key in IEP_FIELDS:
             setattr(iep, key, value)
+    # Goals copy the IEP period when they are added. When the period changes, move the goal
+    # dates that still equal the old defaults (Stage 15 E2E finding: otherwise progress dated
+    # between the new and the old start date is refused). Dates set by hand are kept.
+    if (iep.start_date, iep.end_date) != (old_start, old_end):
+        new_reviews = quarterly_reviews(iep.start_date, iep.end_date) if iep.start_date and iep.end_date else []
+        for goal in iep.goals:
+            if goal.start_date == old_start:
+                goal.start_date = iep.start_date
+            if goal.target_date == old_end:
+                goal.target_date = iep.end_date
+            if old_reviews is not None and list(goal.review_dates or []) == old_reviews:
+                goal.review_dates = new_reviews
     db.commit()
     db.refresh(iep)
     return iep

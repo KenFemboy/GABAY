@@ -68,7 +68,7 @@ def run_checks(db: Session, user: User, f: svc.Filters, today: date | None = Non
     c = svc.caseload(db, user, f, today)
     g = svc.goal_progress(db, user, f, today)
     a = svc.activity(db, user, f)
-    app_months = lambda series: {m: n for m, n in zip(a.months, series) if n}  # noqa: E731
+    app_months = lambda series: {m: n for m, n in zip(a.months, series, strict=True) if n}  # noqa: E731
     return [
         Check("active_learners", scalar("active_learners"), c.active_learners),
         Check("learners_by_grade", rows("learners_by_grade"), dict(c.learners_by_grade)),

@@ -1,3 +1,4 @@
+import logging
 import uuid
 
 from fastapi import FastAPI, HTTPException, Request
@@ -14,7 +15,6 @@ from app.db.session import engine
 from app.routers import (
     analytics,
     assessments,
-    audit as audit_router,
     auth,
     evaluations,
     extractions,
@@ -27,10 +27,14 @@ from app.routers import (
     progress,
     users,
 )
+from app.routers import (
+    audit as audit_router,
+)
 from app.services import audit
 from app.services.ocr_service import tesseract_status
 
 log_redaction.install()
+logger = logging.getLogger("gabay.api")
 settings = get_settings()
 app = FastAPI(title=settings.app_name, version=settings.app_version)
 
@@ -105,6 +109,13 @@ async def api_error_handler(request: Request, exc: APIError) -> JSONResponse:
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
     return error_response("http_error", str(exc.detail), exc.status_code, headers=exc.headers)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Last resort: log the details server-side, return a generic error (no stack trace)."""
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    return error_response("server_error", "Something went wrong on the server. Please try again.", 500)
 
 
 @app.exception_handler(RequestValidationError)

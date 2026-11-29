@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.errors import APIError
 from app.core.permissions import get_current_user
 from app.core.security import create_access_token
@@ -16,6 +17,19 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    settings = get_settings()
+    email = payload.email.strip().lower()
+    # Throttling is per email and applies whether or not the account exists, so the
+    # 429 response does not reveal which emails are registered.
+    if audit.recent_failed_logins(db, email, settings.login_lockout_minutes) >= settings.login_max_failures:
+        audit.record(db, user=None, actor_label="anonymous", action="auth.login_throttled",
+                     category=AuditCategory.AUTH, summary="Sign-in blocked after repeated failures",
+                     details={"email": email}, commit=True)
+        raise APIError(
+            429, "too_many_attempts",
+            f"Too many failed sign-in attempts. Try again in {settings.login_lockout_minutes} minutes.",
+            headers={"Retry-After": str(settings.login_lockout_minutes * 60)},
+        )
     try:
         user = user_service.authenticate(db, payload.email, payload.password)
     except APIError as exc:
@@ -26,7 +40,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
             db, user=None, actor_label="anonymous", action="auth.login_failed",
             category=AuditCategory.AUTH, summary="Failed sign-in",
             entity=("user", known.id) if known else None,
-            details={"email": payload.email.strip().lower(), "code": exc.code},
+            details={"email": email, "code": exc.code},
             commit=True,
         )
         raise

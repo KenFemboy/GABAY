@@ -34,7 +34,7 @@ class FakeEmbedder:
         for i, text in enumerate(texts):
             for word in re.findall(r"[a-z]+", text.lower()):
                 if len(word) > 3:
-                    out[i, int(hashlib.md5(word.encode()).hexdigest(), 16) % 384] += 1
+                    out[i, int(hashlib.md5(word.encode(), usedforsecurity=False).hexdigest(), 16) % 384] += 1
         return embedding_service._normalize(out)
 
 

@@ -618,6 +618,47 @@ Endpoints:
   `GET /api/audit/export.csv`: Admin and Coordinator.
 - `GET /api/audit/history?entity_type=&entity_id=`: anyone who can see the record.
 
+## Testing and QA
+
+Everything below uses synthetic data only. Details and evidence: [`docs/qa/TEST_PLAN.md`](docs/qa/TEST_PLAN.md).
+
+```powershell
+# Backend (from Backend): lint, security scans, tests with coverage
+python -m pip install -r requirements-dev.txt
+python -m ruff check .
+python -m bandit -r app -ll -c pyproject.toml
+python -m pip_audit -r requirements.txt
+python -m pytest --cov=app
+
+# Frontend (from Frontend): lint, component tests, build
+npm run lint
+npm test
+npm run build
+
+# End-to-end in a real browser (from Frontend; needs PostgreSQL + pgvector running).
+# Recreates the gabay_e2e database each run; the main database is never touched.
+npx playwright install chromium   # once
+npm run e2e
+
+# QA / UAT database with 40 synthetic learners (from Backend)
+python -m app.scripts.seed_qa --reset
+
+# Accuracy report for OCR, extraction, matching and evaluation (from Backend)
+python -m app.scripts.accuracy_report --out ..\docs\qa
+```
+
+- **CI:** `.github/workflows/ci.yml` runs lint, bandit, pip-audit, the backend tests (SQLite,
+  then the PostgreSQL-only tests against a pgvector service), a migration down/up check, the
+  frontend lint, tests, build and `npm audit`, and the Playwright suite on every pull request
+  and push to `main`. To make it required, turn on branch protection for `main` in GitHub
+  (Settings → Branches → require status checks: *Backend*, *Frontend*, *End-to-end*).
+- **Results:** [`ACCURACY_REPORT.md`](docs/qa/ACCURACY_REPORT.md),
+  [`SECURITY_TESTS.md`](docs/qa/SECURITY_TESTS.md), [`DEFECT_LOG.md`](docs/qa/DEFECT_LOG.md).
+- **UAT:** [`UAT_SCRIPTS.md`](docs/qa/UAT_SCRIPTS.md), then
+  [`QA_SIGNOFF.md`](docs/qa/QA_SIGNOFF.md).
+- **Sign-in throttling:** 5 failed sign-ins for one email within 15 minutes → HTTP 429
+  (`LOGIN_MAX_FAILURES`, `LOGIN_LOCKOUT_MINUTES`).
+
 ## Validation
 
 ```powershell

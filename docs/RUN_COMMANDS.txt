@@ -151,7 +151,45 @@ If pg_dump is not found, add -PgBin "C:\path\to\postgresql\bin".
 
 
 -------------------------------------------------------------------------------
-G. COMMON PROBLEMS
+G. TESTS, QA DATABASE AND ACCURACY REPORT (details: docs\qa\TEST_PLAN.md)
+-------------------------------------------------------------------------------
+
+Backend (from Backend, virtual environment active):
+
+    python -m pip install -r requirements-dev.txt      # once: ruff, bandit, pip-audit, coverage
+    python -m ruff check .                             # lint
+    python -m pytest --cov=app                         # all backend tests + coverage
+    python -m bandit -r app -ll -c pyproject.toml      # static security scan
+    python -m pip_audit -r requirements.txt            # known vulnerabilities in packages
+
+Frontend (from Frontend):
+
+    npm test                                           # component tests
+    npx playwright install chromium                    # once
+    npm run e2e                                        # full workflow in a real browser
+                                                       # (recreates the gabay_e2e database)
+
+QA / UAT database with synthetic learners (never touches the main database):
+
+    python -m app.scripts.seed_qa --reset
+
+Then run the API against it (the script prints these lines; put your real database
+password where it shows ***):
+
+    $env:DATABASE_URL="postgresql+psycopg://postgres:***@localhost:5432/gabay_qa"
+    $env:STORAGE_BACKEND="local"; $env:STORAGE_LOCAL_DIR="storage_qa"
+    python -m uvicorn app.main:app --reload
+
+Close that terminal afterwards so the next API start uses Backend\.env again.
+QA accounts: qa.coordinator@example.test etc., password qa-only-password-2026.
+
+Accuracy report (writes docs\qa\ACCURACY_REPORT.md):
+
+    python -m app.scripts.accuracy_report --out ..\docs\qa
+
+
+-------------------------------------------------------------------------------
+H. COMMON PROBLEMS
 -------------------------------------------------------------------------------
 
 - "Activate.ps1 cannot be loaded because running scripts is disabled":

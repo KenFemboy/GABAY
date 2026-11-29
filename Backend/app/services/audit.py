@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.audit import AuditCategory, AuditLog
@@ -147,7 +147,7 @@ class RequestContext:
 
 
 _request_context: contextvars.ContextVar[RequestContext] = contextvars.ContextVar(
-    "audit_request_context", default=RequestContext()
+    "audit_request_context", default=RequestContext()  # noqa: B039 - frozen dataclass, immutable
 )
 
 
@@ -202,6 +202,17 @@ def record(
     if commit:
         db.commit()
     return row
+
+
+def recent_failed_logins(db: Session, email: str, minutes: int) -> int:
+    """Failed sign-ins for ``email`` (normalized) in the last ``minutes``. Used for throttling."""
+    since = datetime.now(UTC) - timedelta(minutes=minutes)
+    stmt = select(func.count()).select_from(AuditLog).where(
+        AuditLog.action == "auth.login_failed",
+        AuditLog.occurred_at >= since,
+        AuditLog.details["email"].as_string() == email,
+    )
+    return db.scalar(stmt) or 0
 
 
 def recently_recorded(db: Session, *, user: User, action: str, learner_id: int | None, minutes: int) -> bool:

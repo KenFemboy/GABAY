@@ -3,13 +3,6 @@
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-
-from app.core.config import get_settings
-from app.main import app
-from app.models.ilaw import IlawAlignment, IlawEntry
-from app.models.user import Role
-from app.services import embedding_service
-from app.services.embedding_service import get_embedder
 from test_iep import complete, create, prepared  # noqa: F401  (fixtures + helpers)
 from test_matching import (  # noqa: F401
     FakeEmbedder,
@@ -19,6 +12,13 @@ from test_matching import (  # noqa: F401
     embedder,
     learner_with_needs,
 )
+
+from app.core.config import get_settings
+from app.main import app
+from app.models.ilaw import IlawAlignment, IlawEntry
+from app.models.user import Role
+from app.services import embedding_service
+from app.services.embedding_service import get_embedder
 
 MATH = "Subtraction practice with counters"
 MATH_TEXT = "The learner solved single-digit subtraction problems with counters and word problems."

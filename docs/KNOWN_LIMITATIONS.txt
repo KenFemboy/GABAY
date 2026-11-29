@@ -1,6 +1,6 @@
 GABAY - Known limitations and follow-ups
 =========================================
-Stages 3 to 14. Last updated 2026-11-29.
+Stages 3 to 15. Last updated 2026-11-29.
 
 This file is a to-do list for later. Each item says what the limit is and, where there is one,
 what to do about it. Update the file when an item is fixed or a new limit is found.
@@ -675,9 +675,55 @@ Security hardening done in this stage
   the API and the worker. The 24 existing log calls were reviewed: none prints request bodies,
   OCR text or keys. The Supabase error body log was shortened to 200 characters.
 - Failed sign-in responses are identical for unknown emails and wrong passwords (tested).
-- Not done: rate limiting or lockout after repeated failed sign-ins, MFA, a Content Security
+- (Stage 15) Sign-in throttling is now done (5 failures per email per 15 minutes).
+- Not done: MFA, a Content Security
   Policy for the frontend itself (that belongs in the web server or hosting configuration), and
   HTTPS/HSTS (that belongs in the reverse proxy).
+
+
+-------------------------------------------------------------------------------
+STAGE 15 - TESTING AND QA
+-------------------------------------------------------------------------------
+
+Not yet done or checked
+- USER ACCEPTANCE TESTING HAS NOT HAPPENED. The scripts, defect log and sign-off form are
+  ready (docs\qa), but only real staff can run them. Until QA_SIGNOFF.md is signed, GABAY is
+  not approved for real learner data.
+- CI (.github\workflows\ci.yml) has been written and checked locally (YAML, every command run
+  on the developer machine) but has NOT RUN ON GITHUB yet. The first pull request will show
+  whether the hosted runners work (Python 3.14 wheels, the pgvector:pg18 image, the Tesseract
+  Filipino package, the 220 MB model download). Fix the workflow then if a step fails.
+- The end-to-end suite passed locally against Laragon PostgreSQL. It has not been run on Linux.
+
+Accuracy (docs\qa\ACCURACY_REPORT.md)
+- Every number is measured on SYNTHETIC documents rendered from text. OCR error rates of
+  0-1% are a best case; real scans, handwriting and phone photos will be worse. Re-measure on
+  anonymised real documents before relying on the numbers.
+- Extraction is 100% on the reports the rules were written against, but only F1 52% on two
+  held-out reports with unfamiliar headings (D-007, open). The rules know a fixed list of
+  headings; staff must check every extraction and add missed findings.
+- Matching quality comes from the existing synthetic benchmark (top-5 97%).
+- The AI evaluation was NOT measured with a real model (no billed OpenAI key). The offline
+  checks prove the safeguards (de-identification, validator), not the quality of the writing.
+  Keep EVALUATION_AI_ENABLED=false until `accuracy_report --live-evaluation` has been run.
+
+Tests and tools
+- Backend coverage is 95%. The OCR worker's endless polling loop and signal handling are not
+  unit-tested (they are exercised by the E2E run, which uses the same process_one()).
+- Component tests cover the most important screens, not every component. The IEP builder,
+  goal recommendations, ILAW and progress screens are covered by the E2E test only.
+- The QA seed computes goal statuses "as of today", so statuses drift over time. Re-seed with
+  --reset before each UAT session. In June and July (start of a school year) "No recent data"
+  cannot occur yet, so those learners show "On track" instead.
+- seed_qa and the E2E launcher need PostgreSQL with pgvector, and permission to create
+  databases.
+
+Fixed during this stage (see docs\qa\DEFECT_LOG.md)
+- Dependency vulnerabilities (FastAPI/Starlette, PyJWT, python-dotenv upgraded).
+- Search wildcards (% and _) matched everything.
+- The AI-draft validator did not catch phone numbers.
+- Moving the IEP start date left goal start dates behind, which blocked earlier progress.
+- No sign-in throttling; plain-text 500 errors.
 
 
 -------------------------------------------------------------------------------

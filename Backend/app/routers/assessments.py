@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.permissions import (
     require_assessment_writers,
     require_document_deleters,
@@ -10,6 +11,7 @@ from app.core.permissions import (
 from app.db.session import get_db
 from app.models.assessment import Assessment
 from app.models.audit import AuditCategory
+from app.models.ocr import OcrPageSource, OcrPageStatus
 from app.models.user import User
 from app.schemas.assessment import (
     AssessmentCreate,
@@ -18,8 +20,6 @@ from app.schemas.assessment import (
     AssessmentStatusUpdate,
     SignedUrlRead,
 )
-from app.core.config import get_settings
-from app.models.ocr import OcrPageSource, OcrPageStatus
 from app.schemas.ocr import OcrJobRead, OcrPageRead, OcrPageUpdate, OcrResultRead, OcrSummary
 from app.services import assessment_service, audit, ocr_job_service
 from app.services.storage_service import StorageBackend, get_storage

@@ -22,8 +22,8 @@ from app.schemas.ilaw import (
     GoalRef,
     LinkRead,
 )
-from app.services import ilaw_alignment_service as alignment
 from app.services import audit, ilaw_service, learner_service
+from app.services import ilaw_alignment_service as alignment
 from app.services.embedding_service import Embedder, get_embedder
 
 router = APIRouter(prefix="/api", tags=["ilaw"])
