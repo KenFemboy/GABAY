@@ -1,6 +1,6 @@
 GABAY - Known limitations and follow-ups
 =========================================
-Stages 3 to 15. Last updated 2026-11-29.
+Stages 3 to 16 (Phases 1-3). Last updated 2026-11-30.
 
 This file is a to-do list for later. Each item says what the limit is and, where there is one,
 what to do about it. Update the file when an item is fixed or a new limit is found.
@@ -724,6 +724,73 @@ Fixed during this stage (see docs\qa\DEFECT_LOG.md)
 - The AI-draft validator did not catch phone numbers.
 - Moving the IEP start date left goal start dates behind, which blocked earlier progress.
 - No sign-in throttling; plain-text 500 errors.
+
+
+-------------------------------------------------------------------------------
+STAGE 16 - UX REDESIGN, PHASES 1-3
+-------------------------------------------------------------------------------
+
+Still English (after Phase 3)
+- Translated: navigation, homes, tracker, statuses, report messages, the review screen, Choose
+  goals, autosave/undo, the quick log, school year / rollover / system health, sign-in, page
+  titles, profile tabs and main buttons. Filipino strings are DRAFTS for a native reviewer.
+- Still English: form field labels and help text inside the learner form, goal bank filters
+  and goal form, analytics chart labels, audit filters and action names, IEP builder field
+  labels, evaluation editor sections, progress and ILAW tab details, users form, validation
+  messages from the server.
+
+Phase 3 behaviour to know (school year)
+- Both the Administrator and the SNED Coordinator can run "Start the new school year"; only the
+  Administrator can add school years, change dates or pick the current year by hand.
+- "Make current" alone does not move learners. Use the rollover for that; the Coordinator home
+  shows "N learners are still in last school year" until they are moved.
+- After the rollover each learner needs a NEW IEP for the new school year. Until it is
+  finalized, the quick log and progress recording (which need an active IEP) refuse; last
+  year's IEP stays finalized and readable.
+- Graduates are marked "graduated" and stay in the old school year. A rollover cannot be undone
+  automatically: fix individual learners with Edit learner (every change is audited).
+- Teacher assignments are copied only when "Keep the same teachers" is ticked; the old year's
+  assignments stay as history.
+- The health page checks this server only. It does not check backups, disk space or e-mail.
+
+Phase 2 behaviour to know
+- "Strong match" is a simple rule: the best suggestion for its need AND a score of at least
+  MATCH_STRONG_SCORE (0.65). On the synthetic benchmark, right and wrong top picks overlap
+  (correct median 0.677, wrong 0.646), so a strong match is a good hint, not a guarantee.
+  "Accept all strong matches" asks first and can be undone; re-tune the threshold with real
+  data.
+- Approving the findings now also marks the report as done (text locked). To correct the text
+  afterwards, use "Reopen" on the report in the assessments tab.
+- "Update the findings" after a text fix replaces the open draft: edits made in the findings
+  list before that are lost (the screen asks first).
+- Findings are found automatically as the uploader. If that fails (e.g. a page could not be
+  read at all), "Find the findings now" on the review screen runs it by hand.
+- Undo re-creates a removed IEP goal or finding (new record id; the audit log shows the removal
+  and the re-add). It is available for 10 seconds, in the same page.
+- Autosave sends a change about 0.8 s after typing stops. If the network fails, the screen says
+  "Not saved" with Retry; leaving the page before that loses the last change.
+- The quick log records one goal per activity. To link an activity to several goals, use the
+  ILAW tab (still available).
+- The old pages "Review OCR text" and "Assessment analysis" were replaced by the review screen.
+  Its extraction version history dropdown is gone; history is in the "Report history" panel.
+
+How it works / limits
+- Reading starts right after upload. While a report is being read it cannot be removed; remove
+  it after reading if it was the wrong file. Set AUTO_PROCESS_UPLOADS=false to go back to the
+  manual "process" call (the unit tests do this).
+- "Ready to check" is shown by the page that is open (it polls every 3 seconds). There is no
+  push notification or e-mail when you are on another page; the home's "reports to check"
+  card shows it next time.
+- Teachers can no longer add reports (Coordinator-only, backend enforced). Existing reports
+  that Teachers uploaded earlier are unchanged.
+- The Teacher home counts a learner as "logged this week" if there is an ILAW entry or a
+  progress record dated Monday-today. There is no quarterly-grades reminder yet (no grading
+  calendar in the data).
+- The journey and home are computed on request from existing records (no new tables). With
+  many learners the Coordinator home runs the goal-status rules for every goal, like the
+  progress alerts page.
+- The colour palette is a placeholder (index.css @theme); swap the values, keep the names.
+- The 44 px minimum control height makes some tables and toolbars taller than before.
 
 
 -------------------------------------------------------------------------------

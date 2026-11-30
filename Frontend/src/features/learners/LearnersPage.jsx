@@ -9,11 +9,13 @@ import { getErrorMessage } from '../../shared/utils/apiError'
 import { GRADE_LABELS, GRADE_LEVELS, LEARNER_EDITOR_ROLES, STATUS_OPTIONS } from './constants'
 import LearnerForm from './LearnerForm'
 import StatusBadge from './StatusBadge'
+import useT from '../../i18n/useT'
 
 const PAGE_SIZE = 25
 const EMPTY_FILTERS = { search: '', grade_level: '', section: '', school_year: '', status: '' }
 
 export default function LearnersPage() {
+  const { t } = useT()
   const { user } = useAuth()
   const navigate = useNavigate()
   const canEdit = LEARNER_EDITOR_ROLES.includes(user.role)
@@ -62,21 +64,21 @@ export default function LearnersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Learners</h1>
+          <h1 className="text-3xl font-bold text-slate-900">{t('nav.learners')}</h1>
           <p className="mt-1 text-slate-600">
-            {canEdit ? 'Every assessment, IEP and record links back to a learner here.' : 'Learners you have access to.'}
+            {canEdit ? t('learners.introEdit') : t('learners.introRead')}
           </p>
         </div>
         {canEdit && !creating && (
           <button className={primaryButtonClass} onClick={() => setCreating(true)} type="button">
-            Add learner
+            {t('learners.add')}
           </button>
         )}
       </div>
 
       {creating && (
         <section className="rounded-xl bg-white p-6 shadow">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">New learner</h2>
+          <h2 className="mb-4 text-lg font-semibold text-slate-900">{t('learners.new')}</h2>
           <LearnerForm onCancel={() => setCreating(false)} onSubmit={handleCreate} />
         </section>
       )}

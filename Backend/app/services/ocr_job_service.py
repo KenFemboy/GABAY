@@ -64,6 +64,16 @@ def enqueue(db: Session, user: User, assessment: Assessment) -> Assessment:
     return assessment
 
 
+def has_pending_job(db: Session, assessment_id: int) -> bool:
+    """True while a reading job for this assessment is queued or running."""
+    return db.scalar(
+        select(OcrJob.id).where(
+            OcrJob.assessment_id == assessment_id,
+            OcrJob.status.in_([OcrJobStatus.QUEUED.value, OcrJobStatus.RUNNING.value]),
+        ).limit(1)
+    ) is not None
+
+
 def latest_job(db: Session, assessment_id: int) -> OcrJob | None:
     return db.scalar(
         select(OcrJob).where(OcrJob.assessment_id == assessment_id).order_by(OcrJob.id.desc()).limit(1)

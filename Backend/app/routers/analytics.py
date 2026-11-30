@@ -27,7 +27,7 @@ from app.schemas.analytics import (
     MetricDefinition,
     Overview,
 )
-from app.services import analytics_service, audit
+from app.services import analytics_service, audit, school_year_service
 from app.services.analytics_definitions import BASE_POPULATION, METRICS
 from app.services.analytics_service import GOAL_METRICS, LEARNER_METRICS, STATUSES, Filters
 
@@ -46,8 +46,9 @@ def filters(
     section: str | None = Query(default=None, max_length=50),
     date_from: date | None = Query(default=None, alias="from"),
     date_to: date | None = Query(default=None, alias="to"),
+    db: Session = Depends(get_db),
 ) -> Filters:
-    year = school_year or analytics_service.current_school_year()
+    year = school_year or school_year_service.current_name(db)
     match = re.fullmatch(r"(\d{4})-(\d{4})", year)
     if not match or int(match.group(2)) != int(match.group(1)) + 1:
         raise _bad("school_year", "Use the form 2025-2026.")

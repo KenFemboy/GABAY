@@ -20,8 +20,12 @@ import {
 } from '../../api/iepApi'
 import { getLearner } from '../../api/learnersApi'
 import useAuth from '../../auth/useAuth'
+import useT from '../../i18n/useT'
 import Alert from '../../shared/components/Alert'
 import HistoryPanel from '../../shared/components/HistoryPanel'
+import SaveIndicator from '../../shared/components/SaveIndicator'
+import useAutosave from '../../shared/hooks/useAutosave'
+import useToast from '../../shared/toast/useToast'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { DOMAIN_LABELS, FINDING_CATEGORIES, FINDING_DOMAINS } from '../assessments/constants'
@@ -48,29 +52,17 @@ function PlanDetails({ iep, readOnly, onSave, issues }) {
     amendment_reason: iep.amendment_reason ?? '', team_members: iep.team_members ?? [],
   }
   const [form, setForm] = useState(initial)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
-  const dirty = JSON.stringify(form) !== JSON.stringify(initial)
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
   const issue = (field) => issues.find((i) => i.field === field)?.message
-
-  const save = async () => {
-    setBusy(true)
-    setError(null)
-    try {
-      await onSave({
-        ...form,
-        start_date: form.start_date || null, end_date: form.end_date || null,
-        annual_review_date: form.annual_review_date || null,
-        amendment_reason: iep.version_number > 1 ? form.amendment_reason || null : undefined,
-        team_members: form.team_members.filter((m) => m.name.trim() || m.role.trim()),
-      })
-    } catch (err) {
-      setError(getErrorMessage(err))
-    } finally {
-      setBusy(false)
-    }
+  // Stage 16: saved automatically a moment after typing stops; no Save button.
+  const payload = {
+    ...form,
+    start_date: form.start_date || null, end_date: form.end_date || null,
+    annual_review_date: form.annual_review_date || null,
+    amendment_reason: iep.version_number > 1 ? form.amendment_reason || null : undefined,
+    team_members: form.team_members.filter((m) => m.name.trim() && m.role.trim()),
   }
+  const autosave = useAutosave(payload, onSave, { enabled: !readOnly })
 
   const label = 'block text-xs font-medium text-slate-600'
   return (
@@ -105,10 +97,7 @@ function PlanDetails({ iep, readOnly, onSave, issues }) {
           <TeamEditor disabled={readOnly} onChange={(team_members) => setForm((f) => ({ ...f, team_members }))} value={form.team_members} />
         </div>
       </div>
-      {error && <Alert>{error}</Alert>}
-      {!readOnly && (
-        <button className={`${primaryButtonClass} px-3 py-1 text-sm`} disabled={busy || !dirty} onClick={save} type="button">{busy ? 'Saving…' : 'Save details'}</button>
-      )}
+      {!readOnly && <SaveIndicator {...autosave} onRetry={autosave.flush} />}
     </section>
   )
 }
@@ -136,7 +125,7 @@ function FindingRow({ finding, readOnly, onSave, onDelete }) {
       {!readOnly && (
         <span className="shrink-0 space-x-2 text-xs opacity-60 group-hover:opacity-100">
           <button className="text-indigo-600 hover:underline" onClick={() => { setText(finding.text); setEditing(true) }} type="button">Edit</button>
-          <button className="text-red-600 hover:underline" onClick={() => { if (window.confirm('Remove this item from the IEP?')) onDelete(finding.id) }} type="button">Remove</button>
+          <button className="text-red-600 hover:underline" onClick={() => onDelete(finding.id)} type="button">Remove</button>
         </span>
       )}
     </li>
@@ -249,6 +238,8 @@ export default function IepBuilderPage() {
 
 function IepBuilder({ learnerId, iepId }) {
   const { user } = useAuth()
+  const { t } = useT()
+  const toast = useToast()
   const location = useLocation()
   const navigate = useNavigate()
   const canEdit = IEP_EDITOR_ROLES.includes(user.role)
@@ -306,12 +297,45 @@ function IepBuilder({ learnerId, iepId }) {
   const period = { start: iep.start_date, end: iep.end_date }
   const byCategory = FINDING_CATEGORIES.map((c) => ({ ...c, items: iep.findings.filter((f) => f.category === c.value) }))
 
+  // Autosave: refresh the IEP (and its checklist) without remounting the form being typed in.
   const saveDetails = async (data) => {
     const { data: updated } = await updateIep(iep.id, data)
     setIep(updated)
-    setDetailsKey((k) => k + 1)
-    setMessage('Plan details saved.')
   }
+
+  const removeFinding = (finding) => act(async () => {
+    await deleteIepFinding(iep.id, finding.id)
+    await reload()
+    toast.show({
+      message: t('iep.removedFinding'),
+      actionLabel: t('common.undo'),
+      onAction: async () => {
+        await addIepFinding(iep.id, { category: finding.category, domain: finding.domain, text: finding.text })
+        await reload()
+      },
+    })
+  })
+
+  const removeGoal = (goal) => act(async () => {
+    const order = iep.goals.map((g) => g.id)
+    await deleteIepGoal(iep.id, goal.id)
+    await reload()
+    toast.show({
+      message: t('iep.removedGoal'),
+      actionLabel: t('common.undo'),
+      onAction: async () => {
+        const fields = Object.fromEntries(
+          ['addresses_finding_id', 'domain', 'skill_name', 'statement', 'measurement_method', 'baseline',
+            'baseline_value', 'target_value', 'target_unit', 'criterion', 'responsible_staff', 'start_date',
+            'target_date', 'review_dates'].map((k) => [k, goal[k]]),
+        )
+        const { data: restored } = await addIepGoal(iep.id, { ...fields, goal_id: goal.goal_id ?? null })
+        // Put it back where it was.
+        await reorderIepGoals(iep.id, order.map((id) => (id === goal.id ? restored.id : id)))
+        await reload()
+      },
+    })
+  })
 
   const moveGoal = (goalId, delta) => act(async () => {
     const ids = iep.goals.map((g) => g.id)
@@ -425,7 +449,7 @@ function IepBuilder({ learnerId, iepId }) {
                     <FindingRow
                       finding={f}
                       key={f.id}
-                      onDelete={(id) => act(async () => { await deleteIepFinding(iep.id, id); await reload() })}
+                      onDelete={() => removeFinding(f)}
                       onSave={async (id, data) => { await updateIepFinding(iep.id, id, data); await reload() }}
                       readOnly={readOnly}
                     />
@@ -456,7 +480,7 @@ function IepBuilder({ learnerId, iepId }) {
                   key={`${g.id}-${detailsKey}`}
                   needs={needs}
                   number={i + 1}
-                  onDelete={(id) => act(async () => { await deleteIepGoal(iep.id, id); await reload() })}
+                  onDelete={() => removeGoal(g)}
                   onMove={moveGoal}
                   onSave={async (id, data) => { await updateIepGoal(iep.id, id, data); await reload() }}
                   period={period}

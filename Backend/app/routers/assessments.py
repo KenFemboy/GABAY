@@ -6,6 +6,7 @@ from app.core.permissions import (
     require_assessment_writers,
     require_document_deleters,
     require_learner_readers,
+    require_report_uploaders,
     require_status_managers,
 )
 from app.db.session import get_db
@@ -63,7 +64,7 @@ def list_assessments(
 def create_assessment(
     payload: AssessmentCreate,
     db: Session = Depends(get_db),
-    user: User = Depends(require_assessment_writers),
+    user: User = Depends(require_report_uploaders),
 ) -> Assessment:
     assessment = assessment_service.create_assessment(db, user, payload)
     _audit(db, user, assessment, "assessment.create", AuditCategory.CHANGE, "Created assessment",
@@ -101,10 +102,16 @@ def change_status(
 def process_assessment(
     assessment_id: int,
     db: Session = Depends(get_db),
-    user: User = Depends(require_assessment_writers),
+    user: User = Depends(require_report_uploaders),
 ) -> Assessment:
-    """Queue OCR for the document and return immediately (the worker does the work)."""
+    """Queue reading (OCR) and return immediately; the worker does the work.
+
+    Idempotent (Stage 16): if the document is already being read, the assessment is
+    returned unchanged. After a failed read this is the "Try again" action.
+    """
     assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
+    if ocr_job_service.has_pending_job(db, assessment.id):
+        return assessment
     assessment = ocr_job_service.enqueue(db, user, assessment)
     _audit(db, user, assessment, "ocr.process", AuditCategory.CHANGE, "Queued OCR processing")
     return assessment
@@ -159,7 +166,7 @@ def upload_document(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     storage: StorageBackend = Depends(get_storage),
-    user: User = Depends(require_assessment_writers),
+    user: User = Depends(require_report_uploaders),
 ) -> Assessment:
     assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
     assessment = assessment_service.upload_document(
@@ -167,6 +174,11 @@ def upload_document(
     )
     _audit(db, user, assessment, "document.upload", AuditCategory.CHANGE, "Uploaded document",
            _doc_details(assessment))
+    # Stage 16: start reading straight away; the page shows "Reading..." until it is ready.
+    if get_settings().auto_process_uploads:
+        assessment = ocr_job_service.enqueue(db, user, assessment)
+        _audit(db, user, assessment, "ocr.process", AuditCategory.CHANGE, "Started reading the report",
+               {"automatic": True})
     return assessment
 
 

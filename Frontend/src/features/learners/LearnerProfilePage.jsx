@@ -13,9 +13,11 @@ import IlawTab from '../ilaw/IlawTab'
 import ProgressTab from '../progress/ProgressTab'
 import EvaluationsTab from '../evaluations/EvaluationsTab'
 import AssignmentsPanel from './AssignmentsPanel'
+import JourneyTracker from './JourneyTracker'
 import { GRADE_LABELS, LEARNER_EDITOR_ROLES, PROFILE_TABS, SEX_LABELS } from './constants'
 import LearnerForm from './LearnerForm'
 import StatusBadge from './StatusBadge'
+import useT from '../../i18n/useT'
 
 function ModuleTab({ label, module }) {
   if (!module?.available) {
@@ -45,6 +47,7 @@ export default function LearnerProfilePage() {
 }
 
 function LearnerProfile({ learnerId }) {
+  const { t } = useT()
   const { user } = useAuth()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -76,7 +79,7 @@ function LearnerProfile({ learnerId }) {
     return () => { active = false }
   }, [learnerId, summaryKey])
 
-  const activeTab = PROFILE_TABS.some((t) => t.key === searchParams.get('tab'))
+  const activeTab = PROFILE_TABS.some((tab) => tab.key === searchParams.get('tab'))
     ? searchParams.get('tab')
     : PROFILE_TABS[0].key
 
@@ -87,7 +90,7 @@ function LearnerProfile({ learnerId }) {
   if (state.notFound) {
     return (
       <section className="mx-auto max-w-lg rounded-xl bg-white p-8 text-center shadow">
-        <h1 className="text-2xl font-bold text-slate-900">Learner not found</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{t('learner.notFound')}</h1>
         <p className="mt-2 text-slate-600">
           This learner does not exist or you do not have access to their record.
         </p>
@@ -159,6 +162,8 @@ function LearnerProfile({ learnerId }) {
         )}
       </section>
 
+      <JourneyTracker learnerId={learner.id} reloadKey={summaryKey} />
+
       <AssignmentsPanel canEdit={canEdit} learner={learner} />
 
       <section className="rounded-xl bg-white shadow">
@@ -175,7 +180,7 @@ function LearnerProfile({ learnerId }) {
                 role="tab"
                 type="button"
               >
-                {tab.label}
+                {t(`tab.${tab.key}`)}
                 {module?.available && (
                   <span className="ml-2 rounded-full bg-slate-100 px-2 text-xs text-slate-600">{module.count}</span>
                 )}
@@ -203,7 +208,7 @@ function LearnerProfile({ learnerId }) {
             </div>
           ) : (
             <ModuleTab
-              label={PROFILE_TABS.find((t) => t.key === activeTab).label}
+              label={t(`tab.${activeTab}`)}
               module={modules[activeTab]}
             />
           )}

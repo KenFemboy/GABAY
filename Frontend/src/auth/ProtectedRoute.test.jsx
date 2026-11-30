@@ -50,12 +50,14 @@ describe('navigation by role', () => {
   const labelsFor = (role) => NAV_ITEMS.filter((i) => i.roles.includes(role)).map((i) => i.label)
 
   it('gives each role only the modules it can use', () => {
-    expect(labelsFor(ROLES.SYSTEM_ADMIN)).toEqual(['Dashboard', 'Audit log', 'Users'])
+    expect(labelsFor(ROLES.SYSTEM_ADMIN)).toEqual(['Home', 'Audit log', 'School year', 'Users', 'System health'])
     expect(labelsFor(ROLES.SNED_COORDINATOR)).toEqual(
-      ['Dashboard', 'Learners', 'Goal bank', 'Progress alerts', 'Analytics', 'Audit log'])
+      ['Home', 'Learners', 'Goal bank', 'Progress alerts', 'Analytics', 'Audit log', 'School year'])
     expect(labelsFor(ROLES.TEACHER)).not.toContain('Audit log')
     expect(labelsFor(ROLES.TEACHER)).not.toContain('Users')
     expect(labelsFor(ROLES.SCHOOL_HEAD)).toContain('Analytics')
     expect(labelsFor(ROLES.SCHOOL_HEAD)).not.toContain('Users')
+    expect(labelsFor(ROLES.TEACHER)).not.toContain('School year')
+    expect(labelsFor(ROLES.SCHOOL_HEAD)).not.toContain('System health')
   })
 })

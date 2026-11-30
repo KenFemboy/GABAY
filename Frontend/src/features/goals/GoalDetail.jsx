@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { activateGoal, archiveGoal, deleteGoal, getGoal, updateGoal } from '../../api/goalsApi'
 import Alert from '../../shared/components/Alert'
+import useT from '../../i18n/useT'
 import HistoryPanel from '../../shared/components/HistoryPanel'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
@@ -32,6 +33,7 @@ function VersionBlock({ version, current }) {
 
 /** Modal with the goal's details, history and (for the Coordinator) actions. */
 export default function GoalDetail({ goalId, taxonomy, canManage, onClose, onChanged }) {
+  const { t } = useT()
   const [goal, setGoal] = useState(null)
   const [error, setError] = useState(null)
   const [editing, setEditing] = useState(false)
@@ -110,8 +112,8 @@ export default function GoalDetail({ goalId, taxonomy, canManage, onClose, onCha
                 <span>Created by {goal.created_by_name}</span>
                 {goal.in_use && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-indigo-700">In use</span>}
                 {goal.status === 'active' && (
-                  <span className={`rounded-full px-2 py-0.5 ${goal.indexed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
-                    {goal.indexed ? 'Indexed for matching' : 'Not indexed yet'}
+                  <span className={`rounded-full px-2 py-0.5 ${goal.indexed ? 'bg-status-done-bg text-status-done-fg' : 'bg-status-check-bg text-status-check-fg'}`}>
+                    {goal.indexed ? t('goals.readyOne') : t('goals.notReadyOne')}
                   </span>
                 )}
               </div>

@@ -13,3 +13,5 @@ export const confirmLink = (linkId) => client.post(`/ilaw-links/${linkId}/confir
 export const rejectLink = (linkId) => client.post(`/ilaw-links/${linkId}/reject`)
 export const resetLink = (linkId) => client.post(`/ilaw-links/${linkId}/reset`)
 export const changeLink = (linkId, iepGoalId) => client.post(`/ilaw-links/${linkId}/change`, { iep_goal_id: iepGoalId })
+/** Stage 16 quick log: one call creates the activity, links the goal and adds the progress record. */
+export const quickLog = (learnerId, data) => client.post(`/learners/${learnerId}/quick-log`, data)

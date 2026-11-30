@@ -51,3 +51,8 @@ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export function field(scope, text) {
   return scope.getByLabel(new RegExp(`^${escape(text)}`))
 }
+
+/** A link in the main navigation (the home page repeats some of them under "Everything else"). */
+export function navLink(page, name) {
+  return page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true })
+}

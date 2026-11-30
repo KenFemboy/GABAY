@@ -45,6 +45,10 @@ class GoalRef(BaseModel):
     goal_code: str | None
     domain: str | None
     statement: str
+    # Stage 16: the quick log shows the input that fits the goal's measurement.
+    measurement_method: str | None = None
+    target_value: float | None = None
+    target_unit: str | None = None
 
 
 class LinkRead(BaseModel):

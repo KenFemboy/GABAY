@@ -303,6 +303,29 @@ def _apply_edits(rec: GoalRecommendation, edits: dict) -> None:
             setattr(rec, key, None if value == base else value)
 
 
+def strength(rec: GoalRecommendation) -> str | None:
+    """"strong" when it is the best suggestion for its need and scores high enough, else "possible"."""
+    if rec.source == RecommendationSource.MANUAL.value or rec.score is None:
+        return None
+    strong = rec.rank == 1 and rec.score >= get_settings().match_strong_score
+    return "strong" if strong else "possible"
+
+
+def accept_strong(db: Session, user: User, run: MatchingRun) -> list[GoalRecommendation]:
+    """Accept every still-suggested strong match of a run, in one transaction (Stage 16)."""
+    picked = [r for r in run.recommendations if r.status == SUGGESTED and strength(r) == "strong"]
+    for rec in picked:
+        rec.status = ACCEPTED
+        rec.reject_reason = None
+        rec.decided_by = user.id
+        rec.decided_at = _now()
+        goal_service.record_goal_usage(db, rec.goal_version_id, "goal_recommendation", rec.id)
+    db.commit()
+    for rec in picked:
+        db.refresh(rec)
+    return picked
+
+
 def accept(db: Session, user: User, rec: GoalRecommendation, edits: dict) -> GoalRecommendation:
     _apply_edits(rec, edits)
     rec.status = ACCEPTED

@@ -116,7 +116,9 @@ MATRIX = [
     ("POST", "/api/learners", {}, {C}),
     ("PATCH", "/api/learners/999999", {}, {C}),
     ("POST", "/api/learners/999999/assignments", {}, {C}),
-    ("POST", "/api/assessments", {}, {C, T}),
+    ("POST", "/api/assessments", {}, {C}),  # Stage 16: only the Coordinator adds reports
+    ("POST", "/api/assessments/999999/document", None, {C}),
+    ("POST", "/api/assessments/999999/process", None, {C}),
     ("PATCH", "/api/assessments/999999/status", {"status": "finalized"}, {C}),
     ("DELETE", "/api/assessments/999999/document", None, {C}),
     ("POST", "/api/extractions/999999/approve", None, {C}),

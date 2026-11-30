@@ -10,6 +10,7 @@ import { inputClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { DOMAIN_LABELS } from '../assessments/constants'
 import { GOAL_STATUS, GRADE_LABEL, STATUS_GROUPS } from './constants'
+import useT from '../../i18n/useT'
 
 const isoDay = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 
@@ -50,6 +51,7 @@ function Empty({ children }) {
 }
 
 export default function AnalyticsPage() {
+  const { t } = useT()
   const { user } = useAuth()
   const [params, setParams] = useSearchParams()
   const [options, setOptions] = useState(null)
@@ -134,7 +136,7 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Analytics</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">{t('nav.analytics')}</h1>
         <p className="text-sm text-slate-600">
           {isTeacher ? 'Your assigned learners' : 'All learners'} · active learners in {filterParams.school_year}
           {filterParams.grade && ` · ${GRADE_LABEL(filterParams.grade)}`}{filterParams.section && ` · ${filterParams.section}`}.

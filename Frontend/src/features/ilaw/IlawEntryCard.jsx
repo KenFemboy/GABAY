@@ -14,16 +14,6 @@ function goalLabel(goal, goals) {
   return `${n >= 0 ? `Goal ${n + 1}` : 'Earlier IEP goal'}${goal.goal_code ? ` (${goal.goal_code})` : ''}`
 }
 
-function Score({ score }) {
-  const pct = Math.round(score * 100)
-  return (
-    <span className="inline-flex items-center gap-1" title={`Similarity ${score.toFixed(3)}`}>
-      <span className="h-1.5 w-14 overflow-hidden rounded-full bg-slate-200"><span className="block h-full bg-indigo-500" style={{ width: `${Math.max(0, pct)}%` }} /></span>
-      <span className="text-xs tabular-nums text-slate-500">{pct}%</span>
-    </span>
-  )
-}
-
 function LinkRow({ link, goals, canWrite, onAction }) {
   const [changing, setChanging] = useState(false)
   const [target, setTarget] = useState('')
@@ -37,7 +27,6 @@ function LinkRow({ link, goals, canWrite, onAction }) {
         {status === 'suggested' && <span className="font-semibold text-indigo-700">Suggested{link.rank ? ` #${link.rank}` : ''}</span>}
         <span className="font-medium text-slate-800">{goalLabel(link.goal, goals)}</span>
         {link.goal.domain && <span>{DOMAIN_LABELS[link.goal.domain]}</span>}
-        {link.score != null && <Score score={link.score} />}
         {link.source === 'manual' && <span className="rounded bg-slate-100 px-1">added by hand</span>}
         {link.decided_by_name && <span>· {link.decided_by_name}</span>}
       </div>
@@ -78,7 +67,6 @@ export default function IlawEntryCard({ entry, goals, period, canWrite, onChange
   const [busy, setBusy] = useState(false)
   const linkedIds = new Set(entry.alignments.map((l) => l.iep_goal_id))
   const unlinked = goals.filter((g) => !linkedIds.has(g.id))
-  const version = entry.alignments.find((l) => l.model_version)?.model_version
 
   const act = async (fn) => {
     setBusy(true)
@@ -149,7 +137,6 @@ export default function IlawEntryCard({ entry, goals, period, canWrite, onChange
             <button className={small} disabled={!adding || busy} onClick={() => act(() => addLink(entry.id, Number(adding))).then(() => setAdding(''))} type="button">Link</button>
           </div>
         )}
-        {version && <p className="text-[11px] text-slate-400">Suggestions by {version}</p>}
       </div>
     </li>
   )

@@ -108,6 +108,20 @@ def _next_number(db: Session, assessment_id: int) -> int:
     return (current or 0) + 1
 
 
+# Stage 16: findings can be found as soon as the report has been read, so the person sees
+# the report and the findings together on one screen; approving marks the report done.
+READ_STATUSES = {ProcessingStatus.PROCESSED.value, ProcessingStatus.NEEDS_REVIEW.value,
+                 ProcessingStatus.FINALIZED.value}
+
+
+def _require_read(assessment: Assessment) -> None:
+    if assessment.processing_status not in READ_STATUSES:
+        raise conflict(
+            "assessment_not_read",
+            "GABAY has not finished reading this report yet.",
+        )
+
+
 def _require_finalized(assessment: Assessment) -> None:
     if assessment.processing_status != ProcessingStatus.FINALIZED.value:
         raise conflict(
@@ -138,7 +152,7 @@ def _require_no_other_draft(db: Session, assessment_id: int) -> None:
 def run_extraction(
     db: Session, user: User, assessment: Assessment, method: str = ExtractionMethod.RULE.value
 ) -> ExtractionVersion:
-    _require_finalized(assessment)
+    _require_read(assessment)
     _require_no_other_draft(db, assessment.id)
     pages = page_texts(db, assessment)
     if not pages:
@@ -293,12 +307,35 @@ def discard_draft(db: Session, version: ExtractionVersion) -> None:
     db.commit()
 
 
+def refresh_draft(db: Session, user: User, version: ExtractionVersion, assessment: Assessment) -> ExtractionVersion:
+    """Find the findings again from the current text (after the text was corrected).
+
+    The open draft is replaced; manual edits in it are lost, which the screen says first.
+    """
+    _require_draft(version)
+    _require_read(assessment)
+    db.delete(version)
+    db.flush()
+    return run_extraction(db, user, assessment)
+
+
+def auto_extract(db: Session, user: User, assessment: Assessment) -> ExtractionVersion | None:
+    """Run extraction right after reading, unless a draft is already open. Never raises."""
+    try:
+        if _draft_for(db, assessment.id) is not None:
+            return None
+        return run_extraction(db, user, assessment)
+    except APIError:
+        db.rollback()
+        return None
+
+
 # --- Approval ----------------------------------------------------------------
 
 
 def approve(db: Session, user: User, version: ExtractionVersion, assessment: Assessment) -> ExtractionVersion:
     _require_draft(version)
-    _require_finalized(assessment)
+    _require_read(assessment)
     if is_stale(db, version, assessment):
         raise conflict(
             "source_changed",
@@ -306,6 +343,11 @@ def approve(db: Session, user: User, version: ExtractionVersion, assessment: Ass
         )
     if not version.findings:
         raise conflict("no_findings", "A version with no findings cannot be approved.")
+    if assessment.processing_status != ProcessingStatus.FINALIZED.value:
+        # Stage 16: "Looks right, approve" also marks the report as done (text locked).
+        from app.services.assessment_status import transition
+
+        transition(db, assessment, ProcessingStatus.FINALIZED, manual=True)
     previous = db.scalars(
         select(ExtractionVersion).where(
             ExtractionVersion.assessment_id == assessment.id,

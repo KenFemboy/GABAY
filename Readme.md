@@ -618,6 +618,73 @@ Endpoints:
   `GET /api/audit/export.csv`: Admin and Coordinator.
 - `GET /api/audit/history?entity_type=&entity_id=`: anyone who can see the record.
 
+## UX redesign (Stage 16, Phase 1)
+
+The design is in [`docs/FRONTEND_DESIGN_GUIDE.txt`](docs/FRONTEND_DESIGN_GUIDE.txt). Phase 1 adds:
+- **To-do home per role** (`/dashboard`, sidebar "Home"): cards ordered by urgency, each with one
+  action. Coordinator: reports to check, reports being read, learners needing goals, unfinished
+  IEPs, goals falling behind, annual reviews due. Teacher: one card per assigned learner
+  ("Not logged this week" / "Logged …"). School Head: overview, goals falling behind, recently
+  finalized IEPs and evaluations (read-only, no approval step). Admin: inactive accounts,
+  teachers without learners, failed sign-ins, system health. API: `GET /api/home`.
+- **5-step tracker** on every learner page: Report → Findings → Goals → IEP → Tracking, with a
+  "Continue" button for the next step. API: `GET /api/learners/{id}/journey`.
+- **Three statuses** for reports: *Reading…*, *Needs your check*, *Done* (icon + word + colour).
+- **Reading starts on upload** (`AUTO_PROCESS_UPLOADS=true`); the page says when the report is
+  ready. "Try reading again" appears only after a failure. `POST /api/assessments/{id}/process`
+  is now idempotent.
+- **Only the SNED Coordinator adds reports** (creates assessments, uploads, starts reading).
+  Teachers can still open and download the reports of their assigned learners.
+- **Design tokens** (placeholder palette, Tailwind 4 `@theme` in `Frontend/src/index.css`),
+  44 px tap targets, visible focus ring, reduced motion, and a phone navigation row.
+- **English / Filipino toggle** in the header (remembered per browser; sets `<html lang>`).
+  Phase 1 translates the navigation, homes, tracker, statuses and report messages; Filipino
+  strings are drafts for review. Other screens are still English.
+
+### Phase 2: guided workflow screens
+
+- **One review screen** (`/learners/{id}/assessments/{id}/check`, "Check what GABAY found"): the
+  report on the left, the findings on the right. Only uncertain items are highlighted (from a
+  hard-to-read page, or found as both a strength and a need); a click on a finding shows its
+  page. Text can be fixed per page, then "Update the findings". "Looks right, approve" approves
+  the findings AND marks the report done. GABAY now finds the findings right after reading
+  (`AUTO_EXTRACT_AFTER_READING`). The old text-review and analysis pages redirect here.
+  API: extraction allowed once read; approve finalizes the report;
+  `POST /api/extractions/{id}/refresh`.
+- **Choose goals**: "Strong match" / "Possible match" instead of scores (`MATCH_STRONG_SCORE`,
+  default 0.65), a plain reason per suggestion, "Find goals" in one click (options under "More
+  options"), and **Accept all strong matches** with Undo.
+  API: `strength` on suggestions, `POST /api/matching-runs/{id}/accept-strong`.
+- **Autosave and undo**: IEP plan details, IEP goals and year-end evaluations save themselves
+  ("Saved 10:42"); removing an IEP item or goal, or a finding, shows an Undo toast.
+- **Log the week** (`/learners/{id}/log`): one phone-friendly form creates the activity (ILAW),
+  confirms the goal link and records the progress, in one request
+  (`POST /api/learners/{id}/quick-log`). Opened from the Teacher's home and the ILAW/Progress tabs.
+
+### Phase 3: school year, system health, wording
+
+- **School year** (`/admin/school-year`): the Administrator adds school years (name and dates
+  are filled in), changes dates and picks the current one. New learners, assignments, homes and
+  analytics use that year; with none set up, GABAY still guesses from today's date (June-May).
+  API: `GET/POST /api/school-years`, `PATCH /api/school-years/{id}`,
+  `POST /api/school-years/{id}/make-current` (migration `0014_school_years`).
+- **Start the new school year** (`/admin/school-year/rollover`, Administrator **or SNED
+  Coordinator**): a preview lists every active learner with the proposed next grade (K->1 ...
+  11->12; Grade 12 "Graduates"; Non-graded stays). Untick a learner to keep them where they are,
+  or change the grade (e.g. a repeat). One confirm moves everyone in one transaction, optionally
+  keeps the same teachers, makes the new year current and writes one audit row per learner.
+  Last year's IEPs, logs, progress and evaluations are not touched.
+  API: `GET/POST /api/school-years/{id}/rollover`.
+- **System health** (`/admin/health`, Administrator): database, report reading, file storage,
+  background reading (a report waiting 5+ minutes means the worker is not running), goal bank
+  readiness, writing help, school year and sign-ins, each in plain words with a "Fix this" link.
+  No secrets are shown. API: `GET /api/admin/health`.
+- New home cards: "Set up the school year" / "Add the next one" (Admin) and "N learners are
+  still in last school year" (Coordinator).
+- **Wording**: page titles, tabs, sign-in and main buttons now go through the EN/FIL strings;
+  "indexed", "Reindex", model names and match percentages are gone from the goal bank and the
+  ILAW tab.
+
 ## Testing and QA
 
 Everything below uses synthetic data only. Details and evidence: [`docs/qa/TEST_PLAN.md`](docs/qa/TEST_PLAN.md).

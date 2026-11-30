@@ -1,0 +1,100 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { getHome } from '../../api/homeApi'
+import { AuthContext } from '../../auth/context'
+import { LanguageProvider } from '../../i18n/LanguageProvider'
+import useT from '../../i18n/useT'
+import { renderWithAuth, USERS } from '../../test/renderWithAuth'
+import HomePage from './HomePage'
+
+vi.mock('../../api/homeApi', () => ({ getHome: vi.fn() }))
+vi.mock('../dashboard/DashboardSummary', () => ({ default: () => <p>School overview numbers</p> }))
+
+const card = (key, tone, count, items = [], to = '/learners') => ({ key, tone, count, to, items })
+
+describe('HomePage', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('shows the Coordinator a to-do list with one action per card', async () => {
+    getHome.mockResolvedValue({ data: { role: 'sned_coordinator', school_year: '2026-2027', cards: [
+      card('goals_behind', 'alert', 2, [], '/progress/attention'),
+      card('reports_to_check', 'check', 3, [{ label: 'Elias Estrada', sublabel: '2026-11-20', to: '/learners/5/assessments/2/review' }]),
+      card('reports_reading', 'reading', 1),
+    ] } })
+    renderWithAuth(<HomePage />, { user: USERS.coordinator })
+    expect(await screen.findByRole('heading', { name: '3 reports need your check' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Hello, Cora' })).toBeInTheDocument()
+    expect(screen.getByText('School year 2026-2027')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See alerts' })).toHaveAttribute('href', '/progress/attention')
+    expect(screen.getByRole('link', { name: /Elias Estrada/ })).toHaveAttribute('href', '/learners/5/assessments/2/review')
+    // "Being read" has no button: GABAY will tell the user.
+    expect(screen.getByText('We will let you know')).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Everything else' })).toHaveTextContent('Learners')
+  })
+
+  it('shows the Teacher one card per learner', async () => {
+    getHome.mockResolvedValue({ data: { role: 'teacher', school_year: '2026-2027', cards: [
+      card('log_week', 'check', 1, [{ label: 'Bea Bernal', sublabel: '', to: '/learners/7?tab=ilaw', learner_id: 7 }], '/learners/7?tab=ilaw'),
+      card('logged_week', 'done', 1, [{ label: 'Kiko Castro', sublabel: '2026-11-24', to: '/learners/9?tab=ilaw', learner_id: 9 }], '/learners/9?tab=ilaw'),
+    ] } })
+    renderWithAuth(<HomePage />, { user: USERS.teacher })
+    expect(await screen.findByRole('heading', { name: 'My learners this week' })).toBeInTheDocument()
+    expect(screen.getByText('Not logged this week')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Log the week' })).toHaveAttribute('href', '/learners/7?tab=ilaw')
+    expect(screen.getByText('Logged 2026-11-24')).toBeInTheDocument()
+  })
+
+  it('shows the School Head the overview and the Admin system health', async () => {
+    getHome.mockResolvedValue({ data: { role: 'school_head', school_year: '2026-2027', cards: [] } })
+    const { unmount } = renderWithAuth(<HomePage />, { user: USERS.head })
+    expect(await screen.findByText('School overview numbers')).toBeInTheDocument()
+    expect(screen.getByText(/Nothing needs your attention/)).toBeInTheDocument()
+    unmount()
+
+    getHome.mockResolvedValue({ data: { role: 'system_admin', school_year: '2026-2027', cards: [
+      card('system_health', 'alert', 1, [{ label: 'database', sublabel: 'ok' }, { label: 'reading', sublabel: 'missing' },
+        { label: 'storage', sublabel: 'local' }], '/admin/audit')] } })
+    renderWithAuth(<HomePage />, { user: USERS.admin })
+    expect(await screen.findByText('Not installed')).toBeInTheDocument()
+    expect(screen.getByText('Reading reports')).toBeInTheDocument()
+  })
+
+  it('reports errors', async () => {
+    getHome.mockRejectedValue({ response: { data: { error: { message: 'Server unavailable.' } } } })
+    renderWithAuth(<HomePage />, { user: USERS.coordinator })
+    expect(await screen.findByRole('alert')).toHaveTextContent('Server unavailable.')
+  })
+})
+
+function Switcher() {
+  const { t, setLang } = useT()
+  return (
+    <>
+      <button onClick={() => setLang('fil')} type="button">FIL</button>
+      <p>{t('home.card.reports_to_check', { count: 2 })}</p>
+    </>
+  )
+}
+
+describe('language toggle', () => {
+  it('switches the words and the page language, and remembers the choice', async () => {
+    localStorage.clear()
+    render(
+      <LanguageProvider>
+        <AuthContext.Provider value={{ user: USERS.coordinator }}>
+          <MemoryRouter><Switcher /></MemoryRouter>
+        </AuthContext.Provider>
+      </LanguageProvider>,
+    )
+    expect(screen.getByText('2 reports need your check')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'FIL' }))
+    expect(screen.getByText('2 ulat ang kailangan mong suriin')).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('fil')
+    expect(localStorage.getItem('gabay.lang')).toBe('fil')
+  })
+})

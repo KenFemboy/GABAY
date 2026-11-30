@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
-import Alert from '../../shared/components/Alert'
+import SaveIndicator from '../../shared/components/SaveIndicator'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
-import { getErrorMessage } from '../../shared/utils/apiError'
+import useAutosave from '../../shared/hooks/useAutosave'
 import { DOMAIN_LABELS } from '../assessments/constants'
 import { MEASUREMENT_METHODS, TARGET_UNITS } from '../goals/constants'
 import { GOAL_SOURCE_LABELS, quarterlyDates } from './constants'
@@ -50,23 +50,15 @@ function Field({ label, children, issue, className = '' }) {
 export default function IepGoalCard({ goal, number, needs, period, readOnly, issues, onSave, onDelete, onMove, isFirst, isLast }) {
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState(() => toForm(goal))
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
   const need = needs.find((n) => n.id === goal.addresses_finding_id)
   const hasIssues = Object.keys(issues).length > 0
-
-  const save = async () => {
-    setBusy(true)
-    setError(null)
-    try {
-      await onSave(goal.id, toPayload(form))
-      setEditing(false)
-    } catch (err) {
-      setError(getErrorMessage(err))
-    } finally {
-      setBusy(false)
-    }
+  // Stage 16: changes save themselves while the goal is open; "Done" closes it.
+  const autosave = useAutosave(toPayload(form), (payload) => onSave(goal.id, payload), {
+    enabled: editing && form.statement.trim().length >= 10,
+  })
+  const done = async () => {
+    if (await autosave.flush()) setEditing(false)
   }
 
   const row = (label, value) => (
@@ -82,7 +74,7 @@ export default function IepGoalCard({ goal, number, needs, period, readOnly, iss
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-sm font-semibold text-slate-900">Goal {number}</span>
           {goal.goal_code && <span className="font-mono text-slate-600">{goal.goal_code}</span>}
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">{GOAL_SOURCE_LABELS[goal.source]}{goal.match_score != null ? ` · ${Math.round(goal.match_score * 100)}% match` : ''}</span>
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">{GOAL_SOURCE_LABELS[goal.source]}</span>
           {goal.domain && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-indigo-700">{DOMAIN_LABELS[goal.domain]}{goal.skill_name ? ` – ${goal.skill_name}` : ''}</span>}
         </div>
         {!readOnly && !editing && (
@@ -90,7 +82,7 @@ export default function IepGoalCard({ goal, number, needs, period, readOnly, iss
             <button aria-label="Move up" className={`${secondaryButtonClass} px-2 py-0.5 text-xs`} disabled={isFirst} onClick={() => onMove(goal.id, -1)} type="button">↑</button>
             <button aria-label="Move down" className={`${secondaryButtonClass} px-2 py-0.5 text-xs`} disabled={isLast} onClick={() => onMove(goal.id, 1)} type="button">↓</button>
             <button className={`${secondaryButtonClass} px-2 py-0.5 text-xs`} onClick={() => { setForm(toForm(goal)); setEditing(true) }} type="button">Edit</button>
-            <button className="px-2 text-xs font-medium text-red-600 hover:underline" onClick={() => { if (window.confirm('Remove this goal from the IEP?')) onDelete(goal.id) }} type="button">Remove</button>
+            <button className="px-2 text-xs font-medium text-red-600 hover:underline" onClick={() => onDelete(goal.id)} type="button">Remove</button>
           </div>
         )}
       </div>
@@ -185,10 +177,9 @@ export default function IepGoalCard({ goal, number, needs, period, readOnly, iss
               </button>
             </div>
           </div>
-          {error && <Alert>{error}</Alert>}
-          <div className="flex gap-2">
-            <button className={`${primaryButtonClass} px-3 py-1 text-sm`} disabled={busy || form.statement.trim().length < 10} onClick={save} type="button">{busy ? 'Saving…' : 'Save goal'}</button>
-            <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} onClick={() => setEditing(false)} type="button">Cancel</button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button className={`${primaryButtonClass} px-3 py-1 text-sm`} disabled={autosave.status === 'saving'} onClick={done} type="button">Done</button>
+            <SaveIndicator {...autosave} onRetry={autosave.flush} />
           </div>
         </div>
       )}

@@ -4,14 +4,18 @@ import ProtectedRoute from '../auth/ProtectedRoute'
 import { ROLES } from '../auth/roles'
 import ChangePasswordPage from '../features/auth/ChangePasswordPage'
 import LoginPage from '../features/auth/LoginPage'
-import AnalysisPage from '../features/assessments/AnalysisPage'
+import HealthPage from '../features/admin/HealthPage'
+import RolloverPage from '../features/admin/RolloverPage'
+import SchoolYearPage from '../features/admin/SchoolYearPage'
 import AnalyticsPage from '../features/analytics/AnalyticsPage'
 import AuditPage from '../features/audit/AuditPage'
 import { AUDIT_ROLES } from '../features/audit/format'
 import { ANALYTICS_ROLES } from '../features/analytics/constants'
 import DrilldownPage from '../features/analytics/DrilldownPage'
-import OcrReviewPage from '../features/assessments/OcrReviewPage'
-import DashboardPage from '../features/dashboard/DashboardPage'
+import RedirectToCheck from '../features/review/RedirectToCheck'
+import ReviewScreenPage from '../features/review/ReviewScreen'
+import QuickLogPage from '../features/quicklog/QuickLogPage'
+import HomePage from '../features/home/HomePage'
 import { GOAL_READER_ROLES } from '../features/goals/constants'
 import GoalRecommendationsPage from '../features/matching/GoalRecommendationsPage'
 import IepBuilderPage from '../features/iep/IepBuilderPage'
@@ -36,14 +40,16 @@ export default function Routes() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
-          <Route element={<DashboardPage />} path="/dashboard" />
+          <Route element={<HomePage />} path="/dashboard" />
           <Route element={<ChangePasswordPage />} path="/account/password" />
 
           <Route element={<ProtectedRoute roles={LEARNER_READER_ROLES} />}>
             <Route element={<LearnersPage />} path="/learners" />
             <Route element={<LearnerProfilePage />} path="/learners/:learnerId" />
-            <Route element={<OcrReviewPage />} path="/learners/:learnerId/assessments/:assessmentId/review" />
-            <Route element={<AnalysisPage />} path="/learners/:learnerId/assessments/:assessmentId/analysis" />
+            <Route element={<ReviewScreenPage />} path="/learners/:learnerId/assessments/:assessmentId/check" />
+            <Route element={<QuickLogPage />} path="/learners/:learnerId/log" />
+            <Route element={<RedirectToCheck />} path="/learners/:learnerId/assessments/:assessmentId/review" />
+            <Route element={<RedirectToCheck />} path="/learners/:learnerId/assessments/:assessmentId/analysis" />
             <Route element={<GoalRecommendationsPage />} path="/learners/:learnerId/goals" />
             <Route element={<IepBuilderPage />} path="/learners/:learnerId/ieps/:iepId" />
             <Route element={<EvaluationEditorPage />} path="/learners/:learnerId/evaluations/:evaluationId" />
@@ -68,6 +74,12 @@ export default function Routes() {
 
           <Route element={<ProtectedRoute roles={[ROLES.SYSTEM_ADMIN]} />}>
             <Route element={<UsersPage />} path="/admin/users" />
+            <Route element={<HealthPage />} path="/admin/health" />
+          </Route>
+
+          <Route element={<ProtectedRoute roles={[ROLES.SYSTEM_ADMIN, ROLES.SNED_COORDINATOR]} />}>
+            <Route element={<SchoolYearPage />} path="/admin/school-year" />
+            <Route element={<RolloverPage />} path="/admin/school-year/rollover" />
           </Route>
         </Route>
       </Route>

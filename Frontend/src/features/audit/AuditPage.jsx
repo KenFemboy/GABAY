@@ -8,6 +8,7 @@ import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { CATEGORY, ENTITY_LABEL, describeDetails, formatTime, recordLink } from './format'
+import useT from '../../i18n/useT'
 
 const PAGE_SIZE = 50
 const EMPTY = { from: '', to: '', category: '', action: '', actor: '', learner_id: '', entity_type: '', entity_id: '', q: '' }
@@ -16,6 +17,7 @@ const clean = (filters) => Object.fromEntries(Object.entries(filters).filter(([,
 
 /** Audit log viewer: System Admin sees everything; the SNED Coordinator sees learner and record events. */
 export default function AuditPage() {
+  const { t } = useT()
   const { user } = useAuth()
   const isAdmin = user.role === ROLES.SYSTEM_ADMIN
   const [searchParams] = useSearchParams()
@@ -73,7 +75,7 @@ export default function AuditPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Audit log</h1>
+          <h1 className="text-3xl font-bold text-slate-900">{t('nav.audit')}</h1>
           <p className="mt-1 text-slate-600">
             {isAdmin
               ? 'Every recorded event: sign-ins, account changes, sensitive views, record changes, approvals and AI decisions.'

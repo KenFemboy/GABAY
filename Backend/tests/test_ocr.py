@@ -293,8 +293,10 @@ def test_process_queues_and_returns_immediately(client, coord_headers, uploaded,
     assert job.status == "queued" and job.attempts == 0
     assert db_session.scalar(select(func.count(OcrPage.id))) == 0  # nothing ran yet
 
+    # Idempotent (Stage 16): asking again while it is being read changes nothing.
     again = process(client, coord_headers, assessment["id"])
-    assert again.status_code == 409
+    assert again.status_code == 202
+    assert again.json()["processing_status"] == "processing"
     assert db_session.scalar(select(func.count(OcrJob.id))) == 1
 
 
@@ -475,13 +477,13 @@ def test_ocr_permissions(client, make_user, login, coord_headers, uploaded, run_
     stranger = login(make_user(Role.TEACHER))
     assert client.get(f"/api/assessments/{aid}/ocr", headers=stranger).status_code == 404
     assert client.put(f"/api/assessments/{aid}/ocr/pages/1", headers=stranger, json={"reviewed_text": "x"}).status_code == 404
-    assert process(client, stranger, aid).status_code == 404
+    assert process(client, stranger, aid).status_code == 403  # Stage 16: reading is the Coordinator's
 
     teacher = make_user(Role.TEACHER)
     client.post(f"/api/learners/{learner['id']}/assignments", headers=coord_headers, json={"user_id": teacher.id})
     assigned = login(teacher)
     assert client.put(f"/api/assessments/{aid}/ocr/pages/1", headers=assigned, json={"reviewed_text": "ok"}).status_code == 200
-    assert process(client, assigned, aid).status_code == 202
+    assert process(client, assigned, aid).status_code == 403  # can correct the text, not re-read it
 
     assert client.get(f"/api/assessments/{aid}/ocr").status_code == 401
 

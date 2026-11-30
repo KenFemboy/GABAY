@@ -7,6 +7,9 @@ import os
 
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-1234567890")
+# Most tests drive reading (OCR) step by step; tests of automatic reading turn it on.
+os.environ.setdefault("AUTO_PROCESS_UPLOADS", "false")
+os.environ.setdefault("AUTO_EXTRACT_AFTER_READING", "false")
 
 from collections.abc import Callable, Generator  # noqa: E402
 

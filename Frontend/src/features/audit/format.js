@@ -54,7 +54,7 @@ export function recordLink(row) {
     case 'learner': return `/learners/${row.entity_id}`
     case 'iep': return lid ? `/learners/${lid}/ieps/${row.entity_id}` : null
     case 'evaluation': return lid ? `/learners/${lid}/evaluations/${row.entity_id}` : null
-    case 'assessment': return lid ? `/learners/${lid}/assessments/${row.entity_id}/review` : null
+    case 'assessment': return lid ? `/learners/${lid}/assessments/${row.entity_id}/check` : null
     case 'goal': return '/goals'
     case 'user': return '/admin/users'
     default: return lid ? `/learners/${lid}` : null

@@ -143,7 +143,8 @@ export default function ProgressTab({ learner, onChanged }) {
           {behind > 0 && <strong className="ml-1 text-slate-900">{behind} goal{behind === 1 ? '' : 's'} need attention.</strong>}
         </p>
         {canWrite && !form && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Link className={primaryButtonClass} to={`/learners/${learner.id}/log`}>Log the week</Link>
             <button className={secondaryButtonClass} onClick={() => setForm('observation')} type="button">Add observation</button>
             <button className={secondaryButtonClass} onClick={() => setForm('grade')} type="button">Add grade</button>
           </div>

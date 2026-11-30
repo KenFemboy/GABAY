@@ -1,0 +1,423 @@
+GABAY - Front-end design guide
+==============================
+Status: FINAL DESIGN for Stage 16 (UX pass). Written 2026-11-30.
+Phase 1 built (2026-11-30): tokens, StatusChip, StepTracker, TodoCard, Term, EmptyState,
+three statuses, reading on upload, role homes, learner tracker, EN/FIL scaffold.
+Phase 2 built (2026-11-30): one review screen (7.2), Strong/Possible matches + accept all
+(7.3), autosave + undo toast in the IEP builder and evaluation editor (7.4), quick log (7.5).
+Phase 3 built (2026-11-30): Admin school year + guided rollover (Admin or Coordinator),
+system health screen, page titles/tabs/main buttons translated, goal bank jargon removed.
+The colour palette in section 8 is a PLACEHOLDER. When the real brand colours are chosen,
+replace the hex values but KEEP THE TOKEN NAMES, and re-check every contrast ratio.
+
+Who this is for: anyone building or changing GABAY screens. If a screen breaks a rule here,
+change the screen (or update this guide on purpose), not the other way round.
+
+
+-------------------------------------------------------------------------------
+1. THE JOURNEY AND THE ROLES
+-------------------------------------------------------------------------------
+
+Users see six steps, named exactly like this (never by system component):
+
+    1 Add the report  ->  2 Check what GABAY found  ->  3 Choose goals
+    ->  4 Finish the IEP  ->  5 Log the week (Teacher)  ->  6 Year-end evaluation
+
+Who does what:
+  System Administrator  accounts, roles, school year, system health, audit log, backups.
+                        Never opens learner records.
+  SNED Coordinator      steps 1-4 and 6. Finalizing an IEP or an evaluation is the ONLY
+                        approval in GABAY.
+  Teacher               step 5 every week (on a phone or a PC), quarterly grades, for
+                        assigned learners only.
+  School Head / Focal   read-only oversight: school overview, drill-down lists, records,
+                        history. NO approval step (decided 2026-11-30).
+
+Handoffs (show them as to-do items on the receiver's home, not as e-mails):
+  Admin -> everyone        accounts ready, teachers assigned
+  Coordinator -> Teacher   "IEP ready to track" when an IEP is finalized
+  Teacher -> Coordinator   "Goal falling behind" / "No data for 30 days" alerts
+  Coordinator -> Head      finished evaluations appear in the overview (read-only)
+
+
+-------------------------------------------------------------------------------
+2. DESIGN PRINCIPLES (do / don't)
+-------------------------------------------------------------------------------
+
+ 1. Show tasks, not machinery.
+    DO: "Reading the report...", "3 findings need your check".
+    DON'T: OCR, extraction, embedding, cosine, similarity score, pgvector, model, token, JSON.
+ 2. Every role opens on a TO-DO HOME (section 6), never on a menu or an empty page.
+ 3. Every learner page starts with the 5-STEP TRACKER (section 5).
+ 4. Work starts by itself. Uploading a report starts reading it; the user is told when it is
+    ready. No "Process" button.
+ 5. One review screen: the source on the left, what GABAY found on the right. Highlight only
+    what is uncertain; everything else is already "probably right".
+ 6. Goal suggestions say "Strong match" or "Possible match", grouped by need, each with one
+    plain reason, and a one-tap "Accept all strong matches".
+ 7. Prevent errors instead of reporting them at the end: live checklist, autosave, undo.
+    Never a wall of red after pressing Finish.
+ 8. AI only suggests. A person always decides, with plain buttons (Accept / Change /
+    Not this one) and the reason for every suggestion visible.
+ 9. Teachers log a week in ONE quick form that fills both the activity log (ILAW) and the
+    progress record. It must be comfortable on a phone held in one hand.
+10. Every screen works in English and Filipino, with keyboard only, at 200% zoom, and meets
+    WCAG 2.2 AA.
+11. Colour is never the only signal. Every status has an icon AND a word.
+12. Be calm and short. One primary action per screen. Sentences under 20 words.
+
+
+-------------------------------------------------------------------------------
+3. WORDS
+-------------------------------------------------------------------------------
+
+User word (EN)            Filipino (draft)             Never say
+------------------------  ---------------------------  --------------------------------
+Report                    Ulat                         document, file upload, assessment pdf
+Reading...                Binabasa...                  processing, OCR running, job queued
+What GABAY found          Mga nakita ng GABAY          extraction, findings version
+Needs your check          Kailangan mong suriin        needs_review, low confidence
+Done                      Tapos na                     finalized, processed
+Strong match              Malakas na tugma             score 0.82, cosine similarity
+Possible match            Posibleng tugma              score 0.41, below threshold
+Reason                    Dahilan                      explanation vector, nearest neighbour
+Log the week              Itala ang linggo             create ILAW entry + progress record
+Goal falling behind       Nahuhuli ang layunin         below_aim
+No recent data            Walang bagong datos          no_recent_data
+Undo                      Bawiin                       revert, rollback
+
+Glossary terms get a tooltip (an "i" button with the term, keyboard reachable):
+  IEP            Individualized Education Program: the learner's plan for the school year.
+                 (Indibidwal na Plano sa Edukasyon)
+  ILAW           The daily or weekly log of learning activities with the learner.
+  Baseline       What the learner can do now, before the goal starts.
+  Target         What the learner should be able to do by the end date.
+  Aim line       The straight path from the baseline to the target; points below it mean
+                 the goal is falling behind.
+  Present level  How the learner is doing now in one area (reading, math, behaviour...).
+  Accommodation  A change in how the learner is taught or tested, e.g. extra time.
+Filipino strings are DRAFTS: have a Filipino-speaking teacher review them before release.
+
+
+-------------------------------------------------------------------------------
+4. STATUSES (only three)
+-------------------------------------------------------------------------------
+
+Status            Icon  Token pair (text on background)         Backend values it covers
+----------------  ----  --------------------------------------  ---------------------------
+Reading...        ◔     status-reading-fg on status-reading-bg  draft*, uploaded, processing
+Needs your check  !     status-check-fg on status-check-bg      processed, needs_review,
+                                                                 failed (+ plain message)
+Done              ✓     status-done-fg on status-done-bg        finalized
+* "draft" with no report yet shows the step as "Not started" (section 5), not a status chip.
+
+Rules
+- The chip is icon + word + colour, never colour alone. Minimum 24 px high.
+- "Reading..." pulses gently (respect prefers-reduced-motion: no animation then).
+- A failed reading is "Needs your check" with one sentence of help, e.g. "We could not read
+  this file. Upload a clearer copy or a PDF." Never show the technical error.
+- The backend keeps its detailed values; the mapping lives in ONE frontend helper
+  (statusFor(processing_status)) so it can change in one place.
+- Progress statuses on goals (On track, Target met, Falling behind, No recent data, No data,
+  No baseline) keep the existing icons and chart colours (section 8.4).
+
+
+-------------------------------------------------------------------------------
+5. THE 5-STEP LEARNER TRACKER
+-------------------------------------------------------------------------------
+
+Shown at the top of every learner page, above the existing tabs:
+
+  (1) Report ──── (2) Findings ──── (3) Goals ──── (4) IEP ──── (5) Tracking
+     ✓ Done          ! Check          ○ Not yet       ○ Not yet     ○ Not yet
+
+Step        Done when                                   In progress when                  Links to
+----------  ------------------------------------------  --------------------------------  -------------------
+Report      at least one report is read (Done/finalized) a report is uploaded or reading   Reports list
+Findings    one set of findings is approved             findings exist but not approved   Review screen
+Goals       at least one goal accepted                  suggestions exist, none decided   Goal suggestions
+IEP         an IEP for this school year is finalized    a draft IEP exists                IEP builder
+Tracking    progress logged in the last 30 days         IEP finalized, no data yet        Progress tab
+
+Rules
+- Each step shows: number, name, icon + word (Done ✓ / Needs your check ! / Not yet ○).
+- Only the NEXT step is highlighted with the primary colour and a "Continue" button.
+- Steps are links (keyboard focusable, aria-current="step" on the current one).
+- On phones the tracker becomes a compact row of 5 icons with the current step's name.
+- The data already exists (learner summary endpoint); no new tables are needed.
+
+
+-------------------------------------------------------------------------------
+6. ROLE HOMES (to-do first)
+-------------------------------------------------------------------------------
+
+Common layout: greeting + school year, then TO-DO CARDS ordered by urgency, then a small
+"Everything else" list. Each card: what, for whom, why now, one button.
+
+COORDINATOR
+  ┌──────────────────────────────────────────────────────────────┐
+  │ Good morning, Cora · School year 2026-2027                   │
+  │                                                              │
+  │ ! 3 reports need your check          [Check findings]        │
+  │ ◔ 1 report is being read            (we'll tell you)         │
+  │ ! 2 learners have goals to choose    [Choose goals]          │
+  │ ! 4 IEP drafts are not finished      [Continue IEP]          │
+  │ ▼ 5 goals are falling behind         [See alerts]            │
+  │ ! Annual reviews due in 30 days: 2   [See learners]          │
+  │                                                              │
+  │ Everything else: Learners · Goal bank · Analytics · Audit    │
+  └──────────────────────────────────────────────────────────────┘
+
+TEACHER (phone-first)
+  ┌─────────────────────────────┐
+  │ Hi, Tess · Week of Nov 24   │
+  │                             │
+  │ My learners this week       │
+  │ ┌─────────────────────────┐ │
+  │ │ Elias E. · Grade 3      │ │
+  │ │ ! Not logged this week  │ │
+  │ │ [ Log the week ]        │ │
+  │ └─────────────────────────┘ │
+  │ ┌─────────────────────────┐ │
+  │ │ Bea B. · Grade 1        │ │
+  │ │ ✓ Logged Mon            │ │
+  │ └─────────────────────────┘ │
+  │ ! Quarter 2 grades due Dec 12│
+  └─────────────────────────────┘
+
+SCHOOL HEAD (read-only)
+  Overview numbers (learners, IEP coverage, goals on track) with drill-downs, "Goals falling
+  behind" list, recently finalized IEPs and evaluations. No approve buttons anywhere.
+
+SYSTEM ADMINISTRATOR
+  Cards: accounts waiting (new staff, inactive), teachers not yet assigned for the new school
+  year, system health (API, worker, storage, last backup date + "test restore due"),
+  unusual sign-in activity (from the audit log).
+
+
+-------------------------------------------------------------------------------
+7. SCREEN PATTERNS
+-------------------------------------------------------------------------------
+
+7.1 Add the report (step 1)
+  Drag-and-drop or "Choose file" + type of report + date. On upload: the chip shows
+  "Reading..." immediately; the user can leave. When done, a toast and a to-do card:
+  "Elias's report is ready to check".
+
+7.2 Check what GABAY found (step 2) - one review screen
+  ┌───────────────────────────────┬──────────────────────────────────────────┐
+  │ REPORT (page 1 of 3)  [< >]   │ WHAT GABAY FOUND           2 to check    │
+  │                               │ Strengths                                │
+  │  ...recognizes all letters... │   ✓ Recognizes all letters...    [Edit]  │
+  │  ███ highlighted line ███ <───┼── ! "Reads CVC words with support"       │
+  │                               │      Is this a strength or a need?       │
+  │                               │      [Strength] [Need] [Remove]          │
+  │                               │ Needs                                    │
+  │                               │   ✓ Difficulty with subtraction  [Edit]  │
+  │                               │ + Add something GABAY missed             │
+  │                               │                 [ Looks right, continue ]│
+  └───────────────────────────────┴──────────────────────────────────────────┘
+  - Clicking a finding scrolls the source to the line it came from (page reference).
+  - "Uncertain" = low reading confidence on that page OR a sentence that matched both a
+    strength and a need cue. Only those get the ! highlight.
+  - On narrow screens the source becomes a collapsible panel above the list.
+
+7.3 Choose goals (step 3)
+  Grouped by need. Each suggestion:
+    [Strong match]  Will subtract two-digit numbers with 80% accuracy
+                    Why: matches the need "difficulty with subtraction" (Math, Grade 3)
+                    [Accept]  [Change wording]  [Not this one]
+  - Strong match / Possible match come from the matching score (thresholds set in one
+    config value); the number itself is never shown.
+  - A bar at the top: "4 strong matches  [Accept all strong matches]" followed by an undo
+    toast "4 goals accepted  [Undo]" for 10 seconds.
+  - "Search the goal bank" and "Write my own goal" are always available.
+
+7.4 Finish the IEP (step 4)
+  Left: the plan sections. Right (sticky): LIVE CHECKLIST, e.g.
+    ✓ Dates set   ✓ Team added   ! Goal 2 needs a baseline   ○ Accommodations
+  - Autosave every change (status text: "Saved · 10:42"); no Save buttons.
+  - Every destructive action is undoable via toast; "Finalize" is enabled only when the
+    checklist is complete and asks for one confirmation in plain words.
+
+7.5 Log the week (step 5) - phone-first quick log
+  ┌─────────────────────────────┐
+  │ Log the week · Elias        │
+  │ Date  [ Nov 26 (today) v ]  │
+  │ What did you do?            │
+  │ [ Subtraction with counters]│
+  │ Which goal? (suggested)     │
+  │ (•) Goal 1 Subtract 2-digit │
+  │ ( ) Goal 2 Pencil grip      │
+  │ How did it go?              │
+  │ Correct [ 6 ] of [ 10 ]     │
+  │ Note (optional) [        ]  │
+  │ [      Save log       ]     │  <- full width, 48 px
+  └─────────────────────────────┘
+  - One Save creates the ILAW activity, links it to the chosen goal (confirmed link) and
+    adds the progress record (existing APIs: POST ilaw + POST progress).
+  - Last week's activity titles are offered as one-tap chips.
+  - Works offline-tolerant: if the save fails, keep the text and show "Not saved yet. Try
+    again" (never lose what the teacher typed).
+
+7.6 Year-end evaluation (step 6)
+  Prefilled draft from the year's evidence; each paragraph shows its evidence as small chips.
+  "Write with AI" stays OFF until measured (see docs/qa/ACCURACY_REPORT.md); when on, the
+  preview of what will be sent comes first, and every AI paragraph is marked "AI draft -
+  check before finalizing".
+
+
+-------------------------------------------------------------------------------
+8. COLOUR (PLACEHOLDER PALETTE)
+-------------------------------------------------------------------------------
+
+Implement as Tailwind 4 theme tokens in Frontend/src/index.css, then use the token
+classes (bg-primary, text-ink, ...) in components instead of raw Tailwind colours:
+
+  @theme {
+    --color-primary: #4f46e5;  --color-primary-hover: #4338ca;  --color-on-primary: #ffffff;
+    --color-ink: #0f172a;      --color-muted: #475569;
+    --color-surface: #ffffff;  --color-canvas: #f1f5f9;
+    --color-line: #e2e8f0;     --color-control-border: #64748b;
+    --color-status-reading-fg: #0369a1;  --color-status-reading-bg: #e0f2fe;
+    --color-status-check-fg: #92400e;    --color-status-check-bg: #fef3c7;
+    --color-status-done-fg: #065f46;     --color-status-done-bg: #d1fae5;
+    --color-error-fg: #b91c1c;           --color-error-bg: #fee2e2;
+  }
+
+8.1 Brand and neutrals                         Contrast (WCAG 2.2, measured 2026-11-30)
+  primary        #4f46e5  buttons, links, focus   white text on it 6.29:1 (AA)
+  primary-hover  #4338ca  hover/pressed           white text on it 7.90:1
+  on-primary     #ffffff  text on primary
+  ink            #0f172a  body text               17.85:1 on surface, 16.30:1 on canvas
+  muted          #475569  secondary text          7.58:1 on surface, 6.92:1 on canvas
+  surface        #ffffff  cards, panels
+  canvas         #f1f5f9  page background
+  line           #e2e8f0  DECORATIVE dividers only (1.23:1, not for controls)
+  control-border #64748b  input/select/checkbox borders (4.76:1; WCAG needs 3:1)
+  link / focus   #4f46e5  6.29:1 on surface; focus ring 2 px + 2 px offset
+
+8.2 Status chips (text on its own background)
+  Reading...        #0369a1 on #e0f2fe   5.17:1
+  Needs your check  #92400e on #fef3c7   6.37:1
+  Done              #065f46 on #d1fae5   6.78:1
+  Error / danger    #b91c1c on #fee2e2   5.30:1
+
+8.3 Rules
+  - Body text >= 4.5:1, large text (>= 24 px or 19 px bold) >= 3:1, UI boundaries and icons
+    that carry meaning >= 3:1.
+  - Never put muted text on a status background.
+  - Danger buttons: white on #b91c1c (6.47:1) only for irreversible actions; most destructive
+    actions should be undoable instead.
+
+8.4 Charts and goal-progress colours (KEEP AS BUILT, Stages 11 and 13)
+  Series:   #257de0 (blue), #f47230 (orange)
+  Status:   good #0aac23 · warning #fbb315 · serious #f18a59 · critical #dc3c3d
+  These are for chart MARKS only (bars, dots, lines), always next to an icon and a label.
+  They fail text contrast on white (1.82:1-4.41:1), so NEVER use them for text or for a
+  chip's text colour. Validate any new chart colour with the dataviz palette validator.
+
+
+-------------------------------------------------------------------------------
+9. TYPE, SPACING, LAYOUT
+-------------------------------------------------------------------------------
+
+Font: Inter, then the system UI font (already set in index.css). Never below 14 px for text,
+16 px for form inputs (stops phone browsers zooming).
+Scale (px / line height): 12/16 captions only · 14/20 secondary · 16/24 body · 18/28 card
+titles · 24/32 page titles · 30/36 home greeting.
+Weights: 400 body, 500 labels, 600 titles. No all-caps paragraphs.
+Spacing: 4 px grid (Tailwind 1 = 4 px). Card padding 16 (phone) / 24 (desktop); gap between
+cards 12-16; form fields 16 apart.
+Radius: 8 px controls, 12 px cards, 999 px chips.
+Breakpoints: phone < 640, tablet 640-1023, desktop >= 1024. Build the Teacher's home and
+quick log phone-first; Coordinator screens desktop-first but usable at 768 px.
+Tap targets: at least 44 x 44 px (48 px for primary buttons on phones), 8 px apart.
+Max text line length about 70 characters.
+
+
+-------------------------------------------------------------------------------
+10. COMPONENTS
+-------------------------------------------------------------------------------
+
+Reuse before building. Existing pieces:
+  shared/forms/styles.js     inputClass, primaryButtonClass, secondaryButtonClass
+                             -> switch them to the tokens in section 8 (one place).
+  shared/components/Alert    error / info / success messages (role="alert" / "status").
+  shared/forms/FormField     label + hint + error; keep labels linked with htmlFor/id.
+  shared/components/HistoryPanel   record history (audit).
+  shared/charts/AnalyticsCharts    bars, segmented bar, line chart (accessible names).
+
+New components for Stage 16:
+  StatusChip       props: status ('reading' | 'check' | 'done'); icon + word + colour.
+  StepTracker      props: steps[{name, state, to}]; aria-current on the active step.
+  TodoCard         icon, title, count, reason, one action button.
+  LiveChecklist    items [{label, done, anchor}]; clicking jumps to the field.
+  UndoToast        message + Undo, 10 s, pauses on hover/focus, announced politely.
+  SaveIndicator    "Saving..." / "Saved 10:42" / "Not saved - Retry" (aria-live).
+  Term             glossary tooltip trigger; works on hover, focus and tap.
+  MatchCard        Strong/Possible label, goal text, reason line, three actions.
+  QuickLogForm     the phone form in 7.5.
+  EmptyState       one sentence + the next action ("No reports yet. [Add the report]").
+
+Buttons
+  Primary    bg-primary text-on-primary; one per screen area.
+  Secondary  surface background, control-border, ink text.
+  Quiet      text button in primary colour for low-emphasis actions (Undo, Edit).
+  Danger     error-fg background, white text; only for irreversible actions.
+  Disabled   keep the label readable (>= 4.5:1) and say why nearby ("Finish the checklist
+             first"), never just greyed out.
+
+Loading: skeleton blocks for lists; "Reading..." chip for documents; never a blank page.
+Errors: say what happened and what to do, in the user's language; keep the user's input.
+
+
+-------------------------------------------------------------------------------
+11. ACCESSIBILITY CHECKLIST (WCAG 2.2 AA)
+-------------------------------------------------------------------------------
+
+[ ] Every control has a visible label linked to it (htmlFor/id or aria-label equal to the
+    visible text). Lesson from Stage 15: labels that WRAP a select include its options in
+    the name; prefer htmlFor/id for new forms.
+[ ] Full keyboard path for every task; visible focus ring (2 px primary + offset);
+    no keyboard traps; logical tab order; Esc closes dialogs and returns focus.
+[ ] Clickable rows/cards are real links or buttons (or tabIndex=0 + Enter/Space).
+[ ] Status, tracker and chart meaning never depends on colour alone.
+[ ] Live regions: toasts and save state use aria-live="polite"; errors use role="alert".
+[ ] Works at 200% zoom and 320 px width without horizontal scrolling (except tables).
+[ ] prefers-reduced-motion respected; no flashing.
+[ ] Page <title> and one <h1> per screen; headings in order.
+[ ] <html lang> follows the language toggle (en / fil).
+[ ] Tap targets >= 44 px; form inputs >= 16 px font.
+[ ] Contrast per section 8; re-check after any colour change.
+Test with: keyboard only, NVDA or Narrator on Windows, Chrome zoom 200%, and a phone.
+Add an automated check to the Playwright suite (axe) when Stage 16 screens land.
+
+
+-------------------------------------------------------------------------------
+12. LANGUAGE TOGGLE (English / Filipino)
+-------------------------------------------------------------------------------
+
+- A toggle in the header ("EN | FIL"), remembered per user in the browser.
+- All user-facing text lives in dictionaries, one per feature (e.g.
+  features/iep/strings.js -> { en: {...}, fil: {...} }) read through one t() helper.
+  No hard-coded labels in new screens.
+- Dates and numbers formatted with Intl for the chosen locale (en-PH / fil-PH).
+- Text can grow ~30% in Filipino: no fixed-width buttons; let labels wrap.
+- Server error messages are English today; map known error codes to translated messages
+  on the frontend and fall back to the server text.
+- Learner-entered text (notes, narratives) is never translated automatically.
+
+
+-------------------------------------------------------------------------------
+13. OPEN ITEMS
+-------------------------------------------------------------------------------
+
+- Choose the real brand palette (replace section 8 values, keep token names, re-measure).
+- DECIDED 2026-11-30: only the Coordinator uploads reports (built in Stage 16 Phase 1).
+- Confirm: quarterly grades are entered by the Teacher in the progress log (as today).
+- Filipino strings in section 3 need review by a Filipino-speaking teacher.
+- Strong/Possible match thresholds: set from the matching benchmark before release.
+
+Related documents: docs/qa/UAT_SCRIPTS.md (role tasks), docs/PRIVACY_NOTICE.md,
+docs/KNOWN_LIMITATIONS.txt.

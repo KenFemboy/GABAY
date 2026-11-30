@@ -1,8 +1,16 @@
+// Shared control styles on the design tokens (index.css @theme). 16 px inputs stop phone
+// browsers zooming; min-h-11 = 44 px tap targets (docs/FRONTEND_DESIGN_GUIDE.txt).
 export const inputClass =
-  'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:bg-slate-100'
+  'mt-1 min-h-11 w-full rounded-lg border border-control-border bg-surface px-3 py-2 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:bg-canvas disabled:text-muted'
 
 export const primaryButtonClass =
-  'rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2 font-medium text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60'
 
 export const secondaryButtonClass =
-  'rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60'
+  'inline-flex min-h-11 items-center justify-center rounded-lg border border-control-border bg-surface px-4 py-2 font-medium text-ink hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-60'
+
+export const quietButtonClass =
+  'inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-primary hover:underline disabled:opacity-60'
+
+export const dangerButtonClass =
+  'inline-flex min-h-11 items-center justify-center rounded-lg bg-error-fg px-4 py-2 font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60'

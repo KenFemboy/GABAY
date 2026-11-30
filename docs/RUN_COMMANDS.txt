@@ -37,6 +37,8 @@ Needed on the computer first:
 
     python -m alembic upgrade head
 
+   (Run it again after every update: Stage 16 Phase 3 adds 0014_school_years.)
+
 4) Backend: create the first System Administrator account (it asks for a password)
 
     python -m app.scripts.create_admin --email you@school.edu.ph --name "Your Name"

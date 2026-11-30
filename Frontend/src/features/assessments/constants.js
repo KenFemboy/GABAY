@@ -18,6 +18,15 @@ export const PROCESSING_STATUS = {
 }
 
 export const ASSESSMENT_WRITER_ROLES = [ROLES.SNED_COORDINATOR, ROLES.TEACHER]
+// Stage 16: only the Coordinator adds reports (backend: require_report_uploaders).
+export const REPORT_UPLOADER_ROLES = [ROLES.SNED_COORDINATOR]
+// Plain wording for the Coordinator's status buttons (the user-facing statuses are only
+// Reading… / Needs your check / Done; see shared/status.js).
+export const MOVE_LABELS = {
+  finalized: 'Mark as done',
+  needs_review: 'Flag for a closer check',
+  processed: 'Clear the flag',
+}
 export const DOCUMENT_DELETER_ROLES = [ROLES.SNED_COORDINATOR]
 export const STATUS_MANAGER_ROLES = [ROLES.SNED_COORDINATOR]
 // The backend refuses to remove documents in these statuses.

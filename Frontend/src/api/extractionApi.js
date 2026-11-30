@@ -27,3 +27,6 @@ export const discardExtraction = (versionId) => client.delete(`/extractions/${ve
 
 /** Approved findings only (input for goal matching). */
 export const getLearnerFindings = (learnerId) => client.get(`/learners/${learnerId}/findings`)
+
+/** Find the findings again from the corrected text (replaces the open draft). */
+export const refreshExtraction = (versionId) => client.post(`/extractions/${versionId}/refresh`)

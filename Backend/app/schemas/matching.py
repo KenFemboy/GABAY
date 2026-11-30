@@ -55,6 +55,12 @@ class RecommendationRead(BaseModel):
     reject_reason: str | None
     decided_by_name: str | None
     decided_at: datetime | None
+    # Stage 16: "strong" | "possible" for model suggestions, None for goals added by hand.
+    strength: str | None = None
+
+
+class AcceptStrongResult(BaseModel):
+    accepted_ids: list[int]
 
 
 class NeedRead(BaseModel):

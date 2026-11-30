@@ -178,11 +178,28 @@ def run(client, headers, aid):
     return client.post(f"/api/assessments/{aid}/extractions", headers=headers)
 
 
-def test_extraction_requires_finalized(client, coord_headers, finalized):
+def test_extraction_runs_once_the_report_is_read(client, coord_headers, finalized, db_session):
+    """Stage 16: findings are found as soon as reading is done; approving marks the report done."""
     _, aid = finalized(finalize=False)
     response = run(client, coord_headers, aid)
+    assert response.status_code == 201, response.text
+    version = response.json()
+    assert client.get(f"/api/assessments/{aid}", headers=coord_headers).json()["processing_status"] != "finalized"
+    approved = client.post(f"/api/extractions/{version['id']}/approve", headers=coord_headers)
+    assert approved.status_code == 200, approved.text
+    assert client.get(f"/api/assessments/{aid}", headers=coord_headers).json()["processing_status"] == "finalized"
+
+
+def test_extraction_refused_before_reading(client, coord_headers, storage):
+    learner = client.post("/api/learners", headers=coord_headers, json={
+        "learner_code": "EXT-NR", "first_name": "A", "last_name": "B", "birth_date": "2016-05-10", "sex": "male",
+        "grade_level": "3", "section": "Rosal", "school_year": "2025-2026"}).json()
+    aid = client.post("/api/assessments", headers=coord_headers, json={
+        "learner_id": learner["id"], "assessment_type": "formal", "assessment_date": "2025-07-15",
+        "assessor": "Psychologist"}).json()["id"]
+    response = run(client, coord_headers, aid)
     assert response.status_code == 409
-    assert response.json()["error"]["code"] == "assessment_not_finalized"
+    assert response.json()["error"]["code"] == "assessment_not_read"
 
 
 def test_run_edit_approve_flow(client, coord_headers, coordinator, finalized):

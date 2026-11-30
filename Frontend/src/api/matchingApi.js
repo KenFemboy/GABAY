@@ -14,3 +14,6 @@ export const rejectRecommendation = (id, reason) => client.post(`/recommendation
 export const resetRecommendation = (id) => client.post(`/recommendations/${id}/reset`)
 export const addManualGoal = (learnerId, data) => client.post(`/learners/${learnerId}/recommendations`, data)
 export const removeManualGoal = (id) => client.delete(`/recommendations/${id}`)
+
+/** Accept every strong match of a run in one step (Stage 16). Returns { accepted_ids }. */
+export const acceptStrongMatches = (runId) => client.post(`/matching-runs/${runId}/accept-strong`)

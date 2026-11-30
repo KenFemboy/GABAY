@@ -20,11 +20,14 @@ from app.routers import (
     extractions,
     files,
     goals,
+    home,
     iep,
     ilaw,
     learners,
     matching,
     progress,
+    quicklog,
+    school_years,
     users,
 )
 from app.routers import (
@@ -147,6 +150,9 @@ app.include_router(progress.router)
 app.include_router(evaluations.router)
 app.include_router(analytics.router)
 app.include_router(audit_router.router)
+app.include_router(home.router)
+app.include_router(quicklog.router)
+app.include_router(school_years.router)
 
 
 @app.get("/api/health")

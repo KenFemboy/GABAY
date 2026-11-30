@@ -7,10 +7,12 @@ import Alert from '../../shared/components/Alert'
 import FormField from '../../shared/forms/FormField'
 import { inputClass, primaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage, getFieldErrors } from '../../shared/utils/apiError'
+import useT from '../../i18n/useT'
 
 const MIN_LENGTH = 10
 
 export default function ChangePasswordPage() {
+  const { t } = useT()
   const { logout } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState({ current: '', next: '', confirm: '' })
@@ -49,8 +51,8 @@ export default function ChangePasswordPage() {
 
   return (
     <section className="max-w-lg rounded-xl bg-white p-8 shadow">
-      <h1 className="text-2xl font-bold text-slate-900">Change password</h1>
-      <p className="mt-1 text-sm text-slate-600">You will be asked to sign in again afterwards.</p>
+      <h1 className="text-2xl font-bold text-slate-900">{t('header.changePassword')}</h1>
+      <p className="mt-1 text-sm text-slate-600">{t('password.intro')}</p>
 
       <form className="mt-6 space-y-4" noValidate onSubmit={handleSubmit}>
         {formError && <Alert>{formError}</Alert>}

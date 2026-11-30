@@ -4,13 +4,13 @@ import { updateAssessmentStatus } from '../../api/assessmentApi'
 import Alert from '../../shared/components/Alert'
 import { secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
-import { PROCESSING_STATUS } from './constants'
+import { MOVE_LABELS } from './constants'
 
-const label = (status) => PROCESSING_STATUS[status]?.label ?? status
+const label = (status) => MOVE_LABELS[status] ?? status
 
 function confirmMessage(current, target) {
-  if (target === 'finalized') return 'Finalize this assessment? Its document can no longer be removed.'
-  if (current === 'finalized') return 'Reopen this finalized assessment for review?'
+  if (target === 'finalized') return 'Mark this report as done? Its document can no longer be removed.'
+  if (current === 'finalized') return 'Reopen this report for checking?'
   return null
 }
 
@@ -28,7 +28,7 @@ export default function StatusControl({ assessment, onChanged }) {
     setError(null)
     try {
       const { data } = await updateAssessmentStatus(assessment.id, target)
-      onChanged(data, `Status changed to ${label(target)}.`)
+      onChanged(data, target === 'finalized' ? 'Report marked as done.' : 'Status updated.')
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -39,7 +39,6 @@ export default function StatusControl({ assessment, onChanged }) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-xs text-slate-500">Move to:</span>
         {targets.map((target) => (
           <button
             className={`${secondaryButtonClass} px-3 py-1 text-sm`}
@@ -48,7 +47,7 @@ export default function StatusControl({ assessment, onChanged }) {
             onClick={() => move(target)}
             type="button"
           >
-            {assessment.processing_status === 'finalized' ? `Reopen (${label(target)})` : label(target)}
+            {assessment.processing_status === 'finalized' ? 'Reopen' : label(target)}
           </button>
         ))}
       </div>

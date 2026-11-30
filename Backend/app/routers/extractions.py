@@ -180,11 +180,32 @@ def approve_extraction(
     user: User = Depends(require_extraction_approvers),
 ) -> VersionRead:
     version, assessment = extraction_service.get_visible_version(db, version_id, user)
+    was_status = assessment.processing_status
     version = extraction_service.approve(db, user, version, assessment)
+    if was_status != assessment.processing_status:
+        audit.record(db, user=user, action="assessment.status", category=AuditCategory.CHANGE,
+                     summary="Marked report as done (on approval)", entity=("assessment", assessment.id),
+                     learner_id=assessment.learner_id,
+                     details={"status": {"from": was_status, "to": assessment.processing_status}}, commit=True)
     _audit(db, user, version.id, assessment, "extraction.approve", "Approved extraction",
            {"version_number": version.version_number, "finding_count": len(version.findings)},
            category=AuditCategory.APPROVAL)
     return _read(db, version, assessment)
+
+
+@router.post("/extractions/{version_id}/refresh", response_model=VersionRead)
+def refresh_extraction(
+    version_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_assessment_writers),
+) -> VersionRead:
+    """Find the findings again from the corrected text (replaces the open draft)."""
+    version, assessment = extraction_service.get_visible_version(db, version_id, user)
+    old_number = version.version_number
+    new = extraction_service.refresh_draft(db, user, version, assessment)
+    _audit(db, user, new.id, assessment, "extraction.refresh", "Found findings again after a text fix",
+           {"replaced_version_number": old_number, "finding_count": len(new.findings)})
+    return _read(db, new, assessment)
 
 
 @router.delete("/extractions/{version_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -18,7 +18,9 @@ from sqlalchemy.orm import Session
 
 from app.core import log_redaction
 from app.core.config import Settings, get_settings
-from app.models.assessment import Document
+from app.models.assessment import Assessment, Document
+from app.models.audit import AuditCategory
+from app.models.user import User
 from app.services import ocr_job_service
 from app.services.ocr_service import OcrEngine, OcrError, TesseractEngine, extract_pages
 from app.services.storage_service import StorageBackend, StorageError, get_storage
@@ -59,6 +61,8 @@ def process_one(
             ocr_job_service.complete(db, job, pages, settings)
             failed = sum(1 for p in pages if p.status != "ok")
             logger.info("OCR job %s done: %s pages, %s failed", job.id, len(pages), failed)
+            if settings.auto_extract_after_reading:
+                _extract_after_reading(db, job)
         except OcrError as exc:
             logger.warning("OCR job %s failed: %s", job.id, exc.code)
             ocr_job_service.fail(db, job, exc.code, exc.message)
@@ -70,6 +74,28 @@ def process_one(
         return True
     finally:
         db.close()
+
+
+def _extract_after_reading(db: Session, job) -> None:
+    """Stage 16: find the findings straight away (as the person who uploaded). Never fatal."""
+    from app.services import audit, extraction_service
+
+    try:
+        assessment = db.get(Assessment, job.assessment_id)
+        user = db.get(User, job.requested_by)
+        if assessment is None or user is None or assessment.processing_status not in ("processed", "needs_review"):
+            return
+        version = extraction_service.auto_extract(db, user, assessment)
+        if version is not None:
+            audit.record(db, user=user, action="extraction.run", category=AuditCategory.CHANGE,
+                         summary="Found findings automatically after reading", entity=("extraction", version.id),
+                         learner_id=assessment.learner_id,
+                         details={"assessment_id": assessment.id, "automatic": True,
+                                  "finding_count": len(version.findings)},
+                         commit=True)
+    except Exception:  # noqa: BLE001 - reading succeeded; findings can still be found by hand
+        db.rollback()
+        logger.exception("Automatic extraction failed for OCR job %s", job.id)
 
 
 def recover(session_factory: Callable[[], Session], settings: Settings) -> None:

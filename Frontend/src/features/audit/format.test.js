@@ -32,7 +32,7 @@ describe('recordLink', () => {
     expect(recordLink({ entity_type: 'learner', entity_id: 5 })).toBe('/learners/5')
     expect(recordLink({ entity_type: 'iep', entity_id: 9, learner_id: 5 })).toBe('/learners/5/ieps/9')
     expect(recordLink({ entity_type: 'evaluation', entity_id: 3, learner_id: 5 })).toBe('/learners/5/evaluations/3')
-    expect(recordLink({ entity_type: 'assessment', entity_id: 2, learner_id: 5 })).toBe('/learners/5/assessments/2/review')
+    expect(recordLink({ entity_type: 'assessment', entity_id: 2, learner_id: 5 })).toBe('/learners/5/assessments/2/check')
     expect(recordLink({ entity_type: 'progress_record', entity_id: 1, learner_id: 5 })).toBe('/learners/5')
     expect(recordLink({ entity_type: 'iep', entity_id: 9, learner_id: null })).toBeNull()
     expect(recordLink({ entity_type: 'user', entity_id: 1 })).toBe('/admin/users')

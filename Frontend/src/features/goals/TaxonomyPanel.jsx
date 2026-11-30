@@ -65,7 +65,7 @@ export default function TaxonomyPanel({ taxonomy, onChanged }) {
     <div className="space-y-4 py-4">
       <Alert tone="info">
         The domains and skills below are a proposed draft and must be agreed with the SNED Coordinator. Items are never
-        deleted; deactivate them instead. Domain codes are fixed because extraction findings use them.
+        deleted; deactivate them instead. Domain codes cannot change because report findings use them.
       </Alert>
       {error && <Alert>{error}</Alert>}
       <div className="grid gap-4 md:grid-cols-2">

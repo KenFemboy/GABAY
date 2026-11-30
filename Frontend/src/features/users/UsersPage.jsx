@@ -7,8 +7,10 @@ import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import UserForm from './UserForm'
+import useT from '../../i18n/useT'
 
 export default function UsersPage() {
+  const { t } = useT()
   const { user: currentUser } = useAuth()
   const [filters, setFilters] = useState({ search: '', role: '', status: '' })
   const [data, setData] = useState({ items: [], total: 0 })
@@ -58,12 +60,12 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Users</h1>
-          <p className="mt-1 text-slate-600">Manage staff accounts and roles.</p>
+          <h1 className="text-3xl font-bold text-slate-900">{t('nav.users')}</h1>
+          <p className="mt-1 text-slate-600">{t('users.intro')}</p>
         </div>
         {editing === null && (
           <button className={primaryButtonClass} onClick={() => { setMessage(null); setEditing('new') }} type="button">
-            Add user
+            {t('users.add')}
           </button>
         )}
       </div>
@@ -73,7 +75,7 @@ export default function UsersPage() {
       {editing !== null && (
         <section className="rounded-xl bg-white p-6 shadow">
           <h2 className="mb-4 text-lg font-semibold text-slate-900">
-            {editing === 'new' ? 'New user' : `Edit ${editing.name}`}
+            {editing === 'new' ? t('users.new') : t('users.edit', { name: editing.name })}
           </h2>
           <UserForm
             isSelf={editing !== 'new' && editing.id === currentUser.id}

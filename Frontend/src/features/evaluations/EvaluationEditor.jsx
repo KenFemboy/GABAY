@@ -6,9 +6,12 @@ import { getGoalProgress } from '../../api/progressApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
 import HistoryPanel from '../../shared/components/HistoryPanel'
+import SaveIndicator from '../../shared/components/SaveIndicator'
+import useAutosave from '../../shared/hooks/useAutosave'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { describeEvidence, EVALUATION_FINALIZER_ROLES, EVALUATION_WRITER_ROLES, RATINGS } from './constants'
+import useT from '../../i18n/useT'
 
 function EvidenceChips({ ids, snapshot }) {
   if (!ids?.length) return <span className="text-xs text-slate-400">No evidence cited</span>
@@ -48,7 +51,15 @@ export default function EvaluationEditorPage() {
   return <EvaluationEditor evaluationId={evaluationId} key={evaluationId} learnerId={learnerId} />
 }
 
+const toPayload = (content) => content && ({
+  summary: content.summary ?? '',
+  goals: content.goals.map((g) => ({ iep_goal_id: g.iep_goal_id, rating: g.rating, narrative: g.narrative, evidence_ids: g.evidence_ids ?? [] })),
+  strengths: (content.strengths ?? []).filter((s) => s.text.trim()),
+  recommendations: (content.recommendations ?? []).filter((s) => s.text.trim()),
+})
+
 function EvaluationEditor({ learnerId, evaluationId }) {
+  const { t } = useT()
   const { user } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -63,6 +74,11 @@ function EvaluationEditor({ learnerId, evaluationId }) {
   const [fieldErrors, setFieldErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const fallback = location.state?.fallback
+  // Stage 16: the draft saves itself a moment after typing stops (no Save button).
+  const autosave = useAutosave(toPayload(content), async (payload) => {
+    const { data } = await updateEvaluation(evaluation.id, payload)
+    setEvaluation(data)
+  }, { enabled: Boolean(evaluation && content) && !(evaluation?.read_only || !canWrite) })
 
   useEffect(() => {
     let active = true
@@ -83,7 +99,6 @@ function EvaluationEditor({ learnerId, evaluationId }) {
 
   const readOnly = evaluation.read_only || !canWrite
   const snapshot = evaluation.evidence_snapshot
-  const dirty = JSON.stringify(content) !== JSON.stringify(evaluation.content)
   const setGoal = (i, patch) => setContent((c) => ({ ...c, goals: c.goals.map((g, j) => (j === i ? { ...g, ...patch } : g)) }))
 
   const run = async (fn, okText) => {
@@ -102,21 +117,9 @@ function EvaluationEditor({ learnerId, evaluationId }) {
     }
   }
 
-  const save = () => run(async () => {
-    const payload = {
-      summary: content.summary ?? '',
-      goals: content.goals.map((g) => ({ iep_goal_id: g.iep_goal_id, rating: g.rating, narrative: g.narrative, evidence_ids: g.evidence_ids ?? [] })),
-      strengths: (content.strengths ?? []).filter((s) => s.text.trim()),
-      recommendations: (content.recommendations ?? []).filter((s) => s.text.trim()),
-    }
-    const { data } = await updateEvaluation(evaluation.id, payload)
-    setEvaluation(data)
-    setContent(data.content)
-  }, 'Saved.')
-
-  const finalize = () => {
-    if (dirty) { setError('Save your changes before finalizing.'); return }
-    if (!window.confirm('Finalize this evaluation? It becomes read-only.')) return
+  const finalize = async () => {
+    if (!(await autosave.flush())) { setError('Your latest changes are not saved yet. Try again.'); return }
+    if (!window.confirm(t('eval.finalizeConfirm'))) return
     run(async () => {
       const { data } = await finalizeEvaluation(evaluation.id)
       setEvaluation(data)
@@ -137,13 +140,12 @@ function EvaluationEditor({ learnerId, evaluationId }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link className="text-sm text-indigo-600 hover:underline" to={`/learners/${learnerId}?tab=evaluations`}>← Back to learner</Link>
-          <h1 className="mt-1 text-2xl font-semibold text-slate-900">Year-end evaluation {evaluation.school_year}</h1>
+          <h1 className="mt-1 text-2xl font-semibold text-slate-900">{t('eval.title', { year: evaluation.school_year })}</h1>
           <p className="text-sm text-slate-600">{evaluation.status === 'finalized' ? `Finalized ${new Date(evaluation.finalized_at).toLocaleDateString()} by ${evaluation.finalized_by_name}` : 'Draft'}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {!readOnly && <button className={secondaryButtonClass} disabled={busy || !dirty} onClick={save} type="button">{busy ? 'Saving…' : 'Save'}</button>}
           {!readOnly && <button className={secondaryButtonClass} disabled={busy} onClick={discard} type="button">Discard draft</button>}
-          {evaluation.status === 'draft' && canFinalize && <button className={primaryButtonClass} disabled={busy} onClick={finalize} type="button">Finalize</button>}
+          {evaluation.status === 'draft' && canFinalize && <button className={primaryButtonClass} disabled={busy} onClick={finalize} type="button">{t('eval.finalize')}</button>}
         </div>
       </div>
 
@@ -158,6 +160,7 @@ function EvaluationEditor({ learnerId, evaluationId }) {
       )}
       {message && <Alert tone="success">{message}</Alert>}
       {error && <Alert>{error}</Alert>}
+      {!readOnly && <SaveIndicator {...autosave} onRetry={autosave.flush} />}
 
       <section className="space-y-1">
         <h2 className="font-semibold text-slate-900">Overall summary</h2>

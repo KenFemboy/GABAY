@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 
 import { listGoals, searchGoals } from '../../api/goalsApi'
 import { getLearner } from '../../api/learnersApi'
 import {
   acceptRecommendation,
+  acceptStrongMatches,
   addManualGoal,
   editRecommendation,
   getLatestRecommendations,
@@ -14,23 +15,34 @@ import {
   runMatching,
 } from '../../api/matchingApi'
 import useAuth from '../../auth/useAuth'
+import useT from '../../i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
+import useToast from '../../shared/toast/useToast'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { ASSESSMENT_WRITER_ROLES, DOMAIN_LABELS } from '../assessments/constants'
 import { formatTarget, GRADE_BAND_LABELS, METHOD_LABELS, UNIT_LABELS } from '../goals/constants'
 
 const small = `${secondaryButtonClass} px-2 py-1 text-xs`
 
-function ScoreBar({ score }) {
-  const pct = Math.max(0, Math.min(100, Math.round(score * 100)))
-  const tone = pct >= 60 ? 'bg-emerald-500' : pct >= 45 ? 'bg-amber-500' : 'bg-slate-400'
+/** "Strong match" / "Possible match" (Stage 16): no scores are shown to users. */
+function MatchChip({ strength }) {
+  const { t } = useT()
+  if (!strength) return null
+  const strong = strength === 'strong'
   return (
-    <div className="flex items-center gap-2" title={`Similarity ${score.toFixed(3)}`}>
-      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200"><div className={`h-full ${tone}`} style={{ width: `${pct}%` }} /></div>
-      <span className="text-xs tabular-nums text-slate-600">{pct}%</span>
-    </div>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-semibold ${strong ? 'bg-status-done-bg text-status-done-fg' : 'bg-canvas text-muted'}`}>
+      <span aria-hidden="true">{strong ? '●' : '○'}</span>{t(strong ? 'match.strong' : 'match.possible')}
+    </span>
   )
+}
+
+function reasonFor(need, rec, t) {
+  if (!need) return null
+  const parts = [t('match.reasonNeed', { need: need.text.length > 70 ? `${need.text.slice(0, 70)}…` : need.text })]
+  if (need.domain && rec.goal_version.domain?.code === need.domain) parts.push(t('match.reasonArea', { area: rec.goal_version.domain.name }))
+  if (rec.goal_version.grade_band) parts.push(GRADE_BAND_LABELS[rec.goal_version.grade_band] ?? rec.goal_version.grade_band)
+  return parts.join(' · ')
 }
 
 const STATUS_STYLE = {
@@ -89,7 +101,8 @@ function EditForm({ rec, submitLabel, onSubmit, onCancel }) {
   )
 }
 
-function SuggestionCard({ rec, canWrite, onChanged }) {
+function SuggestionCard({ rec, need, canWrite, onChanged }) {
+  const { t } = useT()
   const [mode, setMode] = useState(null) // null | 'edit' | 'reject'
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
@@ -114,14 +127,16 @@ function SuggestionCard({ rec, canWrite, onChanged }) {
   return (
     <li className={`rounded-lg border p-3 ${STATUS_STYLE[rec.status]}`}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        {rec.rank != null && <span className="rounded bg-slate-800 px-1.5 py-0.5 font-semibold text-white">#{rec.rank}</span>}
-        {rec.score != null && <ScoreBar score={rec.score} />}
+        <MatchChip strength={rec.strength} />
         <span className="font-mono font-semibold text-slate-700">{rec.goal_code}</span>
         <span className="text-slate-500">{v.skill.name} · {METHOD_LABELS[v.measurement_method]} · {GRADE_BAND_LABELS[v.grade_band]}</span>
         {rec.status === 'accepted' && <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-medium text-emerald-700">Accepted{edited ? ' (edited)' : ''}</span>}
         {rec.status === 'rejected' && <span className="rounded-full bg-slate-200 px-2 py-0.5 font-medium text-slate-600">Rejected{rec.reject_reason ? `: ${rec.reject_reason}` : ''}</span>}
       </div>
-      <p className={`mt-1 text-sm ${rec.status === 'rejected' ? 'text-slate-500 line-through' : 'text-slate-900'}`}>{rec.final_statement}</p>
+      <p className={`mt-1 ${rec.status === 'rejected' ? 'text-slate-500 line-through' : 'text-ink'}`}>{rec.final_statement}</p>
+      {rec.source === 'matched' && reasonFor(need, rec, t) && (
+        <p className="mt-1 text-sm text-muted"><span className="font-medium">{t('match.why')}</span> {reasonFor(need, rec, t)}</p>
+      )}
       <p className="text-xs text-slate-500">
         Target {formatTarget({ target_value: rec.final_target_value, target_unit: v.target_unit })}
         {rec.final_criterion && <> · {rec.final_criterion}</>}
@@ -133,9 +148,9 @@ function SuggestionCard({ rec, canWrite, onChanged }) {
         <div className="mt-2 flex flex-wrap gap-1">
           {rec.status === 'suggested' && (
             <>
-              <button className={`${primaryButtonClass} px-2 py-1 text-xs`} disabled={busy} onClick={() => act(() => acceptRecommendation(rec.id))} type="button">Accept</button>
-              <button className={small} disabled={busy} onClick={() => setMode('edit')} type="button">Edit &amp; accept</button>
-              <button className={small} disabled={busy} onClick={() => setMode('reject')} type="button">Reject</button>
+              <button className={`${primaryButtonClass} px-3 py-1 text-sm`} disabled={busy} onClick={() => act(() => acceptRecommendation(rec.id))} type="button">{t('match.accept')}</button>
+              <button className={small} disabled={busy} onClick={() => setMode('edit')} type="button">{t('match.change')}</button>
+              <button className={small} disabled={busy} onClick={() => setMode('reject')} type="button">{t('match.notThis')}</button>
             </>
           )}
           {rec.status === 'accepted' && (
@@ -162,7 +177,7 @@ function SuggestionCard({ rec, canWrite, onChanged }) {
       {mode === 'reject' && (
         <div className="mt-2 flex flex-wrap gap-2">
           <input aria-label="Reason (optional)" className={`${inputClass} mt-0 flex-1 py-1 text-sm`} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional)" value={reason} />
-          <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={busy} onClick={() => act(() => rejectRecommendation(rec.id, reason))} type="button">Reject</button>
+          <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={busy} onClick={() => act(() => rejectRecommendation(rec.id, reason))} type="button">{t('match.notThis')}</button>
           <button className="px-2 text-sm text-slate-500" onClick={() => setMode(null)} type="button">Cancel</button>
         </div>
       )}
@@ -230,13 +245,12 @@ function GoalPicker({ learnerId, need, onClose, onAdded }) {
           {error && <Alert>{error}</Alert>}
           {results && results.length === 0 && <p className="text-sm text-slate-500">No active goals found.</p>}
           <ul className="max-h-[60vh] space-y-2 overflow-y-auto">
-            {results?.map(({ goal, score }) => (
+            {results?.map(({ goal }) => (
               <li className="flex items-start gap-3 rounded-lg border border-slate-200 p-3" key={goal.id}>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                     <span className="font-mono font-semibold text-slate-700">{goal.code}</span>
                     {goal.current_version.domain.name} → {goal.current_version.skill.name}
-                    {score != null && <ScoreBar score={score} />}
                   </div>
                   <p className="mt-1 text-sm text-slate-900">{goal.current_version.statement}</p>
                 </div>
@@ -262,16 +276,16 @@ function RunSettings({ onRun, busy, onCancel }) {
           </select>
         </label>
         <label className="text-sm text-slate-700">
-          Minimum similarity: <strong>{Math.round(opts.min_score * 100)}%</strong>
+          How close a match must be: <strong>{opts.min_score < 0.3 ? 'loose' : opts.min_score < 0.5 ? 'normal' : 'strict'}</strong>
           <input className="mt-2 w-full" max="0.8" min="0" onChange={(e) => setOpts((o) => ({ ...o, min_score: Number(e.target.value) }))} step="0.05" type="range" value={opts.min_score} />
         </label>
       </div>
       <div className="flex flex-wrap gap-4 text-sm text-slate-700">
-        <label className="flex items-center gap-2"><input checked={opts.same_domain} onChange={(e) => setOpts((o) => ({ ...o, same_domain: e.target.checked }))} type="checkbox" />Only goals in the need's domain</label>
+        <label className="flex items-center gap-2"><input checked={opts.same_domain} onChange={(e) => setOpts((o) => ({ ...o, same_domain: e.target.checked }))} type="checkbox" />Only goals in the same area as the need</label>
         <label className="flex items-center gap-2"><input checked={opts.use_grade_band} onChange={(e) => setOpts((o) => ({ ...o, use_grade_band: e.target.checked }))} type="checkbox" />Only goals for the learner's grade band</label>
       </div>
       <div className="flex gap-2">
-        <button className={primaryButtonClass} disabled={busy} onClick={() => onRun(opts)} type="button">{busy ? 'Matching… (the first run loads the model)' : 'Run matching'}</button>
+        <button className={primaryButtonClass} disabled={busy} onClick={() => onRun(opts)} type="button">{busy ? 'Finding goals…' : 'Find goals'}</button>
         <button className={secondaryButtonClass} onClick={onCancel} type="button">Cancel</button>
       </div>
     </div>
@@ -285,6 +299,9 @@ export default function GoalRecommendationsPage() {
 
 function Recommendations({ learnerId }) {
   const { user } = useAuth()
+  const { t } = useT()
+  const toast = useToast()
+  const location = useLocation()
   const canWrite = ASSESSMENT_WRITER_ROLES.includes(user.role)
 
   const [learner, setLearner] = useState(null)
@@ -292,7 +309,7 @@ function Recommendations({ learnerId }) {
   const [load, setLoad] = useState({ loading: true, error: null })
   const [showSettings, setShowSettings] = useState(false)
   const [running, setRunning] = useState(false)
-  const [message, setMessage] = useState(null)
+  const [message, setMessage] = useState(location.state?.message ?? null)
   const [error, setError] = useState(null)
   const [picker, setPicker] = useState(null) // null | { need } (need may be null)
 
@@ -318,9 +335,9 @@ function Recommendations({ learnerId }) {
     setError(null)
     setMessage(null)
     try {
-      await runMatching(learnerId, options)
+      await runMatching(learnerId, options ?? {})
       setShowSettings(false)
-      setMessage('Matching finished. Review the suggestions for each need.')
+      setMessage(t('match.found'))
       reload()
     } catch (err) {
       setError(getErrorMessage(err))
@@ -333,6 +350,25 @@ function Recommendations({ learnerId }) {
   if (load.error) return <Alert>{load.error}</Alert>
 
   const run = view.run
+  const strongCount = (run?.needs ?? []).flatMap((n) => n.suggestions).filter((s) => s.strength === 'strong' && s.status === 'suggested').length
+  const handleAcceptStrong = async () => {
+    if (!window.confirm(t('match.acceptAllConfirm', { count: strongCount }))) return
+    setError(null)
+    try {
+      const { data } = await acceptStrongMatches(run.id)
+      reload()
+      toast.show({
+        message: t('match.acceptedAll', { count: data.accepted_ids.length }),
+        actionLabel: t('common.undo'),
+        onAction: async () => {
+          await Promise.all(data.accepted_ids.map((id) => resetRecommendation(id)))
+          reload()
+        },
+      })
+    } catch (err) {
+      setError(getErrorMessage(err))
+    }
+  }
   const needsByDomain = {}
   for (const need of run?.needs ?? []) {
     ;(needsByDomain[need.domain ?? 'other'] ??= []).push(need)
@@ -345,16 +381,15 @@ function Recommendations({ learnerId }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link className="text-sm text-indigo-600 hover:underline" to={`/learners/${learnerId}`}>← Back to {learner.full_name}</Link>
-          <h1 className="mt-1 text-2xl font-semibold text-slate-900">Goal suggestions</h1>
-          <p className="text-sm text-slate-600">
-            Suggestions come from the learner's approved needs ({view.approved_need_count}) and the active goal bank. A person always decides.
-          </p>
+          <h1 className="mt-1 text-2xl font-semibold text-ink">{t('match.title')}</h1>
+          <p className="text-sm text-muted">{t('match.intro', { count: view.approved_need_count })}</p>
         </div>
         {canWrite && !showSettings && (
           <div className="flex gap-2">
-            <button className={secondaryButtonClass} onClick={() => setPicker({ need: null })} type="button">Add goal manually</button>
-            <button className={primaryButtonClass} disabled={view.approved_need_count === 0} onClick={() => setShowSettings(true)} type="button">
-              {run ? 'Run matching again' : 'Run matching'}
+            <button className={secondaryButtonClass} onClick={() => setPicker({ need: null })} type="button">{t('match.addOwn')}</button>
+            <button className={secondaryButtonClass} disabled={view.approved_need_count === 0} onClick={() => setShowSettings(true)} type="button">{t('match.moreOptions')}</button>
+            <button className={primaryButtonClass} disabled={view.approved_need_count === 0 || running} onClick={() => handleRun()} type="button">
+              {running ? t('match.finding') : run ? t('match.findAgain') : t('match.find')}
             </button>
           </div>
         )}
@@ -364,38 +399,42 @@ function Recommendations({ learnerId }) {
       {message && <Alert tone="success">{message}</Alert>}
       {error && <Alert>{error}</Alert>}
       {view.approved_need_count === 0 && (
-        <Alert tone="info">This learner has no approved needs yet. Approve an assessment analysis (Stage 6) first.</Alert>
+        <Alert tone="info">{t('match.noNeeds')}</Alert>
       )}
 
       {run && (
-        <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-          Last run {new Date(run.created_at).toLocaleString()} by {run.created_by_name} · model <code>{run.model_version}</code> ·
-          top {run.top_k} · minimum {Math.round(run.min_score * 100)}% · {run.same_domain ? 'same domain' : 'all domains'} ·
-          {run.grade_band ? ` grade band ${run.grade_band}` : ' all grade bands'}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 shadow">
+          <p className="text-sm text-muted">{t('match.lastFound', { date: new Date(run.created_at).toLocaleString(), name: run.created_by_name })}</p>
+          {canWrite && strongCount > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-medium text-ink">{t('match.strongCount', { count: strongCount })}</span>
+              <button className={primaryButtonClass} onClick={handleAcceptStrong} type="button">{t('match.acceptAll')}</button>
+            </div>
+          )}
+        </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
-          {!run && view.approved_need_count > 0 && <p className="py-10 text-center text-slate-500">No matching has been run for this learner yet.</p>}
+          {!run && view.approved_need_count > 0 && <p className="py-10 text-center text-muted">{t('match.notYet')}</p>}
           {Object.entries(needsByDomain).map(([domain, needs]) => (
             <section className="space-y-4" key={domain}>
               <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{DOMAIN_LABELS[domain] ?? domain}</h2>
               {needs.map((need) => (
                 <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4" key={need.id}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <p className="font-medium text-slate-900">Need: “{need.text}”</p>
-                    <Link className="text-xs text-indigo-600 hover:underline" to={`/learners/${learnerId}/assessments/${need.assessment_id}/analysis`}>Source analysis</Link>
+                    <p className="font-medium text-ink">{t('match.need')} “{need.text}”</p>
+                    <Link className="text-sm text-primary hover:underline" to={`/learners/${learnerId}/assessments/${need.assessment_id}/check`}>{t('match.seeReport')}</Link>
                   </div>
                   {need.suggestions.length === 0 && (
-                    <p className="text-sm text-slate-500">No goal above the minimum score. Lower the threshold or add one manually.</p>
+                    <p className="text-sm text-muted">{t('match.noneForNeed')}</p>
                   )}
                   <ul className="space-y-2">
-                    {need.suggestions.map((rec) => <SuggestionCard canWrite={canWrite} key={rec.id} onChanged={reload} rec={rec} />)}
-                    {manualFor(need.id).map((rec) => <SuggestionCard canWrite={canWrite} key={rec.id} onChanged={reload} rec={rec} />)}
+                    {need.suggestions.map((rec) => <SuggestionCard canWrite={canWrite} key={rec.id} need={need} onChanged={reload} rec={rec} />)}
+                    {manualFor(need.id).map((rec) => <SuggestionCard canWrite={canWrite} key={rec.id} need={need} onChanged={reload} rec={rec} />)}
                   </ul>
                   {canWrite && (
-                    <button className="text-sm font-medium text-indigo-600 hover:underline" onClick={() => setPicker({ need })} type="button">+ Add goal manually</button>
+                    <button className="min-h-11 text-sm font-medium text-primary hover:underline" onClick={() => setPicker({ need })} type="button">+ {t('match.addOwn')}</button>
                   )}
                 </div>
               ))}
@@ -412,14 +451,15 @@ function Recommendations({ learnerId }) {
         </div>
 
         <aside className="h-fit space-y-3 rounded-xl border border-emerald-200 bg-white p-4 lg:sticky lg:top-4">
-          <h2 className="font-semibold text-slate-900">Selected goals ({view.selected.length})</h2>
-          {view.selected.length === 0 && <p className="text-sm text-slate-500">Accepted goals appear here. They will be used for the IEP.</p>}
+          <h2 className="font-semibold text-ink">{t('match.selected', { count: view.selected.length })}</h2>
+          {view.selected.length === 0 && <p className="text-sm text-muted">{t('match.selectedEmpty')}</p>}
+          {view.selected.length > 0 && <Link className={`${primaryButtonClass} w-full text-sm`} to={`/learners/${learnerId}?tab=iep`}>{t('match.nextIep')}</Link>}
           <ol className="space-y-3">
             {view.selected.map((rec) => (
               <li className="border-l-2 border-emerald-400 pl-3 text-sm" key={rec.id}>
                 <div className="text-xs text-slate-500">
                   <span className="font-mono font-semibold text-slate-700">{rec.goal_code}</span> · {rec.goal_version.domain.name}
-                  {rec.source === 'manual' ? ' · added manually' : rec.score != null ? ` · ${Math.round(rec.score * 100)}% match` : ''}
+                  {rec.source === 'manual' ? ` · ${t('match.addedByHand')}` : ''}
                 </div>
                 <p className="text-slate-900">{rec.final_statement}</p>
               </li>

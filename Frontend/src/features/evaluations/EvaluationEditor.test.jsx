@@ -34,22 +34,22 @@ describe('EvaluationEditor', () => {
       status: { status: 'on_track' } }] } })
   })
 
-  it('saves edited sections', async () => {
+  it('saves edited sections automatically', async () => {
     getEvaluation.mockResolvedValue({ data: evaluation() })
     updateEvaluation.mockImplementation((id, payload) => Promise.resolve({ data: evaluation({ content: { ...payload, summary_evidence_ids: [] } }) }))
     open()
     const summary = await screen.findByLabelText('Overall summary')
     expect(screen.getByText('Computed progress status: on track')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()  // Stage 16: autosave
     await userEvent.type(summary, 'A good year overall.')
     await userEvent.selectOptions(screen.getByLabelText('Rating for goal 1'), 'met')
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(updateEvaluation).toHaveBeenCalled())
+    await waitFor(() => expect(updateEvaluation).toHaveBeenCalled(), { timeout: 3000 })
+    expect(updateEvaluation).toHaveBeenCalledTimes(1)  // one save after typing stops, none on load
     const [id, payload] = updateEvaluation.mock.calls[0]
     expect(id).toBe(7)
     expect(payload.summary).toBe('A good year overall.')
     expect(payload.goals[0]).toMatchObject({ iep_goal_id: 11, rating: 'met' })
-    expect(await screen.findByText('Saved.')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/Saved/)).toBeInTheDocument())
   })
 
   it('shows field errors when finalizing an incomplete draft', async () => {
@@ -68,7 +68,6 @@ describe('EvaluationEditor', () => {
       finalized_at: '2026-11-21T03:00:00Z', finalized_by_name: 'Cora' }) })
     open()
     expect(await screen.findByLabelText('Overall summary')).toBeDisabled()
-    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Finalize' })).not.toBeInTheDocument()
   })
 

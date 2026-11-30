@@ -69,7 +69,10 @@ export default function IlawTab({ learner, onChanged }) {
           {iep && <> (v{iep.version_number}, {iep.school_year})</>}.
         </p>
         {canWrite && iep && !creating && (
-          <button className={primaryButtonClass} onClick={() => { setMessage(null); setCreating(true) }} type="button">Log activity</button>
+          <div className="flex flex-wrap gap-2">
+            <Link className={primaryButtonClass} to={`/learners/${learner.id}/log`}>Log the week</Link>
+            <button className={secondaryButtonClass} onClick={() => { setMessage(null); setCreating(true) }} type="button">Log activity</button>
+          </div>
         )}
       </div>
 

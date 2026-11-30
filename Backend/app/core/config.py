@@ -86,6 +86,9 @@ class Settings(BaseSettings):
 
     # Goal matching (Stage 8).
     match_min_score: float = Field(default=0.35, ge=0, le=1, validation_alias="MATCH_MIN_SCORE")
+    # Stage 16: a suggestion is shown as "Strong match" when it is the best one for its need
+    # AND scores at least this much (benchmark: correct goals median 0.677, wrong top-1 0.646).
+    match_strong_score: float = Field(default=0.65, ge=0, le=1, validation_alias="MATCH_STRONG_SCORE")
     match_top_k: int = Field(default=5, ge=1, le=20, validation_alias="MATCH_TOP_K")
 
     # ILAW alignment (Stage 10): suggested IEP goals per activity entry.
@@ -102,6 +105,11 @@ class Settings(BaseSettings):
     # Audit log (Stage 14). Only trust X-Forwarded-For when the API runs behind a
     # reverse proxy you control; otherwise clients could fake their IP address.
     trust_proxy_headers: bool = Field(default=False, validation_alias="TRUST_PROXY_HEADERS")
+
+    # Stage 16: reading (OCR) starts automatically right after a report is uploaded.
+    auto_process_uploads: bool = Field(default=True, validation_alias="AUTO_PROCESS_UPLOADS")
+    # Stage 16 Phase 2: find the findings right after reading, so they are ready to check.
+    auto_extract_after_reading: bool = Field(default=True, validation_alias="AUTO_EXTRACT_AFTER_READING")
 
     # Sign-in throttling (Stage 15): after this many failed sign-ins for one email within
     # the window, further attempts get HTTP 429 until the window has passed.

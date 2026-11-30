@@ -3,18 +3,18 @@ import { Link } from 'react-router-dom'
 
 import { createAssessment, deleteDocument, getDocumentUrl, listAssessments, processAssessment } from '../../api/assessmentApi'
 import useAuth from '../../auth/useAuth'
+import useT from '../../i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import AssessmentForm from './AssessmentForm'
 import AssessmentStatusBadge from './AssessmentStatusBadge'
 import {
-  ASSESSMENT_WRITER_ROLES,
   DOCUMENT_DELETER_ROLES,
   DOCUMENT_LOCKED_STATUSES,
   formatFileSize,
-  PROCESSABLE_STATUSES,
   PROCESSING_POLL_MS,
+  REPORT_UPLOADER_ROLES,
   REVIEWABLE_STATUSES,
   STATUS_MANAGER_ROLES,
   TYPE_LABELS,
@@ -26,6 +26,7 @@ import StatusControl from './StatusControl'
 const formatDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString()
 
 function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, onChanged }) {
+  const { t } = useT()
   const [previewing, setPreviewing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -41,14 +42,16 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
     }
   }
 
+  // Reading starts by itself after upload (Stage 16). This is only "try again" after a failure,
+  // or "read again" (replaces the text and any corrections).
   const handleProcess = async () => {
     const reprocess = assessment.processing_status !== 'uploaded'
-    if (reprocess && !window.confirm('Process the document again? The current OCR text and any corrections will be replaced.')) return
+    if (reprocess && !window.confirm('Read the report again? The current text and any corrections will be replaced.')) return
     setBusy(true)
     setError(null)
     try {
       const { data } = await processAssessment(assessment.id)
-      onChanged(data, reprocess ? 'Reprocessing started.' : 'Processing started. This can take a minute per page.')
+      onChanged(data, t('reports.reading'))
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -79,10 +82,10 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
       </dl>
       {error && <Alert>{error}</Alert>}
       {assessment.ocr_error && assessment.processing_status === 'uploaded' && (
-        <Alert>Processing failed: {assessment.ocr_error}</Alert>
+        <Alert>{t('status.failedHelp')}</Alert>
       )}
       {assessment.processing_status === 'processing' && (
-        <Alert tone="info">Reading the document… this page updates automatically.</Alert>
+        <Alert tone="info">{t('reports.reading')}</Alert>
       )}
       {doc ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3">
@@ -103,39 +106,31 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
           </div>
         </div>
       ) : canWrite ? (
-        <DocumentUpload assessmentId={assessment.id} onUploaded={(data) => onChanged(data, 'Document uploaded.')} />
+        <DocumentUpload assessmentId={assessment.id} onUploaded={(data) => onChanged(data, t('reports.reading'))} />
       ) : (
         <p className="text-sm text-slate-500">No document uploaded yet.</p>
       )}
       {doc && (canWrite || REVIEWABLE_STATUSES.includes(assessment.processing_status)) && (
         <div className="flex flex-wrap gap-2">
-          {assessment.processing_status === 'finalized' && (
+          {REVIEWABLE_STATUSES.includes(assessment.processing_status) && (
             <Link
               className={`${primaryButtonClass} px-3 py-1 text-sm`}
-              to={`/learners/${assessment.learner_id}/assessments/${assessment.id}/analysis`}
+              to={`/learners/${assessment.learner_id}/assessments/${assessment.id}/check`}
             >
-              Analysis
+              {t('reports.checkFindings')}
               {assessment.approved_findings_count > 0 && (
-                <span className="ml-2 rounded-full bg-white/20 px-2 text-xs">{assessment.approved_findings_count} approved</span>
+                <span className="ml-2 rounded-full bg-white/20 px-2 text-xs">{assessment.approved_findings_count} ✓</span>
               )}
             </Link>
           )}
-          {REVIEWABLE_STATUSES.includes(assessment.processing_status) && (
-            <Link
-              className={`${assessment.processing_status === 'finalized' ? secondaryButtonClass : primaryButtonClass} px-3 py-1 text-sm`}
-              to={`/learners/${assessment.learner_id}/assessments/${assessment.id}/review`}
-            >
-              Review text
-            </Link>
+          {canWrite && assessment.processing_status === 'uploaded' && assessment.ocr_error && (
+            <button className={`${primaryButtonClass} px-3 py-1 text-sm`} disabled={busy} onClick={handleProcess} type="button">
+              {t('reports.tryAgain')}
+            </button>
           )}
-          {canWrite && PROCESSABLE_STATUSES.includes(assessment.processing_status) && (
-            <button
-              className={`${assessment.processing_status === 'uploaded' ? primaryButtonClass : secondaryButtonClass} px-3 py-1 text-sm`}
-              disabled={busy}
-              onClick={handleProcess}
-              type="button"
-            >
-              {assessment.processing_status === 'uploaded' ? (assessment.ocr_error ? 'Try processing again' : 'Process document') : 'Reprocess'}
+          {canWrite && ['processed', 'needs_review'].includes(assessment.processing_status) && (
+            <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={busy} onClick={handleProcess} type="button">
+              {t('reports.readAgain')}
             </button>
           )}
         </div>
@@ -150,7 +145,8 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
 
 export default function AssessmentsTab({ learner, onChanged }) {
   const { user } = useAuth()
-  const canWrite = ASSESSMENT_WRITER_ROLES.includes(user.role)
+  const { t } = useT()
+  const canWrite = REPORT_UPLOADER_ROLES.includes(user.role)
   const canDelete = DOCUMENT_DELETER_ROLES.includes(user.role)
   const canManageStatus = STATUS_MANAGER_ROLES.includes(user.role)
 
@@ -181,12 +177,15 @@ export default function AssessmentsTab({ learner, onChanged }) {
       listAssessments(learner.id)
         .then(({ data: result }) => {
           setData(result)
-          if (!result.items.some((a) => a.processing_status === 'processing')) onChanged?.()
+          if (!result.items.some((a) => a.processing_status === 'processing')) {
+            setMessage(t('reports.ready'))
+            onChanged?.()
+          }
         })
         .catch(() => {}) // keep polling quietly; the next tick may succeed
     }, PROCESSING_POLL_MS)
     return () => clearInterval(timer)
-  }, [anyProcessing, learner.id, onChanged])
+  }, [anyProcessing, learner.id, onChanged, t])
 
   const refresh = (text) => {
     setMessage(text)
@@ -198,7 +197,7 @@ export default function AssessmentsTab({ learner, onChanged }) {
     const { data: created } = await createAssessment(payload)
     setCreating(false)
     setExpandedId(created.id)
-    refresh('Assessment created. Upload its document below.')
+    refresh('Report added. Upload its file below; GABAY starts reading it straight away.')
   }
 
   return (
@@ -207,7 +206,7 @@ export default function AssessmentsTab({ learner, onChanged }) {
         <p className="text-sm text-slate-600">Informal assessments from the section adviser and formal psychologist reports.</p>
         {canWrite && !creating && (
           <button className={primaryButtonClass} onClick={() => { setMessage(null); setCreating(true) }} type="button">
-            New assessment
+            {t('reports.add')}
           </button>
         )}
       </div>
@@ -255,7 +254,7 @@ export default function AssessmentsTab({ learner, onChanged }) {
                   <td className="px-4 py-3">{TYPE_LABELS[a.assessment_type] ?? a.assessment_type}</td>
                   <td className="px-4 py-3">{a.assessor}</td>
                   <td className="px-4 py-3 text-slate-600">{a.document ? a.document.original_filename : <span className="text-slate-400">None</span>}</td>
-                  <td className="px-4 py-3"><AssessmentStatusBadge status={a.processing_status} /></td>
+                  <td className="px-4 py-3"><AssessmentStatusBadge ocrError={a.ocr_error} status={a.processing_status} /></td>
                 </tr>,
                 expanded && (
                   <tr key={`${a.id}-details`}>

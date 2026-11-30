@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+import { listSchoolYears } from '../../api/schoolYearApi'
 
 import Alert from '../../shared/components/Alert'
 import FormField from '../../shared/forms/FormField'
@@ -36,6 +38,18 @@ export default function LearnerForm({ learner, onSubmit, onCancel }) {
     ),
   )
   const [errors, setErrors] = useState({})
+  // New learners start in the school year the Administrator set as current (the date guess is only a fallback).
+  useEffect(() => {
+    if (editing) return undefined
+    let active = true
+    const guess = currentSchoolYear()
+    listSchoolYears()
+      .then(({ data }) => {
+        if (active && data?.current) setForm((f) => (f.school_year === guess ? { ...f, school_year: data.current } : f))
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [editing])
   const [formError, setFormError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 

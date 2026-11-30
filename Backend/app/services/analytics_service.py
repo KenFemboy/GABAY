@@ -46,6 +46,14 @@ def current_school_year(today: date | None = None) -> str:
     return f"{first}-{first + 1}"
 
 
+def _current_name(db) -> str:
+    """The set-up current school year (Stage 16 Phase 3), else the June-May guess."""
+    from app.services import school_year_service
+
+    year = school_year_service.current(db)
+    return year.name if year else current_school_year()
+
+
 def _today() -> date:
     """Indirection so tests can pin 'today'."""
     return date.today()
@@ -77,7 +85,7 @@ def filter_options(db: Session, user: User) -> dict:
     grades = sorted({r[0] for r in db.execute(select(base.c.grade_level).distinct())},
                     key=lambda g: (g not in ("K",), g == "NG", int(g) if g.isdigit() else -1))
     sections = sorted({r[0] for r in db.execute(select(base.c.section).distinct())}, key=str.lower)
-    return {"school_years": years, "grades": grades, "sections": sections, "current_school_year": current_school_year()}
+    return {"school_years": years, "grades": grades, "sections": sections, "current_school_year": _current_name(db)}
 
 
 # --- Caseload & IEP coverage ---------------------------------------------------------------------

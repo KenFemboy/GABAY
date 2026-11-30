@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { createGoal, getIndexStatus, getTaxonomy, listGoals, reindexGoals, searchGoals } from '../../api/goalsApi'
 import useAuth from '../../auth/useAuth'
+import useT from '../../i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
@@ -14,6 +15,7 @@ const PAGE_SIZE = 25
 const EMPTY_FILTERS = { q: '', domain: '', skill: '', status: '', grade_band: '', method: '' }
 
 function GoalRow({ goal, onOpen, score }) {
+  const { t } = useT()
   const v = goal.current_version
   return (
     <li>
@@ -25,7 +27,7 @@ function GoalRow({ goal, onOpen, score }) {
           <span className="text-slate-500">{METHOD_LABELS[v.measurement_method]} · target {formatTarget(v)} · {GRADE_BAND_LABELS[v.grade_band]}</span>
           {v.version_number > 1 && <span className="text-slate-500">v{v.version_number}</span>}
           {goal.in_use && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-indigo-700">In use</span>}
-          {score != null && <span className="ml-auto rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">{Math.round(score * 100)}% similar</span>}
+          {score != null && score >= 0.85 && <span className="ml-auto rounded-full bg-status-check-bg px-2 py-0.5 font-medium text-status-check-fg">{t('goals.verySimilar')}</span>}
         </div>
         <p className="mt-1 text-sm text-slate-900">{v.statement}</p>
       </button>
@@ -35,6 +37,7 @@ function GoalRow({ goal, onOpen, score }) {
 
 export default function GoalBankPage() {
   const { user } = useAuth()
+  const { t } = useT()
   const canManage = GOAL_MANAGER_ROLES.includes(user.role)
 
   const [tab, setTab] = useState('goals')
@@ -136,11 +139,11 @@ export default function GoalBankPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Goal bank</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">{t('nav.goals')}</h1>
           <p className="text-sm text-slate-600">Measurable goals by domain and skill, used to suggest IEP goals from approved assessment findings.</p>
         </div>
         {canManage && tab === 'goals' && !creating && (
-          <button className={primaryButtonClass} onClick={() => { setMessage(null); setCreating(true) }} type="button">New goal</button>
+          <button className={primaryButtonClass} onClick={() => { setMessage(null); setCreating(true) }} type="button">{t('goals.new')}</button>
         )}
       </div>
 
@@ -170,12 +173,11 @@ export default function GoalBankPage() {
           {canManage && indexStatus && (
             <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm">
               <span>
-                <strong>{indexStatus.indexed}</strong> of {indexStatus.active_goals} active goals indexed for matching
-                {indexStatus.missing_or_stale > 0 && <span className="text-amber-700"> · {indexStatus.missing_or_stale} need indexing</span>}
+                {t('goals.ready', { ready: indexStatus.indexed, count: indexStatus.active_goals })}
+                {indexStatus.missing_or_stale > 0 && <span className="text-status-check-fg"> · {t('goals.notReady', { count: indexStatus.missing_or_stale })}</span>}
               </span>
-              <span className="text-xs text-slate-500">({indexStatus.model.split('/').pop()})</span>
               <button className={`${secondaryButtonClass} ml-auto px-3 py-1 text-sm`} disabled={indexBusy} onClick={handleReindex} type="button">
-                {indexBusy ? 'Indexing… (the first run downloads the model)' : 'Reindex'}
+                {indexBusy ? t('goals.preparing') : t('goals.prepare')}
               </button>
               {indexError && <div className="w-full"><Alert>{indexError}</Alert></div>}
             </div>
@@ -208,8 +210,8 @@ export default function GoalBankPage() {
 
           {similar.results ? (
             <section className="space-y-2">
-              <h2 className="text-sm font-semibold text-slate-700">Most similar active goals</h2>
-              {similar.results.length === 0 && <p className="text-sm text-slate-500">No indexed active goals yet.</p>}
+              <h2 className="text-sm font-semibold text-slate-700">{t('goals.similarTitle')}</h2>
+              {similar.results.length === 0 && <p className="text-sm text-slate-500">{t('goals.similarNone')}</p>}
               <ul className="space-y-2">
                 {similar.results.map((h) => <GoalRow goal={h.goal} key={h.goal.id} onOpen={setOpenId} score={h.score} />)}
               </ul>

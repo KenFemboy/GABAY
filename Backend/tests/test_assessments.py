@@ -238,30 +238,32 @@ def test_unassigned_teacher_cannot_touch_learner_assessments(
         headers=headers,
         json={"learner_id": learner["id"], "assessment_type": "informal", "assessment_date": "2025-08-01", "assessor": "X"},
     )
-    assert create.status_code == 404
+    assert create.status_code == 403  # Stage 16: only the Coordinator adds reports
     assert client.get("/api/assessments", headers=headers, params={"learner_id": learner["id"]}).status_code == 404
     assert client.get(f"/api/assessments/{assessment['id']}", headers=headers).status_code == 404
     assert client.get(f"/api/assessments/{assessment['id']}/document", headers=headers).status_code == 404
-    assert upload(client, headers, assessment["id"], PNG, "x.png", "image/png").status_code == 404
+    assert upload(client, headers, assessment["id"], PNG, "x.png", "image/png").status_code == 403
 
 
-def test_assigned_teacher_can_create_and_upload_but_not_delete(
+def test_assigned_teacher_reads_reports_but_cannot_add_or_delete(
     client, make_user, login, coord_headers, make_learner, make_assessment, storage
 ):
+    """Stage 16: adding reports is the Coordinator's job; assigned Teachers can read them."""
     teacher = make_user(Role.TEACHER)
     headers = login(teacher)
     learner = make_learner()
     client.post(f"/api/learners/{learner['id']}/assignments", headers=coord_headers, json={"user_id": teacher.id})
+    assessment = make_assessment(learner["id"])
+    assert upload(client, coord_headers, assessment["id"]).status_code == 200
 
-    assessment = make_assessment(learner["id"], headers=headers)
-    assert assessment["created_by_name"] == teacher.name
-    uploaded = upload(client, headers, assessment["id"])
-    assert uploaded.status_code == 200
-    assert uploaded.json()["document"]["uploaded_by_name"] == teacher.name
-
-    delete = client.delete(f"/api/assessments/{assessment['id']}/document", headers=headers)
-    assert delete.status_code == 403
-
+    create = client.post("/api/assessments", headers=headers, json={
+        "learner_id": learner["id"], "assessment_type": "informal", "assessment_date": "2025-08-01", "assessor": "X"})
+    assert create.status_code == 403
+    assert upload(client, headers, assessment["id"], PNG, "x.png", "image/png").status_code == 403
+    assert client.post(f"/api/assessments/{assessment['id']}/process", headers=headers).status_code == 403
+    assert client.delete(f"/api/assessments/{assessment['id']}/document", headers=headers).status_code == 403
+    assert client.get(f"/api/assessments/{assessment['id']}", headers=headers).status_code == 200
+    assert client.get(f"/api/assessments/{assessment['id']}/document", headers=headers).status_code == 200
 
 def test_school_head_is_read_only(client, make_user, login, coord_headers, make_learner, make_assessment, storage):
     headers = login(make_user(Role.SCHOOL_HEAD))

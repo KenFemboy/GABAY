@@ -31,6 +31,7 @@ from app.models.matching import (
 )
 from app.models.ocr import OcrJob, OcrJobStatus, OcrPage, OcrPageSource, OcrPageStatus
 from app.models.progress import EvidenceType, GradingPeriod, ProgressRecord, ProgressUnit
+from app.models.school_year import SchoolYear
 from app.models.user import Role, User, UserStatus
 
 __all__ = [
@@ -84,6 +85,7 @@ __all__ = [
     "OcrPageSource",
     "OcrPageStatus",
     "Role",
+    "SchoolYear",
     "Sex",
     "User",
     "UserStatus",

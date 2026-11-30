@@ -3,12 +3,14 @@
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.permissions import require_assessment_writers, require_learner_readers
 from app.db.session import get_db
 from app.models.audit import AuditCategory
 from app.models.matching import GoalRecommendation, MatchingRun
 from app.models.user import User
 from app.schemas.matching import (
+    AcceptStrongResult,
     GoalEdits,
     ManualAdd,
     NeedRead,
@@ -31,9 +33,10 @@ router = APIRouter(prefix="/api", tags=["matching"])
 def rec_read(rec: GoalRecommendation) -> RecommendationRead:
     return RecommendationRead.model_validate(
         {
-            **{k: getattr(rec, k) for k in RecommendationRead.model_fields if k not in ("goal_code", "goal_version")},
+            **{k: getattr(rec, k) for k in RecommendationRead.model_fields if k not in ("goal_code", "goal_version", "strength")},
             "goal_code": rec.goal.code,
             "goal_version": rec.goal_version,
+            "strength": matching_service.strength(rec),
         }
     )
 
@@ -137,6 +140,20 @@ def latest_recommendations(
 def selected_goals(learner_id: int, db: Session = Depends(get_db), user: User = Depends(require_learner_readers)):
     learner = learner_service.get_visible_learner(db, learner_id, user)
     return SelectedGoals(items=[rec_read(r) for r in matching_service.selected_goals_for_learner(db, learner.id)])
+
+
+@router.post("/matching-runs/{run_id}/accept-strong", response_model=AcceptStrongResult)
+def accept_strong(run_id: int, db: Session = Depends(get_db), user: User = Depends(require_assessment_writers)):
+    """Accept all strong matches of a run in one step (the person can undo each one)."""
+    run = matching_service.get_run(db, run_id)
+    learner = learner_service.get_visible_learner(db, run.learner_id, user)
+    picked = matching_service.accept_strong(db, user, run)
+    audit.record(db, user=user, action="recommendation.accept_strong", category=AuditCategory.AI,
+                 summary="Accepted all strong goal matches", entity=("matching_run", run.id), learner_id=learner.id,
+                 details={"count": len(picked), "recommendation_ids": [r.id for r in picked],
+                          "threshold": get_settings().match_strong_score},
+                 commit=True)
+    return AcceptStrongResult(accepted_ids=[r.id for r in picked])
 
 
 @router.post("/recommendations/{rec_id}/accept", response_model=RecommendationRead)
