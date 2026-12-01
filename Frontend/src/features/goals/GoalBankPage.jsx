@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { createGoal, getIndexStatus, getTaxonomy, listGoals, reindexGoals, searchGoals } from '../../api/goalsApi'
 import useAuth from '../../auth/useAuth'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
+import { MATCH_THRESHOLDS } from '../../shared/config'
 import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
@@ -27,7 +28,7 @@ function GoalRow({ goal, onOpen, score }) {
           <span className="text-slate-500">{METHOD_LABELS[v.measurement_method]} · target {formatTarget(v)} · {GRADE_BAND_LABELS[v.grade_band]}</span>
           {v.version_number > 1 && <span className="text-slate-500">v{v.version_number}</span>}
           {goal.in_use && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-indigo-700">In use</span>}
-          {score != null && score >= 0.85 && <span className="ml-auto rounded-full bg-status-check-bg px-2 py-0.5 font-medium text-status-check-fg">{t('goals.verySimilar')}</span>}
+          {score != null && score >= MATCH_THRESHOLDS.verySimilarGoal && <span className="ml-auto rounded-full bg-status-check-bg px-2 py-0.5 font-medium text-status-check-fg">{t('goals.verySimilar')}</span>}
         </div>
         <p className="mt-1 text-sm text-slate-900">{v.statement}</p>
       </button>

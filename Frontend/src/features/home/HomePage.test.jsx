@@ -5,8 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getHome } from '../../api/homeApi'
 import { AuthContext } from '../../auth/context'
-import { LanguageProvider } from '../../i18n/LanguageProvider'
-import useT from '../../i18n/useT'
+import LanguageToggle from '../../shared/components/LanguageToggle'
+import { LanguageProvider } from '../../shared/i18n/LanguageProvider'
+import useT from '../../shared/i18n/useT'
 import { renderWithAuth, USERS } from '../../test/renderWithAuth'
 import HomePage from './HomePage'
 
@@ -72,17 +73,19 @@ describe('HomePage', () => {
 })
 
 function Switcher() {
-  const { t, setLang } = useT()
+  const { t } = useT()
   return (
     <>
-      <button onClick={() => setLang('fil')} type="button">FIL</button>
+      <LanguageToggle />
       <p>{t('home.card.reports_to_check', { count: 2 })}</p>
     </>
   )
 }
 
 describe('language toggle', () => {
-  it('switches the words and the page language, and remembers the choice', async () => {
+  // fil.js holds English copies marked TODO until a human translator fills it in (Stage 17),
+  // so this checks the switch itself, not Filipino wording.
+  it('switches the page language and remembers the choice', async () => {
     localStorage.clear()
     render(
       <LanguageProvider>
@@ -93,7 +96,8 @@ describe('language toggle', () => {
     )
     expect(screen.getByText('2 reports need your check')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'FIL' }))
-    expect(screen.getByText('2 ulat ang kailangan mong suriin')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'FIL' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('2 reports need your check')).toBeInTheDocument()  // English copy until translated
     expect(document.documentElement.lang).toBe('fil')
     expect(localStorage.getItem('gabay.lang')).toBe('fil')
   })

@@ -1,5 +1,5 @@
 import AttentionList from './AttentionList'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 
 export default function AttentionPage() {
   const { t } = useT()

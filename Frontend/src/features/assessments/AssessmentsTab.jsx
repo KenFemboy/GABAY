@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { createAssessment, deleteDocument, getDocumentUrl, listAssessments, processAssessment } from '../../api/assessmentApi'
 import useAuth from '../../auth/useAuth'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'

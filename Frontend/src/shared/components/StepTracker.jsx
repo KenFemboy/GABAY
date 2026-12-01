@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-import useT from '../../i18n/useT'
+import useT from '../i18n/useT'
 import { primaryButtonClass } from '../forms/styles'
 import { STATUS_META, STEP_STATUS } from '../status'
 

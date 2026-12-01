@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { listSchoolYears, previewRollover, runRollover } from '../../api/schoolYearApi'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'

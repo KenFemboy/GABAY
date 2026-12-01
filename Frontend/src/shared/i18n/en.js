@@ -360,6 +360,13 @@ const en = {
   'eval.title': 'Year-end evaluation {year}',
   'eval.finalize': 'Finalize',
   'eval.finalizeConfirm': 'Finalize this evaluation? It becomes read-only.',
+  'status.failed': 'Couldn\'t read this file. Try again.',
+  'status.behind': 'Behind',
+  'shell.home': 'GABAY home',
+  'shell.openMenu': 'Open menu',
+  'shell.closeMenu': 'Close menu',
+  'shell.shortcuts': 'Shortcuts',
+  'focus.back': 'Back',
 }
 
 export default en

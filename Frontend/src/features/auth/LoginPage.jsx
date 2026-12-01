@@ -6,7 +6,7 @@ import Alert from '../../shared/components/Alert'
 import FormField from '../../shared/forms/FormField'
 import { inputClass, primaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 
 export default function LoginPage() {
   const { t } = useT()

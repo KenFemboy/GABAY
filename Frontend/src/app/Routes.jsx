@@ -28,7 +28,7 @@ import AttentionPage from '../features/progress/AttentionPage'
 import { ATTENTION_VIEWER_ROLES } from '../features/progress/constants'
 import UsersPage from '../features/users/UsersPage'
 import AuthLayout from '../layouts/AuthLayout'
-import DashboardLayout from '../layouts/DashboardLayout'
+import AppShell from '../layouts/AppShell'
 import NotFoundPage from '../shared/components/NotFoundPage'
 
 export default function Routes() {
@@ -39,7 +39,7 @@ export default function Routes() {
       </Route>
 
       <Route element={<ProtectedRoute />}>
-        <Route element={<DashboardLayout />}>
+        <Route element={<AppShell />}>
           <Route element={<HomePage />} path="/dashboard" />
           <Route element={<ChangePasswordPage />} path="/account/password" />
 

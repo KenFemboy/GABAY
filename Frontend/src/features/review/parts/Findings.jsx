@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import useT from '../../../i18n/useT'
+import useT from '../../../shared/i18n/useT'
 import Alert from '../../../shared/components/Alert'
 import { inputClass, primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../../shared/forms/styles'
 import { getErrorMessage } from '../../../shared/utils/apiError'

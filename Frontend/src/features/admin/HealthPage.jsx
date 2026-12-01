@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { getSystemHealth } from '../../api/schoolYearApi'
 import { ROLE_LABELS } from '../../auth/roles'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'

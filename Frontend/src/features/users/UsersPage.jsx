@@ -7,7 +7,7 @@ import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import UserForm from './UserForm'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 
 export default function UsersPage() {
   const { t } = useT()

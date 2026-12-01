@@ -10,7 +10,7 @@ import { inputClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { DOMAIN_LABELS } from '../assessments/constants'
 import { GOAL_STATUS, GRADE_LABEL, STATUS_GROUPS } from './constants'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 
 const isoDay = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 

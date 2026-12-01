@@ -7,7 +7,7 @@ import Alert from '../../shared/components/Alert'
 import FormField from '../../shared/forms/FormField'
 import { inputClass, primaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage, getFieldErrors } from '../../shared/utils/apiError'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 
 const MIN_LENGTH = 10
 

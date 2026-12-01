@@ -1,0 +1,375 @@
+// Filipino strings. Every entry is an ENGLISH COPY marked TODO: a human translator replaces
+// the text and removes the TODO. Do not machine-translate (Stage 17 decision, 2026-12-01).
+// Keys missing here fall back to English (translate.js).
+const fil = {
+  'nav.home': 'Home', // TODO translate
+  'nav.learners': 'Learners', // TODO translate
+  'nav.goals': 'Goal bank', // TODO translate
+  'nav.alerts': 'Progress alerts', // TODO translate
+  'nav.analytics': 'Analytics', // TODO translate
+  'nav.audit': 'Audit log', // TODO translate
+  'nav.users': 'Users', // TODO translate
+  'header.changePassword': 'Change password', // TODO translate
+  'header.signOut': 'Sign out', // TODO translate
+  'lang.label': 'Language', // TODO translate
+  'lang.en': 'EN', // TODO translate
+  'lang.fil': 'FIL', // TODO translate
+  'api.connected': 'Connected', // TODO translate
+  'api.degraded': 'Some services are slow', // TODO translate
+  'api.unavailable': 'Cannot reach the server', // TODO translate
+  'api.checking': 'Checking…', // TODO translate
+
+  'status.reading': 'Reading…', // TODO translate
+  'status.check': 'Needs your check', // TODO translate
+  'status.done': 'Done', // TODO translate
+  'status.not_started': 'Not started', // TODO translate
+  'status.failedHelp': 'We could not read this file. Try again, or upload a clearer copy or a PDF.', // TODO translate
+
+  'tracker.label': 'Learner progress through the IEP steps', // TODO translate
+  'tracker.step.report': 'Report', // TODO translate
+  'tracker.step.findings': 'Findings', // TODO translate
+  'tracker.step.goals': 'Goals', // TODO translate
+  'tracker.step.iep': 'IEP', // TODO translate
+  'tracker.step.tracking': 'Tracking', // TODO translate
+  'tracker.state.not_started': 'Not yet', // TODO translate
+  'tracker.state.in_progress': 'In progress', // TODO translate
+  'tracker.state.needs_check': 'Needs your check', // TODO translate
+  'tracker.state.done': 'Done', // TODO translate
+  'tracker.continue': 'Continue: {step}', // TODO translate
+  'tracker.allDone': 'All steps are done. Keep logging progress every week.', // TODO translate
+
+  'home.greeting': 'Hello, {name}', // TODO translate
+  'home.schoolYear': 'School year {year}', // TODO translate
+  'home.allClear': 'Nothing needs your attention right now.', // TODO translate
+  'home.everythingElse': 'Everything else', // TODO translate
+  'home.overview': 'School overview', // TODO translate
+  'home.myLearners': 'My learners this week', // TODO translate
+  'home.loading': 'Loading your to-do list…', // TODO translate
+
+  'home.card.reports_to_check.one': '1 report needs your check', // TODO translate
+  'home.card.reports_to_check.other': '{count} reports need your check', // TODO translate
+  'home.card.reports_to_check.action': 'Check findings', // TODO translate
+  'home.card.reports_reading.one': '1 report is being read', // TODO translate
+  'home.card.reports_reading.other': '{count} reports are being read', // TODO translate
+  'home.card.reports_reading.action': 'We will let you know', // TODO translate
+  'home.card.goals_to_choose.one': '1 learner needs goals chosen', // TODO translate
+  'home.card.goals_to_choose.other': '{count} learners need goals chosen', // TODO translate
+  'home.card.goals_to_choose.action': 'Choose goals', // TODO translate
+  'home.card.iep_drafts.one': '1 IEP draft is not finished', // TODO translate
+  'home.card.iep_drafts.other': '{count} IEP drafts are not finished', // TODO translate
+  'home.card.iep_drafts.action': 'Continue the IEP', // TODO translate
+  'home.card.goals_behind.one': '1 goal is falling behind', // TODO translate
+  'home.card.goals_behind.other': '{count} goals are falling behind', // TODO translate
+  'home.card.goals_behind.action': 'See alerts', // TODO translate
+  'home.card.reviews_due.one': '1 annual review is due in 30 days', // TODO translate
+  'home.card.reviews_due.other': '{count} annual reviews are due in 30 days', // TODO translate
+  'home.card.reviews_due.action': 'See learners', // TODO translate
+  'home.card.log_week.one': 'Not logged this week', // TODO translate
+  'home.card.log_week.action': 'Log the week', // TODO translate
+  'home.card.logged_week.one': 'Logged {date}', // TODO translate
+  'home.card.logged_week.action': 'Open', // TODO translate
+  'home.card.recent_ieps.one': '1 IEP finalized in the last 30 days', // TODO translate
+  'home.card.recent_ieps.other': '{count} IEPs finalized in the last 30 days', // TODO translate
+  'home.card.recent_ieps.action': 'View learners', // TODO translate
+  'home.card.recent_evaluations.one': '1 evaluation finalized in the last 30 days', // TODO translate
+  'home.card.recent_evaluations.other': '{count} evaluations finalized in the last 30 days', // TODO translate
+  'home.card.recent_evaluations.action': 'View learners', // TODO translate
+  'home.card.inactive_accounts.one': '1 inactive account', // TODO translate
+  'home.card.inactive_accounts.other': '{count} inactive accounts', // TODO translate
+  'home.card.inactive_accounts.action': 'Manage users', // TODO translate
+  'home.card.teachers_unassigned.one': '1 teacher has no learners this school year', // TODO translate
+  'home.card.teachers_unassigned.other': '{count} teachers have no learners this school year', // TODO translate
+  'home.card.teachers_unassigned.action': 'Assign learners', // TODO translate
+  'home.card.failed_signins.one': '1 failed sign-in in the last 24 hours', // TODO translate
+  'home.card.failed_signins.other': '{count} failed sign-ins in the last 24 hours', // TODO translate
+  'home.card.failed_signins.action': 'Review sign-ins', // TODO translate
+  'home.card.system_health.one': 'System health', // TODO translate
+  'health.database': 'Database', // TODO translate
+  'health.reading': 'Reading reports', // TODO translate
+  'health.storage': 'File storage', // TODO translate
+  'health.ok': 'OK', // TODO translate
+  'health.missing': 'Not installed', // TODO translate
+
+  'reports.add': 'Add the report', // TODO translate
+  'reports.reading': 'Report uploaded. GABAY is reading it; you can leave this page.', // TODO translate
+  'reports.ready': 'A report is ready to check.', // TODO translate
+  'reports.tryAgain': 'Try reading again', // TODO translate
+  'reports.readAgain': 'Read again', // TODO translate
+  'reports.checkFindings': 'Check what GABAY found', // TODO translate
+  'reports.checkText': 'Check the text', // TODO translate
+
+  'term.open': 'What is "{term}"?', // TODO translate
+  'term.iep': 'IEP', // TODO translate
+  'term.iep.def': 'Individualized Education Program: the learner\'s plan for the school year.', // TODO translate
+  'term.ilaw': 'ILAW', // TODO translate
+  'term.ilaw.def': 'The log of learning activities done with the learner.', // TODO translate
+  'term.baseline': 'Baseline', // TODO translate
+  'term.baseline.def': 'What the learner can do now, before the goal starts.', // TODO translate
+  'term.target': 'Target', // TODO translate
+  'term.target.def': 'What the learner should be able to do by the end date.', // TODO translate
+  'term.aimLine': 'Aim line', // TODO translate
+  'term.aimLine.def': 'The straight path from the baseline to the target. Points below it mean the goal is falling behind.', // TODO translate
+  'term.presentLevel': 'Present level', // TODO translate
+  'term.presentLevel.def': 'How the learner is doing now in one area, such as reading or math.', // TODO translate
+
+  // --- Stage 16 Phase 2 ---
+  'common.save': 'Save', // TODO translate
+  'common.saving': 'Saving…', // TODO translate
+  'common.cancel': 'Cancel', // TODO translate
+  'common.edit': 'Edit', // TODO translate
+  'common.remove': 'Remove', // TODO translate
+  'common.add': 'Add', // TODO translate
+  'common.undo': 'Undo', // TODO translate
+  'common.close': 'Close', // TODO translate
+  'common.loading': 'Loading…', // TODO translate
+  'autosave.saving': 'Saving…', // TODO translate
+  'autosave.saved': 'Saved {time}', // TODO translate
+  'autosave.pending': 'Changes not saved yet…', // TODO translate
+  'autosave.failed': 'Not saved.', // TODO translate
+  'autosave.retry': 'Retry', // TODO translate
+
+  'review.title': 'Check what GABAY found', // TODO translate
+  'review.back': 'Back to the learner', // TODO translate
+  'review.report': 'The report', // TODO translate
+  'review.pages': 'Pages of the report', // TODO translate
+  'review.pageN': 'Page {page}', // TODO translate
+  'review.pageHard': 'Page {page}, hard to read', // TODO translate
+  'review.loadingReport': 'Opening the report…', // TODO translate
+  'review.hardPageHelp': 'This page was hard to read. Compare the text with the report and fix it if needed.', // TODO translate
+  'review.fixText': 'Fix the text of this page', // TODO translate
+  'review.pageText': 'Text GABAY read on page {page}', // TODO translate
+  'review.savePage': 'Save the text', // TODO translate
+  'review.undoFix': 'Use the text GABAY read', // TODO translate
+  'review.pageUnreadable': 'GABAY could not read this page. Add what it says by hand on the right.', // TODO translate
+  'review.found': 'What GABAY found', // TODO translate
+  'review.toCheck.one': '1 item to check', // TODO translate
+  'review.toCheck.other': '{count} items to check', // TODO translate
+  'review.reason.lowPage': 'From a page that was hard to read.', // TODO translate
+  'review.reason.both': 'Found as both a strength and a need. Keep the right one.', // TODO translate
+  'review.finding': 'GABAY is still finding the findings in this report…', // TODO translate
+  'review.findNow': 'Find the findings now', // TODO translate
+  'review.stale': 'The text changed after these findings were found.', // TODO translate
+  'review.refresh': 'Update the findings', // TODO translate
+  'review.refreshConfirm': 'Find the findings again from the corrected text? Changes made in this list will be replaced.', // TODO translate
+  'review.alreadyApproved': 'These findings are approved and used for choosing goals.', // TODO translate
+  'review.approve': 'Looks right, approve', // TODO translate
+  'review.approveConfirm': 'Approve these findings? The report is marked as done and the findings are used to suggest goals.', // TODO translate
+  'review.approved': 'Findings approved. Next: choose the goals.', // TODO translate
+  'review.needsCoordinator': 'The SNED Coordinator approves these findings.', // TODO translate
+  'review.changeApproved': 'Change the findings', // TODO translate
+  'review.nextGoals': 'Next: choose goals', // TODO translate
+  'review.removed': 'Finding removed.', // TODO translate
+  'review.findingText': 'Finding', // TODO translate
+  'review.category': 'Kind', // TODO translate
+  'review.area': 'Area', // TODO translate
+  'review.addedByHand': 'Added by hand', // TODO translate
+  'review.seePage': 'See page {page}', // TODO translate
+  'review.addMissing': 'Add something GABAY missed', // TODO translate
+  'review.history': 'Report history', // TODO translate
+
+  'match.title': 'Choose goals', // TODO translate
+  'match.intro.one': 'Goals from the goal bank for this learner\'s approved need. A person always decides.', // TODO translate
+  'match.intro.other': 'Goals from the goal bank for this learner\'s {count} approved needs. A person always decides.', // TODO translate
+  'match.strong': 'Strong match', // TODO translate
+  'match.possible': 'Possible match', // TODO translate
+  'match.why': 'Why:', // TODO translate
+  'match.reasonNeed': 'matches the need "{need}"', // TODO translate
+  'match.reasonArea': 'same area ({area})', // TODO translate
+  'match.accept': 'Accept', // TODO translate
+  'match.change': 'Change wording', // TODO translate
+  'match.notThis': 'Not this one', // TODO translate
+  'match.find': 'Find goals', // TODO translate
+  'match.findAgain': 'Find goals again', // TODO translate
+  'match.finding': 'Finding goals…', // TODO translate
+  'match.found': 'Goals found. Check the suggestions for each need.', // TODO translate
+  'match.moreOptions': 'More options', // TODO translate
+  'match.addOwn': 'Add a goal myself', // TODO translate
+  'match.noNeeds': 'There are no approved findings yet. Check and approve the report first.', // TODO translate
+  'match.lastFound': 'Found {date} by {name}', // TODO translate
+  'match.strongCount.one': '1 strong match', // TODO translate
+  'match.strongCount.other': '{count} strong matches', // TODO translate
+  'match.acceptAll': 'Accept all strong matches', // TODO translate
+  'match.acceptAllConfirm.one': 'Accept the strong match? You can undo it.', // TODO translate
+  'match.acceptAllConfirm.other': 'Accept all {count} strong matches? You can undo it.', // TODO translate
+  'match.acceptedAll.one': '1 goal accepted.', // TODO translate
+  'match.acceptedAll.other': '{count} goals accepted.', // TODO translate
+  'match.notYet': 'Goals have not been found for this learner yet.', // TODO translate
+  'match.need': 'Need:', // TODO translate
+  'match.seeReport': 'See the report', // TODO translate
+  'match.noneForNeed': 'No close goal in the goal bank. Add one yourself.', // TODO translate
+  'match.addedByHand': 'added by hand', // TODO translate
+  'match.selected': 'Chosen goals ({count})', // TODO translate
+  'match.selectedEmpty': 'Accepted goals appear here and go into the IEP.', // TODO translate
+  'match.nextIep': 'Next: finish the IEP', // TODO translate
+
+  'iep.removedFinding': 'Item removed from the IEP.', // TODO translate
+  'iep.removedGoal': 'Goal removed from the IEP.', // TODO translate
+
+  'quicklog.title': 'Log the week', // TODO translate
+  'quicklog.for': 'for {name}', // TODO translate
+  'quicklog.date': 'Date', // TODO translate
+  'quicklog.what': 'What did you do?', // TODO translate
+  'quicklog.recent': 'Recent activities', // TODO translate
+  'quicklog.describe': 'Short description', // TODO translate
+  'quicklog.response': 'How did the learner respond? (optional)', // TODO translate
+  'quicklog.goal': 'Which goal?', // TODO translate
+  'quicklog.howItWent': 'How did it go?', // TODO translate
+  'quicklog.correct': 'Correct', // TODO translate
+  'quicklog.of': 'of', // TODO translate
+  'quicklog.note': 'Note (optional)', // TODO translate
+  'quicklog.save': 'Save log', // TODO translate
+  'quicklog.saved': 'Saved: activity and progress for {goal}.', // TODO translate
+  'quicklog.another': 'Log another', // TODO translate
+  'quicklog.notSaved': 'Not saved yet. Your text is kept; try again.', // TODO translate
+  'quicklog.noIep': 'This learner needs a finalized IEP before you can log the week.', // TODO translate
+  'quicklog.open': 'Log the week', // TODO translate
+
+  'nav.schoolYear': 'School year', // TODO translate
+  'nav.health': 'System health', // TODO translate
+  'home.card.system_health.action': 'Open system health', // TODO translate
+  'home.card.school_year_setup.one': 'Set up the school year', // TODO translate
+  'home.card.school_year_setup.action': 'Set up school year', // TODO translate
+  'home.card.school_year_next.one': 'The school year ends soon. Add the next one.', // TODO translate
+  'home.card.school_year_next.action': 'Add next school year', // TODO translate
+  'home.card.learners_not_moved.one': '1 learner is still in last school year', // TODO translate
+  'home.card.learners_not_moved.other': '{count} learners are still in last school year', // TODO translate
+  'home.card.learners_not_moved.action': 'Start the new school year', // TODO translate
+
+  'sy.title': 'School year', // TODO translate
+  'sy.intro': 'The current school year is used for new learners, teacher assignments and reports.', // TODO translate
+  'sy.notSetUp': 'No school year is set up yet. GABAY is guessing {year} from today\'s date.', // TODO translate
+  'sy.year': 'School year', // TODO translate
+  'sy.dates': 'Dates', // TODO translate
+  'sy.status': 'Status', // TODO translate
+  'sy.start': 'First day', // TODO translate
+  'sy.end': 'Last day', // TODO translate
+  'sy.none': 'No school years yet.', // TODO translate
+  'sy.current': 'Current', // TODO translate
+  'sy.changeDates': 'Change dates', // TODO translate
+  'sy.makeCurrent': 'Make current', // TODO translate
+  'sy.makeCurrentConfirm': 'Make {year} the current school year? Learners are not moved; use "Start the new school year" for that.', // TODO translate
+  'sy.madeCurrent': '{year} is now the current school year.', // TODO translate
+  'sy.saved': 'Dates saved.', // TODO translate
+  'sy.add': 'Add a school year', // TODO translate
+  'sy.created': '{year} added.', // TODO translate
+  'sy.rolloverTitle': 'Start the new school year', // TODO translate
+  'sy.rolloverIntro': 'Move learners to the next school year and grade, and keep their teachers. Last year\'s IEPs and records stay as they are.', // TODO translate
+  'sy.startRollover': 'Start the new school year', // TODO translate
+  'sy.addFirst': 'Add the next school year first (Administrator).', // TODO translate
+
+  'roll.intro': 'Check each learner, change the grade if needed, then confirm. Nothing changes until you confirm.', // TODO translate
+  'roll.to': 'Move learners to', // TODO translate
+  'roll.from': 'From {from} to {to}: {count} active learners', // TODO translate
+  'roll.include': 'Move', // TODO translate
+  'roll.includeOne': 'Move {name}', // TODO translate
+  'roll.learner': 'Learner', // TODO translate
+  'roll.now': 'Now', // TODO translate
+  'roll.next': 'In {year}', // TODO translate
+  'roll.nextFor': 'Grade in the new school year for {name}', // TODO translate
+  'roll.teachers': 'Teachers', // TODO translate
+  'roll.graduates': 'Graduates', // TODO translate
+  'roll.empty': 'No active learners to move.', // TODO translate
+  'roll.copyTeachers': 'Keep the same teachers for the new school year', // TODO translate
+  'roll.summary': '{move} move up · {graduate} graduate · {skip} stay', // TODO translate
+  'roll.start': 'Start {year}', // TODO translate
+  'roll.confirm': 'Move {move} learners to {to} and mark {graduate} as graduated? This makes {to} the current school year.', // TODO translate
+  'roll.doneTitle': '{year} has started', // TODO translate
+  'roll.done': '{moved} moved up, {graduated} graduated, {skipped} stayed. {copied} teacher assignments kept.', // TODO translate
+  'roll.nextSteps': 'Next: each learner needs a new IEP for this school year. Progress logging uses the new IEP once it is finalized.', // TODO translate
+
+  'health.title': 'System health', // TODO translate
+  'health.checkedAt': 'Checked {time}', // TODO translate
+  'health.refresh': 'Check again', // TODO translate
+  'health.fix': 'Fix this', // TODO translate
+  'health.overall.ok': 'Everything is working.', // TODO translate
+  'health.overall.warn': 'Working, but something needs attention.', // TODO translate
+  'health.overall.error': 'Something is not working.', // TODO translate
+  'health.status.ok': 'working', // TODO translate
+  'health.status.warn': 'needs attention', // TODO translate
+  'health.status.error': 'not working', // TODO translate
+  'health.check.database': 'Database', // TODO translate
+  'health.check.reading': 'Reading reports', // TODO translate
+  'health.check.storage': 'File storage', // TODO translate
+  'health.check.worker': 'Background reading', // TODO translate
+  'health.check.goals': 'Goal bank', // TODO translate
+  'health.check.ai': 'Writing help', // TODO translate
+  'health.check.school_year': 'School year', // TODO translate
+  'health.check.signins': 'Sign-ins', // TODO translate
+  'health.detail.database.ok': 'Connected.', // TODO translate
+  'health.detail.database.unreachable': 'GABAY cannot reach the database.', // TODO translate
+  'health.detail.reading.ok': 'Ready to read scanned reports.', // TODO translate
+  'health.detail.reading.missing': 'The reading program (Tesseract) is not installed, so uploaded scans cannot be read.', // TODO translate
+  'health.detail.storage.local': 'Files are saved on this server.', // TODO translate
+  'health.detail.storage.not_writable': 'GABAY cannot save files on this server.', // TODO translate
+  'health.detail.storage.supabase': 'Files are saved in cloud storage.', // TODO translate
+  'health.detail.storage.not_configured': 'Cloud storage is chosen but not set up.', // TODO translate
+  'health.detail.worker.idle': 'Nothing waiting.', // TODO translate
+  'health.detail.worker.busy': '{waiting} waiting, {reading_now} being read now.', // TODO translate
+  'health.detail.worker.failures': '{failed_24h} reports could not be read in the last 24 hours.', // TODO translate
+  'health.detail.worker.stalled': '{waiting} reports have waited {oldest_wait_minutes} minutes. The background reader is probably not running.', // TODO translate
+  'health.detail.goals.ready': '{active} goals, all ready for matching.', // TODO translate
+  'health.detail.goals.updating': '{ready} of {active} goals ready for matching.', // TODO translate
+  'health.detail.goals.no_goals': 'The goal bank is empty. Load the starter goals (seed_goal_bank) or ask the SNED Coordinator to add goals.', // TODO translate
+  'health.detail.goals.drafts_only': 'No active goals yet: {drafts} draft goals are waiting for the SNED Coordinator to review and activate them in the Goal bank. Goal suggestions start after that.', // TODO translate
+  'health.detail.ai.off': 'Off. Evaluations use templates.', // TODO translate
+  'health.detail.ai.on': 'On.', // TODO translate
+  'health.detail.ai.missing_key': 'Turned on, but the key is missing. Evaluations use templates.', // TODO translate
+  'health.detail.school_year.ok': '{current}, until {end_date}.', // TODO translate
+  'health.detail.school_year.not_set': 'Not set up. GABAY is guessing {guessed}.', // TODO translate
+  'health.detail.school_year.ended': '{current} has ended. Add and start the next school year.', // TODO translate
+  'health.detail.school_year.learners_not_moved': '{learners_not_moved} active learners are not in {current} yet.', // TODO translate
+  'health.detail.signins.ok': '{failed_24h} failed sign-ins in the last 24 hours.', // TODO translate
+  'health.detail.signins.many_failures': '{failed_24h} failed sign-ins and {blocked_24h} blocked in the last 24 hours.', // TODO translate
+  'health.counts': 'In use', // TODO translate
+  'health.learners.one': '1 active learner', // TODO translate
+  'health.learners.other': '{count} active learners', // TODO translate
+  'health.backup': 'Backups are not checked here: follow docs/BACKUP_PROCEDURE.md.', // TODO translate
+
+  'goals.new': 'New goal', // TODO translate
+  'goals.ready.one': '{ready} of 1 active goal is ready for matching', // TODO translate
+  'goals.ready.other': '{ready} of {count} active goals are ready for matching', // TODO translate
+  'goals.notReady.one': '1 is being prepared', // TODO translate
+  'goals.notReady.other': '{count} are being prepared', // TODO translate
+  'goals.prepare': 'Prepare goals for matching', // TODO translate
+  'goals.preparing': 'Preparing… (the first time can take a few minutes)', // TODO translate
+  'goals.readyOne': 'Ready for matching', // TODO translate
+  'goals.notReadyOne': 'Not ready for matching yet', // TODO translate
+  'goals.similarTitle': 'Goals that look alike', // TODO translate
+  'goals.similarNone': 'No goals are ready for matching yet.', // TODO translate
+  'goals.verySimilar': 'Very similar', // TODO translate
+  'tab.assessments': 'Assessments', // TODO translate
+  'tab.iep': 'IEP', // TODO translate
+  'tab.ilaw': 'ILAW', // TODO translate
+  'tab.progress': 'Progress', // TODO translate
+  'tab.evaluations': 'Evaluations', // TODO translate
+  'tab.history': 'History', // TODO translate
+  'learner.notFound': 'Learner not found', // TODO translate
+  'learners.introEdit': 'Every assessment, IEP and record links back to a learner here.', // TODO translate
+  'learners.introRead': 'Learners you have access to.', // TODO translate
+  'learners.add': 'Add learner', // TODO translate
+  'learners.new': 'New learner', // TODO translate
+  'users.intro': 'Manage staff accounts and roles.', // TODO translate
+  'users.add': 'Add user', // TODO translate
+  'users.new': 'New user', // TODO translate
+  'users.edit': 'Edit {name}', // TODO translate
+  'login.title': 'Sign in to GABAY', // TODO translate
+  'login.intro': 'Use the account provided by your System Administrator.', // TODO translate
+  'login.email': 'Email', // TODO translate
+  'login.password': 'Password', // TODO translate
+  'login.signIn': 'Sign in', // TODO translate
+  'login.signingIn': 'Signing in…', // TODO translate
+  'password.intro': 'You will be asked to sign in again afterwards.', // TODO translate
+  'eval.title': 'Year-end evaluation {year}', // TODO translate
+  'eval.finalize': 'Finalize', // TODO translate
+  'eval.finalizeConfirm': 'Finalize this evaluation? It becomes read-only.', // TODO translate
+
+  'status.failed': 'Couldn\'t read this file. Try again.', // TODO translate
+  'status.behind': 'Behind', // TODO translate
+  'shell.home': 'GABAY home', // TODO translate
+  'shell.openMenu': 'Open menu', // TODO translate
+  'shell.closeMenu': 'Close menu', // TODO translate
+  'shell.shortcuts': 'Shortcuts', // TODO translate
+  'focus.back': 'Back', // TODO translate
+}
+
+export default fil

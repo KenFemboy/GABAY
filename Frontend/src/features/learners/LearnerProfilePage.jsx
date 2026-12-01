@@ -17,7 +17,7 @@ import JourneyTracker from './JourneyTracker'
 import { GRADE_LABELS, LEARNER_EDITOR_ROLES, PROFILE_TABS, SEX_LABELS } from './constants'
 import LearnerForm from './LearnerForm'
 import StatusBadge from './StatusBadge'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 
 function ModuleTab({ label, module }) {
   if (!module?.available) {

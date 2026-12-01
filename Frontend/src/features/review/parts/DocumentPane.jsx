@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { getDocumentUrl } from '../../../api/assessmentApi'
-import useT from '../../../i18n/useT'
+import useT from '../../../shared/i18n/useT'
 import Alert from '../../../shared/components/Alert'
 import { getErrorMessage } from '../../../shared/utils/apiError'
 

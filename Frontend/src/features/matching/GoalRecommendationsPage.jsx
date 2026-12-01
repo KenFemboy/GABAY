@@ -15,7 +15,7 @@ import {
   runMatching,
 } from '../../api/matchingApi'
 import useAuth from '../../auth/useAuth'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import useToast from '../../shared/toast/useToast'

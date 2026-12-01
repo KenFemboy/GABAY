@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { activateGoal, archiveGoal, deleteGoal, getGoal, updateGoal } from '../../api/goalsApi'
 import Alert from '../../shared/components/Alert'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 import HistoryPanel from '../../shared/components/HistoryPanel'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'

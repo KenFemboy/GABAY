@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { getActiveIep, listEntries, quickLog } from '../../api/ilawApi'
 import { getLearner } from '../../api/learnersApi'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage, getFieldErrors } from '../../shared/utils/apiError'

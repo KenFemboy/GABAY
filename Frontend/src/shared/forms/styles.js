@@ -1,16 +1,31 @@
-// Shared control styles on the design tokens (index.css @theme). 16 px inputs stop phone
-// browsers zooming; min-h-11 = 44 px tap targets (docs/FRONTEND_DESIGN_GUIDE.txt).
+// Shared control styles on the Stage 17 tokens (index.css @theme).
+// Every control is at least 44px tall, 48px on phones (min-h-12 below sm). 16px input text
+// stops phone browsers zooming. Controls: 10px radius (rounded-control).
+
+const control = 'min-h-12 sm:min-h-11 rounded-control'
+
 export const inputClass =
-  'mt-1 min-h-11 w-full rounded-lg border border-control-border bg-surface px-3 py-2 text-base text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:bg-canvas disabled:text-muted'
+  `mt-1 ${control} w-full border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:bg-ground disabled:text-muted`
 
-export const primaryButtonClass =
-  'inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2 font-medium text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60'
+const buttonBase =
+  `inline-flex ${control} items-center justify-center gap-2 px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60`
 
-export const secondaryButtonClass =
-  'inline-flex min-h-11 items-center justify-center rounded-lg border border-control-border bg-surface px-4 py-2 font-medium text-ink hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-60'
+/** Button looks: primary (teal), dark (ink), secondary (outline), ghost (text only), danger. */
+export const BUTTON_VARIANTS = {
+  primary: `${buttonBase} bg-primary text-white hover:bg-primary-dark`,
+  dark: `${buttonBase} bg-ink text-white hover:bg-body2`,
+  secondary: `${buttonBase} border border-line-strong bg-surface text-ink hover:bg-ground`,
+  ghost: `${buttonBase} text-primary hover:bg-primary-wash`,
+  danger: `${buttonBase} bg-danger text-white hover:bg-danger-text`,
+}
 
-export const quietButtonClass =
-  'inline-flex min-h-11 items-center rounded-lg px-2 font-medium text-primary hover:underline disabled:opacity-60'
+export const buttonClass = (variant = 'primary') => BUTTON_VARIANTS[variant] ?? BUTTON_VARIANTS.primary
 
-export const dangerButtonClass =
-  'inline-flex min-h-11 items-center justify-center rounded-lg bg-error-fg px-4 py-2 font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60'
+// Stage 16 names, still used by screens not yet rebuilt.
+export const primaryButtonClass = BUTTON_VARIANTS.primary
+export const secondaryButtonClass = BUTTON_VARIANTS.secondary
+export const quietButtonClass = `inline-flex ${control} items-center px-2 font-semibold text-primary hover:underline disabled:opacity-60`
+export const dangerButtonClass = BUTTON_VARIANTS.danger
+
+/** White card, 1px line border, 14px radius, no shadow. */
+export const cardClass = 'rounded-card border border-line bg-surface'

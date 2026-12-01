@@ -9,7 +9,7 @@ import { getErrorMessage } from '../../shared/utils/apiError'
 import { GRADE_LABELS, GRADE_LEVELS, LEARNER_EDITOR_ROLES, STATUS_OPTIONS } from './constants'
 import LearnerForm from './LearnerForm'
 import StatusBadge from './StatusBadge'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 
 const PAGE_SIZE = 25
 const EMPTY_FILTERS = { search: '', grade_level: '', section: '', school_year: '', status: '' }

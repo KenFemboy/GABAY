@@ -8,7 +8,7 @@ import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { CATEGORY, ENTITY_LABEL, describeDetails, formatTime, recordLink } from './format'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 
 const PAGE_SIZE = 50
 const EMPTY = { from: '', to: '', category: '', action: '', actor: '', learner_id: '', entity_type: '', entity_id: '', q: '' }

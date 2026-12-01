@@ -1,4 +1,4 @@
-import useT from '../../i18n/useT'
+import useT from '../i18n/useT'
 import { getErrorMessage } from '../utils/apiError'
 
 /** "Saving…" / "Saved 10:42" / "Not saved — Retry". Announced politely to screen readers. */

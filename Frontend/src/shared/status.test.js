@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { translate } from '../i18n/translate'
+import { translate } from './i18n/translate'
 import { statusFor } from './status'
 
 describe('statusFor (three user statuses)', () => {
@@ -13,8 +13,9 @@ describe('statusFor (three user statuses)', () => {
     expect(statusFor('finalized')).toBe('done')
   })
 
-  it('treats a failed read as something to check', () => {
-    expect(statusFor('uploaded', 'Tesseract failed')).toBe('check')
+  it('shows a failed read as its own status', () => {
+    expect(statusFor('uploaded', 'Tesseract failed')).toBe('failed')
+    expect(translate('en', 'status.failed')).toBe("Couldn't read this file. Try again.")
   })
 })
 
@@ -22,7 +23,8 @@ describe('translate', () => {
   it('picks plurals and fills variables', () => {
     expect(translate('en', 'home.card.reports_to_check', { count: 1 })).toBe('1 report needs your check')
     expect(translate('en', 'home.card.reports_to_check', { count: 3 })).toBe('3 reports need your check')
-    expect(translate('fil', 'home.card.reports_to_check', { count: 3 })).toBe('3 ulat ang kailangan mong suriin')
+    // Filipino entries are English copies marked TODO until a human translates them.
+    expect(translate('fil', 'home.card.reports_to_check', { count: 3 })).toBe('3 reports need your check')
   })
 
   it('falls back to English, then to the key', () => {

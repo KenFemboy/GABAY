@@ -11,7 +11,7 @@ import useAutosave from '../../shared/hooks/useAutosave'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { describeEvidence, EVALUATION_FINALIZER_ROLES, EVALUATION_WRITER_ROLES, RATINGS } from './constants'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 
 function EvidenceChips({ ids, snapshot }) {
   if (!ids?.length) return <span className="text-xs text-slate-400">No evidence cited</span>

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 
-import useT from '../../i18n/useT'
+import useT from '../i18n/useT'
 
 /**
  * A glossary term with an explanation that opens on hover, keyboard focus or tap.

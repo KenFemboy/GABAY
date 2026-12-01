@@ -20,7 +20,7 @@ import {
 } from '../../api/iepApi'
 import { getLearner } from '../../api/learnersApi'
 import useAuth from '../../auth/useAuth'
-import useT from '../../i18n/useT'
+import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import HistoryPanel from '../../shared/components/HistoryPanel'
 import SaveIndicator from '../../shared/components/SaveIndicator'

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { updateOcrPage } from '../../../api/assessmentApi'
-import useT from '../../../i18n/useT'
+import useT from '../../../shared/i18n/useT'
 import Alert from '../../../shared/components/Alert'
 import { primaryButtonClass, secondaryButtonClass } from '../../../shared/forms/styles'
 import { getErrorMessage } from '../../../shared/utils/apiError'
