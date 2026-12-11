@@ -39,6 +39,10 @@ Full-stack foundation for the GABAY application.
    npm run dev
    ```
 
+6. Optional, for every day: from the project folder run `npm install` once, then `npm run dev`.
+   It starts the API, the OCR worker and the frontend in one terminal with
+   [concurrently](https://www.npmjs.com/package/concurrently) (Windows; uses `Backend\.venv`).
+
 The frontend is available at `http://localhost:5173`. The API is available at
 `http://localhost:8000`, with interactive documentation at `/docs`.
 

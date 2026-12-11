@@ -1,0 +1,15 @@
+{
+  "name": "gabay-dev",
+  "private": true,
+  "description": "Development helper: starts the API, the OCR worker and the frontend together.",
+  "scripts": {
+    "dev": "concurrently -n api,worker,web -c blue,magenta,green \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
+    "dev:api": "cd Backend && .venv\\Scripts\\python -m uvicorn app.main:app --reload",
+    "dev:worker": "cd Backend && .venv\\Scripts\\python -m app.workers.ocr_worker",
+    "dev:web": "npm --prefix Frontend run dev",
+    "setup:web": "npm --prefix Frontend install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

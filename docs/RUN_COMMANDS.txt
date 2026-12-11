@@ -56,10 +56,27 @@ Needed on the computer first:
     copy .env.example .env
    (The default VITE_API_BASE_URL=http://localhost:8000/api is fine for local use.)
 
+7) Project folder: install the dev starter (concurrently)
+
+    cd ..
+    npm install
+
 
 -------------------------------------------------------------------------------
-B. EVERY DAY: START GABAY (3 terminals)
+B. EVERY DAY: START GABAY
 -------------------------------------------------------------------------------
+
+Easiest: one terminal, from the project folder (needs step A7)
+
+    npm run dev
+
+This starts the API, the worker and the frontend together. Each line is labelled
+[api], [worker] or [web]. No need to activate the virtual environment. Ctrl+C
+stops all three. If one of them crashes, the other two keep running.
+
+To start only one part: npm run dev:api, npm run dev:worker or npm run dev:web.
+
+Or the long way, in 3 terminals:
 
 Terminal 1 - API (backend)
 
