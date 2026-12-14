@@ -1,6 +1,15 @@
 GABAY - Known limitations and follow-ups
 =========================================
-Stages 3 to 16 (Phases 1-3). Last updated 2026-11-30.
+Stages 3 to 16 (Phases 1-3). Last updated 2026-12-14.
+
+Checked on the development machine on 2026-12-14:
+- Tesseract is installed with English and Filipino (the worker logs "Tesseract ready
+  (languages: eng+fil)"; the real-Tesseract test passes).
+- pgvector is installed in Laragon PostgreSQL, and the development database is at the latest
+  migration (alembic current = 0014_school_years). Every "migration has NOT been run" note
+  below is therefore done.
+- Backend\.env uses STORAGE_BACKEND=supabase, so development uploads go to the real Supabase
+  bucket.
 
 This file is a to-do list for later. Each item says what the limit is and, where there is one,
 what to do about it. Update the file when an item is fixed or a new limit is found.
@@ -64,13 +73,13 @@ STAGE 4 - ASSESSMENTS AND DOCUMENT UPLOAD
 -------------------------------------------------------------------------------
 
 Not yet confirmed or checked
-- Supabase Storage has only been tested against a MOCKED Supabase (tests/test_storage.py), never
-  against the real project. Before relying on it:
-    1. Create the private bucket "gabay-documents".
-    2. Set STORAGE_BACKEND=supabase, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Backend/.env.
-    3. Upload a file and check that it appears under assessments/.
-    4. Check that preview (iframe) and download both work with the signed URL.
-    5. Check that the signed URL stops working after 60 seconds.
+- Supabase Storage: development now uses the real Supabase project (STORAGE_BACKEND=supabase
+  in Backend/.env; the automated tests still use a mocked Supabase, tests/test_storage.py).
+  Not yet written down as checked:
+    1. Upload a file and check that it appears under assessments/.
+    2. Check that preview (iframe) and download both work with the signed URL.
+    3. Check that the signed URL stops working after 60 seconds.
+  The production bucket still has to be created (private, "gabay-documents") with its own key.
 - The screens (upload with progress bar, preview, download, remove, status buttons) have not
   been clicked through in a browser.
 - Production storage is Supabase Storage, chosen instead of S3 or GCS. A different provider
@@ -160,10 +169,9 @@ STAGE 5 - OCR PROCESSING
 -------------------------------------------------------------------------------
 
 Not yet confirmed or checked
-- Tesseract is NOT installed on the development machine yet. Every OCR test except one uses a
-  fake OCR engine. The real-Tesseract test (tests/test_ocr.py::test_real_tesseract_reads_rendered_text)
-  is skipped until Tesseract is installed. After installing it, run the tests again and check
-  that /api/config/status shows "ocr_available": true.
+- (Done 2026-12-14) Tesseract is installed on the development machine with eng+fil, and the
+  real-Tesseract test (tests/test_ocr.py::test_real_tesseract_reads_rendered_text) passes. Every
+  other OCR test still uses a fake OCR engine.
 - OCR quality has not been checked on real (synthetic but realistic) SNED assessment forms,
   handwritten notes, or phone photos. Test this before relying on the confidence threshold.
 - The Dockerfile has not been built or run.
@@ -332,11 +340,10 @@ STAGE 8 - SEMANTIC GOAL MATCHING
 -------------------------------------------------------------------------------
 
 Not yet confirmed or checked
-- PGVECTOR IS NOT INSTALLED YET on the development database (PostgreSQL 18 on Windows), so
-  migration 0008 has NOT been run against PostgreSQL, and the pgvector SQL search has not run
-  on a real database. Install it (README: "Install pgvector"), then run "alembic upgrade head".
-  The optional test tests/test_matching.py::test_pgvector_search_matches_numpy checks that the
-  SQL search returns the same results as the numpy search. It runs only when TEST_PG_URL points
+- (Done) pgvector is installed in Laragon PostgreSQL 18 and migration 0008 has run on the
+  development database (it is at 0014 as of 2026-12-14). The optional test
+  tests/test_matching.py::test_pgvector_search_matches_numpy checks that the SQL search returns
+  the same results as the numpy search. It runs only when TEST_PG_URL points
   to a THROWAWAY database, because it drops and recreates every table there.
 - The prebuilt Windows pgvector (andreiramani/pgvector_pgsql_windows) is a community build, not
   made by the pgvector project. For production, prefer Linux/Docker (pgvector/pgvector image)
@@ -386,8 +393,7 @@ STAGE 9 - IEP BUILDER
 -------------------------------------------------------------------------------
 
 Not yet confirmed or checked
-- Migration 0009 has NOT been run on the development database yet. Run "alembic upgrade head"
-  (it only creates the three new IEP tables).
+- (Done) Migration 0009 has run on the development database.
 - The DOCX layout is the developer's DepEd-style design, NOT an official DepEd or school form.
   The section names, the "Republic of the Philippines · Department of Education" header line
   and the signature block should be confirmed with the SNED Coordinator. The generated file has
@@ -436,7 +442,7 @@ Not yet confirmed or checked
 - "ILAW" was not defined anywhere in the project. It was built as a DAILY LEARNING ACTIVITY LOG
   (decided with the developer on 2026-11-28). If the school means something else by ILAW, the
   entry fields need to change.
-- Migration 0010 has NOT been run on the development database yet ("alembic upgrade head").
+- (Done) Migration 0010 has run on the development database.
 - The ILAW tab has not been clicked through in a browser.
 
 Alignment
@@ -476,7 +482,7 @@ STAGE 11 - PROGRESS MONITORING
 -------------------------------------------------------------------------------
 
 Not yet confirmed or checked
-- Migration 0011 has NOT been run on the development database yet ("alembic upgrade head").
+- (Done) Migration 0011 has run on the development database.
 - The chart (shared/charts/ProgressChart.jsx), the Progress tab, the timeline and Progress
   alerts have NOT been looked at in a browser. The chart's series colour passed the dataviz
   palette validator in light and dark mode, but layout details (label overlap near the right
@@ -526,7 +532,7 @@ Not yet confirmed or checked
   from the installed openai 3.60.0 package, not guessed, but OpenAI may still reject parts of
   it for some models (for example models without structured-output support). Do one test run
   with a real key and model (README) before relying on it.
-- Migration 0012 has NOT been run on the development database yet ("alembic upgrade head").
+- (Done) Migration 0012 has run on the development database.
 - The Evaluations tab, the preview dialog and the editor have not been clicked through in a
   browser.
 
