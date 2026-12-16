@@ -1,0 +1,79 @@
+# Render Blueprint: the API and the OCR worker, both from Backend/Dockerfile.
+# Render asks for every "sync: false" value when the Blueprint is created. Never write secrets here.
+# Guide: docs/DEPLOYMENT_GUIDE.md
+services:
+  - type: web
+    name: gabay-api
+    runtime: docker
+    region: singapore
+    plan: 1c-2g
+    rootDir: Backend
+    healthCheckPath: /api/health
+    # Creates or updates the database tables before each new version starts.
+    preDeployCommand: python -m alembic upgrade head
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: PUBLIC_API_URL
+        fromService:
+          type: web
+          name: gabay-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: gabay-documents
+      - key: SCHOOL_NAME
+        sync: false
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: EVALUATION_AI_ENABLED
+        value: "false"
+
+  - type: worker
+    name: gabay-worker
+    runtime: docker
+    region: singapore
+    plan: 1c-2g
+    rootDir: Backend
+    dockerCommand: python -m app.workers.ocr_worker
+    # Gives a report that is being read time to finish when a new version is deployed.
+    maxShutdownDelaySeconds: 300
+    # The secrets are copied from gabay-api, so they are entered only once.
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromService:
+          type: web
+          name: gabay-api
+          envVarKey: DATABASE_URL
+      - key: JWT_SECRET_KEY
+        fromService:
+          type: web
+          name: gabay-api
+          envVarKey: JWT_SECRET_KEY
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: SUPABASE_URL
+        fromService:
+          type: web
+          name: gabay-api
+          envVarKey: SUPABASE_URL
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        fromService:
+          type: web
+          name: gabay-api
+          envVarKey: SUPABASE_SERVICE_ROLE_KEY
+      - key: SUPABASE_BUCKET
+        value: gabay-documents

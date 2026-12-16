@@ -159,3 +159,35 @@ jobs:
             Frontend/playwright-report
             Frontend/test-results
           retention-days: 7
+
+  docker:
+    name: Docker images (build and start the whole system)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the images
+        run: docker compose build
+      - name: Start everything
+        run: docker compose up -d
+      - name: Website answers, including on inner pages
+        run: |
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/ | grep 'id="root"'
+          curl -fsS http://localhost:8080/learners/5 | grep 'id="root"'
+      - name: API reaches the database through the website address
+        run: |
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/api/health | tee health.json
+          grep '"database":"ok"' health.json
+      - name: Worker has Tesseract with English and Filipino
+        run: |
+          for i in $(seq 30); do docker compose logs worker | grep -q "Tesseract ready" && exit 0; sleep 2; done
+          exit 1
+      - name: Matching model works without internet access
+        run: >-
+          docker run --rm --network none gabay-api python -c
+          "from app.services.embedding_service import FastEmbedEmbedder as E;
+          from app.core.config import get_settings as s;
+          print(E(s().embedding_model, s().embedding_cache_dir).embed(['reading'])[0][:3])"
+      - name: Show the logs
+        if: failure()
+        run: docker compose ps -a && docker compose logs --tail=100

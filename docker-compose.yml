@@ -1,0 +1,73 @@
+# The whole GABAY system on one computer, for trying the Docker images: docker compose up --build
+# Then open http://localhost:8080. Guide: docs/DEPLOYMENT_GUIDE.md
+#
+# LOCAL USE ONLY. The passwords below are public placeholders, so the website is reachable from
+# this computer only (127.0.0.1) and the database is not reachable from outside Docker at all.
+name: gabay
+
+x-backend: &backend
+  build: ./Backend
+  environment: &backend-env
+    ENVIRONMENT: development
+    DATABASE_URL: postgresql+psycopg://postgres:local-docker-only@db:5432/gabay
+    JWT_SECRET_KEY: local-docker-only-secret-never-use-in-production
+    FRONTEND_ORIGIN: http://localhost:8080
+    PUBLIC_API_URL: http://localhost:8080
+    STORAGE_BACKEND: local
+    STORAGE_LOCAL_DIR: /app/storage
+    TRUST_PROXY_HEADERS: "true"
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_PASSWORD: local-docker-only
+      POSTGRES_DB: gabay
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # -h 127.0.0.1: the temporary server used during first-time setup does not listen there.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d gabay"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Runs once at every start: creates or updates the tables, then stops.
+  migrate:
+    <<: *backend
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    volumes:
+      - documents:/app/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.workers.ocr_worker"]
+    volumes:
+      - documents:/app/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build: ./Frontend
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  documents:

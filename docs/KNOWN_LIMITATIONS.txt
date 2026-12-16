@@ -174,7 +174,8 @@ Not yet confirmed or checked
   other OCR test still uses a fake OCR engine.
 - OCR quality has not been checked on real (synthetic but realistic) SNED assessment forms,
   handwritten notes, or phone photos. Test this before relying on the confidence threshold.
-- The Dockerfile has not been built or run.
+- The Docker images have not been built on the development machine (Docker is not installed
+  there). The "Docker images" job in CI builds and starts them; check its first run on GitHub.
 - The review screen has not been clicked through in a browser.
 
 Running it
@@ -299,14 +300,15 @@ Not yet confirmed or checked (two checklist items are only half done)
   (condition + behavior + numeric criterion), but NOBODY HAS REVIEWED THEM YET. They load as
   Draft. They become usable for matching only when the Coordinator activates them one by one.
 - The Goal bank screens have not been clicked through in a browser.
-- The Docker image has not been built with the embedding model.
+- The Docker image now downloads the embedding model while it is built (see Stage 5 for the
+  build check).
 
 Embeddings
 - The model (sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2, about 240 MB) is
   downloaded from Hugging Face the first time it is used, so the server needs internet once.
   After that it works offline from EMBEDDING_CACHE_DIR (default Backend/.models, gitignored).
-  In Docker, mount a volume at /app/.models, or the model is downloaded again in every new
-  container.
+  The Docker image already contains the model. If EMBEDDING_MODEL changes, change it in
+  Backend/Dockerfile too.
 - The first Reindex, search or worker run after a restart loads the model, which takes a few
   seconds and about 300-500 MB of RAM in each process that uses it (the API process for
   Reindex and Find similar, and the worker process).

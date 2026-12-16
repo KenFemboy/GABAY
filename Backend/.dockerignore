@@ -8,3 +8,8 @@ tests
 .pytest_cache
 *.pyc
 .models
+samples
+storage_qa
+storage_e2e
+.ruff_cache
+.coverage

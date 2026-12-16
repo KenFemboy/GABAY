@@ -46,6 +46,12 @@ Full-stack foundation for the GABAY application.
 The frontend is available at `http://localhost:5173`. The API is available at
 `http://localhost:8000`, with interactive documentation at `/docs`.
 
+## Deployment
+
+See [`docs/DEPLOYMENT_GUIDE.md`](docs/DEPLOYMENT_GUIDE.md): Vercel (website), Render (API and OCR
+worker) and Supabase (database and files). To run the whole system in Docker on one computer:
+`docker compose up --build`, then open `http://localhost:8080`.
+
 ## Foundation endpoints
 
 - `GET /api/health` checks API and database availability.
