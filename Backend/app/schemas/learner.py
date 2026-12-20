@@ -113,9 +113,39 @@ class LearnerUpdate(BaseModel):
         return value
 
 
+class JourneyStepState(BaseModel):
+    key: str
+    state: str
+
+
+class NextAction(BaseModel):
+    key: str
+    to: str  # page of the web app that does it
+
+
+class LearnerJourney(BaseModel):
+    current: str | None  # None: every step is done
+    state: str
+    steps: list[JourneyStepState]
+    next_action: NextAction | None  # None: nothing to do for the signed-in user
+
+
+class LearnerListItem(LearnerRead):
+    journey: LearnerJourney | None = None
+    advisers: list[str] = []
+
+
+class Adviser(BaseModel):
+    id: int
+    name: str
+
+
 class LearnerList(BaseModel):
-    items: list[LearnerRead]
+    items: list[LearnerListItem]
     total: int
+    # Learners (of all pages) that need the signed-in user. Only when sorted or filtered by step.
+    needs_action: int | None = None
+    advisers: list[Adviser] = []
 
 
 class ModuleSummary(BaseModel):

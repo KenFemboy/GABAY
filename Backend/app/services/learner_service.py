@@ -64,8 +64,7 @@ def get_by_code(db: Session, code: str) -> Learner | None:
     return db.scalar(select(Learner).where(Learner.learner_code == code.strip().upper()))
 
 
-def list_learners(
-    db: Session,
+def filtered_learners_query(
     user: User,
     *,
     search: str | None = None,
@@ -73,9 +72,8 @@ def list_learners(
     section: str | None = None,
     school_year: str | None = None,
     status: LearnerStatus | None = None,
-    offset: int = 0,
-    limit: int = 25,
-) -> tuple[list[Learner], int]:
+    adviser: int | None = None,
+) -> Select[tuple[Learner]]:
     query = visible_learners_query(user)
     if search and search.strip():
         pattern = contains_pattern(search)
@@ -95,7 +93,18 @@ def list_learners(
         query = query.where(Learner.school_year == school_year.strip())
     if status:
         query = query.where(Learner.status == status.value)
+    if adviser:
+        query = query.where(exists().where(
+            LearnerAssignment.learner_id == Learner.id, LearnerAssignment.user_id == adviser,
+            LearnerAssignment.school_year == Learner.school_year))
+    return query
 
+
+def list_learners(
+    db: Session, user: User, *, offset: int = 0, limit: int = 25, **filters
+) -> tuple[list[Learner], int]:
+    """One page by name. ``filters``: see ``filtered_learners_query``."""
+    query = filtered_learners_query(user, **filters)
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     items = db.scalars(
         query.order_by(Learner.last_name, Learner.first_name, Learner.id).offset(offset).limit(limit)

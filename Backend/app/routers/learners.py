@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
@@ -11,11 +13,12 @@ from app.schemas.learner import (
     AssignmentRead,
     LearnerCreate,
     LearnerList,
+    LearnerListItem,
     LearnerRead,
     LearnerSummary,
     LearnerUpdate,
 )
-from app.services import audit, learner_service
+from app.services import audit, learner_list_service, learner_service
 
 router = APIRouter(prefix="/api/learners", tags=["learners"])
 
@@ -29,23 +32,35 @@ def list_learners(
     section: str | None = Query(default=None, max_length=50),
     school_year: str | None = Query(default=None, max_length=16),
     status_filter: LearnerStatus | None = Query(default=None, alias="status"),
+    adviser: int | None = Query(default=None, ge=1),
+    step: Literal["report", "findings", "goals", "iep", "tracking", "done"] | None = None,
+    sort: Literal["name", "needs_action"] = "name",
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=25, ge=1, le=200),
     db: Session = Depends(get_db),
     user: User = Depends(require_learner_readers),
 ) -> LearnerList:
-    items, total = learner_service.list_learners(
+    page = learner_list_service.page(
         db,
         user,
+        sort=sort,
+        step=step,
         search=search,
         grade_level=grade_level,
         section=section,
         school_year=school_year,
         status=status_filter,
+        adviser=adviser,
         offset=offset,
         limit=limit,
     )
-    return LearnerList(items=[LearnerRead.model_validate(x) for x in items], total=total)
+    return LearnerList(
+        items=[LearnerListItem(**LearnerRead.model_validate(learner).model_dump(), journey=journey, advisers=advisers)
+               for learner, journey, advisers in page["rows"]],
+        total=page["total"],
+        needs_action=page["needs_action"],
+        advisers=learner_list_service.adviser_options(db, user),
+    )
 
 
 @router.post("", response_model=LearnerRead, status_code=status.HTTP_201_CREATED)

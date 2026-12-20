@@ -1,28 +1,42 @@
+import { Plus, Search, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { createLearner, listLearners } from '../../api/learnersApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
-import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
-import { getErrorMessage } from '../../shared/utils/apiError'
-import { GRADE_LABELS, GRADE_LEVELS, LEARNER_EDITOR_ROLES, STATUS_OPTIONS } from './constants'
-import LearnerForm from './LearnerForm'
-import StatusBadge from './StatusBadge'
+import Button from '../../shared/components/Button'
+import Card from '../../shared/components/Card'
+import PageHeader from '../../shared/components/PageHeader'
+import { inputClass } from '../../shared/forms/styles'
+import useMediaQuery from '../../shared/hooks/useMediaQuery'
 import useT from '../../shared/i18n/useT'
+import { getErrorMessage } from '../../shared/utils/apiError'
+import { GRADE_LEVELS, LEARNER_EDITOR_ROLES, STATUS_OPTIONS } from './constants'
+import LearnerForm from './LearnerForm'
+import { LearnerCards, LearnersTable } from './LearnerRows'
+import { hasNextSteps, STEP_KEYS } from './learnerSteps'
 
 const PAGE_SIZE = 25
-const EMPTY_FILTERS = { search: '', grade_level: '', section: '', school_year: '', status: '' }
+const FILTERS = { search: '', grade_level: '', adviser: '', step: '', status: 'active', section: '', school_year: '' }
+
+function Select({ label, className = '', children, ...rest }) {
+  return <select aria-label={label} className={`${inputClass} mt-0! w-auto! min-w-0 flex-1 basis-32 ${className}`} {...rest}>{children}</select>
+}
 
 export default function LearnersPage() {
   const { t } = useT()
   const { user } = useAuth()
   const navigate = useNavigate()
+  const phone = useMediaQuery('(max-width: 639px)')
   const canEdit = LEARNER_EDITOR_ROLES.includes(user.role)
+  const nextSteps = hasNextSteps(user.role)
 
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [filters, setFilters] = useState(FILTERS)
+  const [sort, setSort] = useState(nextSteps ? 'needs_action' : 'name')
+  const [moreFilters, setMoreFilters] = useState(false)
   const [offset, setOffset] = useState(0)
-  const [data, setData] = useState({ items: [], total: 0 })
+  const [data, setData] = useState({ items: [], total: 0, needs_action: null, advisers: [] })
   const [loadState, setLoadState] = useState({ loading: true, error: null })
   const [creating, setCreating] = useState(false)
 
@@ -31,7 +45,7 @@ export default function LearnersPage() {
     const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v.trim()))
     const timer = setTimeout(() => {
       setLoadState((s) => ({ ...s, loading: true }))
-      listLearners({ ...params, offset, limit: PAGE_SIZE })
+      listLearners({ ...params, sort, offset, limit: PAGE_SIZE })
         .then(({ data: result }) => {
           if (!active) return
           setData(result)
@@ -45,7 +59,7 @@ export default function LearnersPage() {
       active = false
       clearTimeout(timer)
     }
-  }, [filters, offset])
+  }, [filters, sort, offset])
 
   const setFilter = (field) => (e) => {
     setOffset(0)
@@ -57,114 +71,102 @@ export default function LearnersPage() {
     navigate(`/learners/${created.id}`, { state: { message: `Created ${created.full_name}.` } })
   }
 
-  const hasFilters = Object.values(filters).some((v) => v)
+  const changed = Object.keys(FILTERS).some((k) => filters[k] !== FILTERS[k])
   const pageEnd = Math.min(offset + PAGE_SIZE, data.total)
+  const empty = !loadState.error && data.items.length === 0
+  const emptyText = loadState.loading ? 'learners.loading' : changed ? 'learners.noMatch' : canEdit ? 'learners.noneEdit' : 'learners.noneRead'
+  const Rows = phone ? LearnerCards : LearnersTable
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-ink">{t('nav.learners')}</h1>
-          <p className="mt-1 text-muted">
-            {canEdit ? t('learners.introEdit') : t('learners.introRead')}
-          </p>
-        </div>
-        {canEdit && !creating && (
-          <button className={primaryButtonClass} onClick={() => setCreating(true)} type="button">
-            {t('learners.add')}
-          </button>
+      <PageHeader
+        actions={canEdit && !creating && <Button icon={Plus} onClick={() => setCreating(true)}>{t('learners.add')}</Button>}
+        subtitle={loadState.loading && empty ? t('learners.introRead') : (
+          <>
+            {t(filters.status === 'active' ? 'learners.countActive' : 'learners.count', { count: data.total })}
+            {data.needs_action > 0 && <> · <strong className="font-semibold text-amber-text">{t('learners.needYou', { count: data.needs_action })}</strong></>}
+          </>
         )}
-      </div>
+        title={t('nav.learners')}
+      />
 
       {creating && (
-        <section className="rounded-xl bg-white p-6 shadow">
+        <Card>
           <h2 className="mb-4 text-lg font-semibold text-ink">{t('learners.new')}</h2>
           <LearnerForm onCancel={() => setCreating(false)} onSubmit={handleCreate} />
-        </section>
+        </Card>
       )}
 
-      <section className="rounded-xl bg-white shadow">
-        <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-2 lg:grid-cols-5">
-          <input aria-label="Search learners" className={`${inputClass} lg:col-span-2`} onChange={setFilter('search')} placeholder="Search name or learner code" value={filters.search} />
-          <select aria-label="Filter by grade" className={inputClass} onChange={setFilter('grade_level')} value={filters.grade_level}>
-            <option value="">All grades</option>
-            {GRADE_LEVELS.map((g) => (
-              <option key={g.value} value={g.value}>{g.label}</option>
-            ))}
-          </select>
-          <input aria-label="Filter by section" className={inputClass} onChange={setFilter('section')} placeholder="Section" value={filters.section} />
-          <input aria-label="Filter by school year" className={inputClass} onChange={setFilter('school_year')} placeholder="School year (2025-2026)" value={filters.school_year} />
-          <select aria-label="Filter by status" className={inputClass} onChange={setFilter('status')} value={filters.status}>
-            <option value="">All statuses</option>
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
-            ))}
-          </select>
-          {hasFilters && (
-            <button className={`${secondaryButtonClass} mt-1 text-sm`} onClick={() => { setOffset(0); setFilters(EMPTY_FILTERS) }} type="button">
-              Clear filters
-            </button>
+      <Card className="space-y-3" role="search">
+        <div className="flex flex-wrap gap-2.5">
+          <div className="relative min-w-0 flex-2 basis-60">
+            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-muted" />
+            <input aria-label={t('learners.searchLabel')} className={`${inputClass} mt-0! pl-10!`} onChange={setFilter('search')} placeholder={t('learners.searchPlaceholder')} type="search" value={filters.search} />
+          </div>
+          <Select label={t('learners.filter.grade')} onChange={setFilter('grade_level')} value={filters.grade_level}>
+            <option value="">{t('learners.filter.allGrades')}</option>
+            {GRADE_LEVELS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+          </Select>
+          <Select label={t('learners.filter.adviser')} onChange={setFilter('adviser')} value={filters.adviser}>
+            <option value="">{t('learners.filter.allAdvisers')}</option>
+            {data.advisers.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </Select>
+          <Select label={t('learners.filter.step')} onChange={setFilter('step')} value={filters.step}>
+            <option value="">{t('learners.filter.anyStep')}</option>
+            {STEP_KEYS.map((key, i) => <option key={key} value={key}>{t('learners.stepOf', { number: i + 1, step: t(`tracker.step.${key}`) })}</option>)}
+            <option value="done">{t('learners.filter.allDone')}</option>
+          </Select>
+          <Select label={t('learners.filter.status')} onChange={setFilter('status')} value={filters.status}>
+            <option value="">{t('learners.filter.allStatuses')}</option>
+            {STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+          </Select>
+        </div>
+        {moreFilters && (
+          <div className="flex flex-wrap gap-2.5" id="more-learner-filters">
+            <input aria-label={t('learners.filter.section')} className={`${inputClass} mt-0! w-auto! flex-1 basis-44`} onChange={setFilter('section')} placeholder={t('learners.filter.section')} value={filters.section} />
+            <input aria-label={t('learners.filter.schoolYear')} className={`${inputClass} mt-0! w-auto! flex-1 basis-44`} onChange={setFilter('school_year')} placeholder={t('learners.filter.schoolYearExample')} value={filters.school_year} />
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1">
+            <Button aria-controls="more-learner-filters" aria-expanded={moreFilters} className="text-sm" icon={SlidersHorizontal} onClick={() => setMoreFilters((v) => !v)} variant="ghost">
+              {t('learners.filter.more')}
+            </Button>
+            {changed && (
+              <Button className="text-sm" onClick={() => { setOffset(0); setFilters(FILTERS) }} variant="ghost">{t('learners.filter.clear')}</Button>
+            )}
+          </div>
+          {nextSteps && (
+            <label className="flex items-center gap-2 text-sm text-body2">
+              {t('learners.sortBy')}
+              <select className={`${inputClass} mt-0! w-auto!`} onChange={(e) => { setOffset(0); setSort(e.target.value) }} value={sort}>
+                <option value="needs_action">{t('learners.sort.needsAction')}</option>
+                <option value="name">{t('learners.sort.name')}</option>
+              </select>
+            </label>
           )}
         </div>
+      </Card>
 
-        {loadState.error && <div className="p-4"><Alert>{loadState.error}</Alert></div>}
+      {loadState.error && <Alert>{loadState.error}</Alert>}
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-ground text-muted">
-              <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Learner code</th>
-                <th className="px-4 py-3 font-medium">Grade</th>
-                <th className="px-4 py-3 font-medium">Section</th>
-                <th className="px-4 py-3 font-medium">School year</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line-soft">
-              {loadState.loading && data.items.length === 0 && (
-                <tr><td className="px-4 py-6 text-center text-muted" colSpan={6}>Loading learners…</td></tr>
-              )}
-              {!loadState.loading && !loadState.error && data.items.length === 0 && (
-                <tr>
-                  <td className="px-4 py-6 text-center text-muted" colSpan={6}>
-                    {hasFilters ? 'No learners match these filters.' : canEdit ? 'No learners yet. Add the first one.' : 'No learners are assigned to you yet.'}
-                  </td>
-                </tr>
-              )}
-              {data.items.map((l) => (
-                <tr
-                  className="cursor-pointer hover:bg-ground"
-                  key={l.id}
-                  onClick={() => navigate(`/learners/${l.id}`)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/learners/${l.id}`) }}
-                  tabIndex={0}
-                >
-                  <td className="px-4 py-3 font-medium text-primary-dark">{l.last_name}, {l.first_name}{l.middle_name ? ` ${l.middle_name}` : ''}</td>
-                  <td className="px-4 py-3 font-mono text-muted">{l.learner_code}</td>
-                  <td className="px-4 py-3 text-muted">{GRADE_LABELS[l.grade_level] ?? l.grade_level}</td>
-                  <td className="px-4 py-3 text-muted">{l.section}</td>
-                  <td className="px-4 py-3 text-muted">{l.school_year}</td>
-                  <td className="px-4 py-3"><StatusBadge status={l.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <Card padded={false}>
+        {empty
+          ? <p className="px-4 py-8 text-center text-muted">{t(emptyText)}</p>
+          : <Rows learners={data.items} nextSteps={nextSteps} />}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4 py-3 sm:px-5">
+          <p aria-live="polite" className="text-sm text-muted">
+            {data.total === 0 ? t('learners.count', { count: 0 }) : t('learners.showing', { from: offset + 1, to: pageEnd, total: data.total })}
+            {nextSteps && sort === 'needs_action' && data.total > 0 && ` · ${t('learners.sortedByNeed')}`}
+          </p>
+          {data.total > PAGE_SIZE && (
+            <div className="flex gap-2">
+              <Button className="text-sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))} variant="secondary">{t('learners.previous')}</Button>
+              <Button className="text-sm" disabled={pageEnd >= data.total} onClick={() => setOffset(offset + PAGE_SIZE)} variant="secondary">{t('learners.nextPage')}</Button>
+            </div>
+          )}
         </div>
-        <div className="flex items-center justify-between border-t border-line px-4 py-3 text-sm text-muted">
-          <span>
-            {data.total === 0 ? '0 learners' : `${offset + 1}–${pageEnd} of ${data.total} learner${data.total === 1 ? '' : 's'}`}
-          </span>
-          <div className="flex gap-2">
-            <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))} type="button">
-              Previous
-            </button>
-            <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={pageEnd >= data.total} onClick={() => setOffset(offset + PAGE_SIZE)} type="button">
-              Next
-            </button>
-          </div>
-        </div>
-      </section>
+      </Card>
     </div>
   )
 }

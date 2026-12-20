@@ -394,10 +394,61 @@ const fil = {
   'tab.evaluations': 'Evaluations', // TODO translate
   'tab.history': 'History', // TODO translate
   'learner.notFound': 'Learner not found', // TODO translate
-  'learners.introEdit': 'Every assessment, IEP and record links back to a learner here.', // TODO translate
   'learners.introRead': 'Learners you have access to.', // TODO translate
   'learners.add': 'Add learner', // TODO translate
   'learners.new': 'New learner', // TODO translate
+  'learners.countActive.one': '1 active learner', // TODO review
+  'learners.countActive.other': '{count} active learners', // TODO review
+  'learners.count.one': '1 learner', // TODO review
+  'learners.count.other': '{count} learners', // TODO review
+  'learners.needYou.one': '1 needs something from you', // TODO review
+  'learners.needYou.other': '{count} need something from you', // TODO review
+  'learners.code': 'Code {code}', // TODO review
+  'learners.stepOf': '{number} · {step}', // TODO review
+  'learners.noAdviser': 'No adviser yet', // TODO review
+  'learners.nothingToDo': 'Nothing to do', // TODO review
+  'learners.col.learner': 'Learner', // TODO review
+  'learners.col.grade': 'Grade and section', // TODO review
+  'learners.col.adviser': 'Adviser', // TODO review
+  'learners.col.where': 'Where they are', // TODO review
+  'learners.col.status': 'Status', // TODO review
+  'learners.col.next': 'Next step', // TODO review
+  'learners.status.upToDate': 'Up to date', // TODO review
+  'learners.status.waitCoordinator': 'With the Coordinator', // TODO review
+  'learners.status.waitTeacher': 'With the teacher', // TODO review
+  'learners.next.add_report': 'Add a report', // TODO review
+  'learners.next.check_findings': 'Check findings', // TODO review
+  'learners.next.choose_goals': 'Choose goals', // TODO review
+  'learners.next.start_iep': 'Start the IEP', // TODO review
+  'learners.next.continue_iep': 'Continue the IEP', // TODO review
+  'learners.next.log_week': 'Log the week', // TODO review
+  'learners.searchLabel': 'Search learners', // TODO review
+  'learners.searchPlaceholder': 'Search by name or learner code', // TODO review
+  'learners.filter.grade': 'Filter by grade', // TODO review
+  'learners.filter.allGrades': 'All grades', // TODO review
+  'learners.filter.adviser': 'Filter by adviser', // TODO review
+  'learners.filter.allAdvisers': 'All advisers', // TODO review
+  'learners.filter.step': 'Filter by step', // TODO review
+  'learners.filter.anyStep': 'Any step', // TODO review
+  'learners.filter.allDone': 'All steps done', // TODO review
+  'learners.filter.status': 'Filter by status', // TODO review
+  'learners.filter.allStatuses': 'All statuses', // TODO review
+  'learners.filter.more': 'More filters', // TODO review
+  'learners.filter.clear': 'Clear filters', // TODO review
+  'learners.filter.section': 'Section', // TODO review
+  'learners.filter.schoolYear': 'School year', // TODO review
+  'learners.filter.schoolYearExample': 'School year (2026-2027)', // TODO review
+  'learners.sortBy': 'Sort by', // TODO review
+  'learners.sort.needsAction': 'Needs my action', // TODO review
+  'learners.sort.name': 'Name', // TODO review
+  'learners.loading': 'Loading learners…', // TODO review
+  'learners.noMatch': 'No learners match these filters.', // TODO review
+  'learners.noneEdit': 'No learners yet. Add the first one.', // TODO review
+  'learners.noneRead': 'No learners are assigned to you yet.', // TODO review
+  'learners.showing': 'Showing {from}–{to} of {total}', // TODO review
+  'learners.sortedByNeed': 'sorted by what needs you first', // TODO review
+  'learners.previous': 'Previous', // TODO review
+  'learners.nextPage': 'Next', // TODO review
   'users.intro': 'Manage staff accounts and roles.', // TODO translate
   'users.add': 'Add user', // TODO translate
   'users.new': 'New user', // TODO translate
