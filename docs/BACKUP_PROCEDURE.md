@@ -143,7 +143,7 @@ reason, ransomware.
    sessions). Change the database password and `JWT_SECRET_KEY` if they may be exposed
    (changing the key signs everyone out).
 2. **Preserve evidence:** do not delete anything. Export the audit log for the period
-   (Audit log → filters → *Export CSV*; the export is itself logged).
+   (Audit log → filters → *Download CSV*; the export is itself logged).
 3. **Notify the DPO immediately.** The DPO decides whether the NPC and the families must be
    told, within the NPC deadline **[to confirm: 72 hours from knowledge]**.
 4. **Recover** from the newest good backup if data was damaged (section 5).

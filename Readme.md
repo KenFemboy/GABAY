@@ -64,6 +64,8 @@ computer through a Cloudflare tunnel) and an always-online setup (Vercel, Render
 - `GET /api/auth/me` – the signed-in user (safe fields only).
 - `POST /api/auth/change-password` – signs out all existing sessions.
 - `POST /api/auth/logout` – client discards its token.
+- `POST /api/auth/refresh` – a new token for a signed-in user ("Stay signed in" in the session
+  warning). Refused once the old token has expired or the account is inactive.
 - `GET/POST /api/users`, `GET/PATCH /api/users/{id}` – System Administrator only.
 
 Roles: `system_admin`, `sned_coordinator`, `teacher`, `school_head` (School Head / SNED Focal).
@@ -76,7 +78,8 @@ The learner record is the centre of GABAY: assessments, IEPs, ILAW entries, prog
 and evaluations all carry a `learner_id`.
 
 - `GET /api/learners` – list with `search` (name or code), `grade_level`, `section`,
-  `school_year`, `status`, `offset`, `limit`.
+  `school_year`, `status`, `adviser`, `step`, `sort` (`name` or `needs_action`), `offset`, `limit`.
+  Each learner comes with `journey` (the step they are on and the user's next action).
 - `POST /api/learners`, `GET/PATCH /api/learners/{id}` – learner codes are unique
   (case-insensitive). Learners are never deleted; set `status` to `transferred`,
   `graduated` or `inactive` instead.
@@ -101,6 +104,8 @@ assessment can have one uploaded document.
 - `POST /api/assessments/{id}/document` – multipart `file`. Only PDF, JPG and PNG files are
   accepted, up to `MAX_UPLOAD_MB` (default 15). The type is checked from the file's header bytes,
   not only its name. A file already uploaded for the same learner (same SHA-256) is rejected.
+- `POST /api/assessments/{id}/pages` – multipart `files`, 1-30 JPG or PNG photos in order, joined
+  into one PDF and stored like an uploaded document (same checks and size limit).
 - `GET /api/assessments/{id}/document?download=false|true` – checks access, then returns
   `{url, expires_in}`: a signed URL that is valid for `SIGNED_URL_TTL_SECONDS` (default 60).
 - `DELETE /api/assessments/{id}/document` – SNED Coordinator only. Not allowed while the
@@ -635,8 +640,8 @@ The design is in [`docs/FRONTEND_DESIGN_GUIDE.txt`](docs/FRONTEND_DESIGN_GUIDE.t
   action. Coordinator: reports to check, reports being read, learners needing goals, unfinished
   IEPs, goals falling behind, annual reviews due. Teacher: one card per assigned learner
   ("Not logged this week" / "Logged …"). School Head: overview, goals falling behind, recently
-  finalized IEPs and evaluations (read-only, no approval step). Admin: inactive accounts,
-  teachers without learners, failed sign-ins, system health. API: `GET /api/home`.
+  finalized IEPs and evaluations (read-only, no approval step). Admin: accounts that never signed
+  in, teachers without learners, unusual or failed sign-ins, system health. API: `GET /api/home`.
 - **5-step tracker** on every learner page: Report → Findings → Goals → IEP → Tracking, with a
   "Continue" button for the next step. API: `GET /api/learners/{id}/journey`.
 - **Three statuses** for reports: *Reading…*, *Needs your check*, *Done* (icon + word + colour).
@@ -668,8 +673,8 @@ The design is in [`docs/FRONTEND_DESIGN_GUIDE.txt`](docs/FRONTEND_DESIGN_GUIDE.t
 - **Autosave and undo**: IEP plan details, IEP goals and year-end evaluations save themselves
   ("Saved 10:42"); removing an IEP item or goal, or a finding, shows an Undo toast.
 - **Log the week** (`/learners/{id}/log`): one phone-friendly form creates the activity (ILAW),
-  confirms the goal link and records the progress, in one request
-  (`POST /api/learners/{id}/quick-log`). Opened from the Teacher's home and the ILAW/Progress tabs.
+  confirms the links to one or more goals and records the progress of each. What is typed stays on
+  the device until it is saved. Opened from the Teacher's home and the ILAW/Progress tabs.
 
 ### Phase 3: school year, system health, wording
 
@@ -694,6 +699,20 @@ The design is in [`docs/FRONTEND_DESIGN_GUIDE.txt`](docs/FRONTEND_DESIGN_GUIDE.t
 - **Wording**: page titles, tabs, sign-in and main buttons now go through the EN/FIL strings;
   "indexed", "Reindex", model names and match percentages are gone from the goal bank and the
   ILAW tab.
+
+### December 2026 mockups
+
+The screens now follow the mockups in [`design/mockups`](design/mockups) (the guide wins where
+they differ; the brief is [`docs/GABAY-mockup-implementation-prompt.md`](docs/GABAY-mockup-implementation-prompt.md)):
+- **Learners**: search from any page (Ctrl+K), filter by adviser and step, "Needs my action" first.
+- **Add a report** and **Add a learner** are full pages; photos can be ordered and become one PDF.
+- **Goal bank**: goals are written in four parts; filters show how many goals match.
+- **Year-end evaluation**: each goal shows its records, and a checklist says what is missing.
+- **Audit log**: plain sentences by day, with before/after where the log stores both values.
+- **Sessions**: a warning 5 minutes before sign-out, with "Stay signed in".
+- `POST /api/learners/{id}/ilaw/suggest-preview` suggests goals from a typed title and
+  description ("strong" or "possible", no scores) and saves nothing.
+- `POST /api/learners/{id}/quick-log` still works but GABAY's own screens no longer use it.
 
 ## Testing and QA
 

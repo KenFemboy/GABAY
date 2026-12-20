@@ -296,11 +296,10 @@ STAGE 7 - GOAL BANK
 Not yet confirmed or checked (two checklist items are only half done)
 - "Domains and skills agreed with the SNED Coordinator": NOT DONE. The 9 domains and 30 skills
   in app/data/goal_bank_seed.json are a proposal from the development team. The Coordinator
-  should review them in Goal bank -> Domains & skills (rename, add, deactivate).
+  should review them in Goal bank -> Areas and skills (rename, add, deactivate).
 - "Starter set of reviewed, measurable goals": the 50 goals are written to be measurable
   (condition + behavior + numeric criterion), but NOBODY HAS REVIEWED THEM YET. They load as
   Draft. They become usable for matching only when the Coordinator activates them one by one.
-- The Goal bank screens have not been clicked through in a browser.
 - The Docker image now downloads the embedding model while it is built (see Stage 5 for the
   build check).
 
@@ -628,8 +627,6 @@ Not yet confirmed or checked
   must review them. Items marked [to confirm] need decisions: learner-record retention
   periods, the legal basis wording, the OpenAI data processing agreement, the breach
   notification deadline, and the reply time for data-subject requests.
-- The Audit log page and the History panels have not been clicked through in a browser. The
-  automated tests check the API, not the layout.
 - Backup and restore were tested once on the development database (2026-11-29). The nightly
   Task Scheduler job and the off-site copy are not set up yet.
 
@@ -746,10 +743,10 @@ Still English (after Phase 3)
 - Translated: navigation, homes, tracker, statuses, report messages, the review screen, Choose
   goals, autosave/undo, the quick log, school year / rollover / system health, sign-in, page
   titles, profile tabs and main buttons. Filipino strings are DRAFTS for a native reviewer.
-- Still English: form field labels and help text inside the learner form, goal bank filters
-  and goal form, analytics chart labels, audit filters and action names, IEP builder field
-  labels, evaluation editor sections, progress and ILAW tab details, users form, validation
-  messages from the server.
+- Still English: some form field labels, analytics chart labels, IEP builder field labels,
+  progress and ILAW tab details, validation messages from the server.
+- About 590 strings in src/shared/i18n/fil.js are English copies marked "// TODO review". They
+  need a Filipino speaker. Until then the FIL setting shows English on those screens.
 
 Phase 3 behaviour to know (school year)
 - Both the Administrator and the SNED Coordinator can run "Start the new school year"; only the
@@ -781,8 +778,6 @@ Phase 2 behaviour to know
   and the re-add). It is available for 10 seconds, in the same page.
 - Autosave sends a change about 0.8 s after typing stops. If the network fails, the screen says
   "Not saved" with Retry; leaving the page before that loses the last change.
-- The quick log records one goal per activity. To link an activity to several goals, use the
-  ILAW tab (still available).
 - The old pages "Review OCR text" and "Assessment analysis" were replaced by the review screen.
   Its extraction version history dropdown is gone; history is in the "Report history" panel.
 
@@ -803,6 +798,37 @@ How it works / limits
   progress alerts page.
 - The colour palette is a placeholder (index.css @theme); swap the values, keep the names.
 - The 44 px minimum control height makes some tables and toolbars taller than before.
+
+
+-------------------------------------------------------------------------------
+DECEMBER 2026 MOCKUPS
+-------------------------------------------------------------------------------
+
+Privacy and accounts
+- A quick log that is not saved yet stays in the browser of that device, also after sign-out.
+  It is kept per account, so another user does not see it on screen, but on a shared phone it
+  is still stored there (learner activity notes, no password). Save or "Start over" clears it.
+- "A second person checks new goals" is advice only. One Coordinator can write and activate
+  the same goal.
+- The Administrator sees learner names in the audit log, although the learner pages are closed
+  to that role.
+- The password rule "has a number" is checked in the browser only. The server checks length.
+
+Not possible with the current data (left out of the screens)
+- Notifications (the bell), one-time passwords, "stay signed in on this device" after a
+  password change, importing goals from a spreadsheet, a printed copy of the evaluation.
+- The School Head's "Recently finished" list has no dates, names of who finalized, or number
+  of goals, because GET /api/home does not send them.
+- "Used N times" in the goal bank also counts accepted suggestions, not only IEPs.
+
+Behaviour to know
+- A report is one PDF or a set of photos (30 at most), not both. The limit is 15 MB in all.
+- The goal bank page loads every goal and filters in the browser. That is fine for hundreds
+  of goals; for thousands, move the filters to the server.
+- Audit log dates: the From and To filters use UTC days, the headings use local time. In the
+  Philippines an entry from before 8 AM belongs to the previous day in the filters.
+- 14 other confirmations still use the browser's own dialog. shared/components/ConfirmDialog
+  can replace them.
 
 
 -------------------------------------------------------------------------------

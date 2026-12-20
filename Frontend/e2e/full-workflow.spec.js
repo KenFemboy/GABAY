@@ -26,7 +26,7 @@ test('Coordinator: learner, assessment, OCR, extraction and goal matching', asyn
 
   // 1. Learner
   await navLink(page, 'Learners').click()
-  await page.getByRole('button', { name: 'Add learner' }).click()
+  await page.getByRole('link', { name: 'Add a learner' }).click()
   await field(page, 'Learner code').fill(CODE)
   await field(page, 'School year').fill(YEAR)
   await field(page, 'Grade level').selectOption('3')
@@ -35,7 +35,7 @@ test('Coordinator: learner, assessment, OCR, extraction and goal matching', asyn
   await field(page, 'Birth date').fill('2017-04-12')
   await field(page, 'Sex').selectOption('male')
   await field(page, 'Section').fill('Rosal')
-  await page.getByRole('button', { name: 'Create learner' }).click()
+  await page.getByRole('button', { name: 'Save learner' }).click()
   await expect(page.getByRole('heading', { name: 'Paolo Endtoend' })).toBeVisible()
   learnerUrl = new URL(page.url()).pathname
   // Stage 16: the 5-step tracker starts at "Report".
@@ -46,14 +46,14 @@ test('Coordinator: learner, assessment, OCR, extraction and goal matching', asyn
   await page.getByRole('button', { name: 'Assign' }).click()
   await expect(page.getByText('E2E Teacher').first()).toBeVisible()
 
-  // 2. Add the report: reading starts by itself after upload (Stage 16), no "Process" button.
-  await page.getByRole('button', { name: 'Add the report' }).click()
-  await field(page, 'Type').selectOption('formal')
-  await field(page, 'Assessment date').fill(daysAgo(10, YEAR_START))
-  await field(page, 'Assessor').fill('Licensed Psychologist (sample)')
-  await page.getByRole('button', { name: 'Create assessment' }).click()
-  await field(page, 'Upload assessment document').setInputFiles(REPORT)
-  await page.getByRole('button', { name: 'Upload', exact: true }).click()
+  // 2. Add a report: details and pages on one screen. Reading starts by itself after saving.
+  await page.getByRole('link', { name: 'Add a report' }).click()
+  await expect(page.getByRole('heading', { name: 'Add a report for Paolo Endtoend' })).toBeVisible()
+  await page.getByRole('radio', { name: /^Formal/ }).check()
+  await field(page, 'Date of the report').fill(daysAgo(10, YEAR_START))
+  await field(page, 'Assessed by').fill('Licensed Psychologist (sample)')
+  await page.getByTestId('pages-files').setInputFiles(REPORT)
+  await page.getByRole('button', { name: 'Save and start reading' }).click()
   await expect(page.getByText(/GABAY is reading it/).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Process document' })).toHaveCount(0)
   await expect(page.getByText('A report is ready to check.')).toBeVisible({ timeout: 60_000 })
@@ -137,27 +137,25 @@ test('Coordinator: build, finalize and download the IEP', async ({ page }) => {
 test('Teacher: the quick weekly log fills the activity log and the progress record', async ({ page }) => {
   acceptDialogs(page)
   await signIn(page, 'teacher')
-  // Stage 16: the Teacher's home lists the learner as "Not logged this week".
+  // The Teacher's home lists the learner as "Not logged this week".
   await expect(page.getByRole('heading', { name: 'My learners this week' })).toBeVisible()
-  await expect(page.getByText('Not logged this week')).toBeVisible()
+  await expect(page.getByText('Not logged this week', { exact: true })).toBeVisible()
 
-  // Three weekly logs in the phone-friendly form (one request each: activity + goal link + progress).
-  await page.getByRole('link', { name: 'Log the week' }).click()
+  // Three weekly logs in the phone-friendly form (each one: activity + goal link + progress).
+  await page.getByRole('link', { name: 'Log the week', exact: true }).click()
   for (const [days, title, value] of [[21, 'Turn-taking board game', '1'], [14, 'Conversation practice', '2'], [7, 'Show and tell', '3']]) {
     await expect(page.getByRole('heading', { name: 'Log the week' })).toBeVisible()
     await field(page, 'Date').fill(daysAgo(days, YEAR_START))
     await field(page, 'What did you do?').fill(title)
     await field(page, 'Short description').fill(`${title} in a small group.`)
-    await page.getByRole('radio').first().check()
-    const correct = page.getByLabel('Correct', { exact: true })
-    if (await correct.count()) {
-      await correct.fill(value)
-      await page.getByLabel('Total', { exact: true }).fill('4')
-    } else {
-      await page.getByRole('spinbutton').first().fill(value)
-      const outOf = field(page, 'Out of (trials given)')
-      if (await outOf.count()) await outOf.fill('4')
-    }
+    await page.getByRole('checkbox').first().check()
+    // "How did it go?" follows the goal's measurement type.
+    const result = page.getByRole('region', { name: 'How did it go?' })
+    const outOf = result.getByLabel('Out of', { exact: true })
+    if (await outOf.count()) await outOf.fill('4')
+    const number = result.getByRole('spinbutton').first()
+    if (await number.count()) await number.fill(value)
+    else await result.getByRole('button', { name: new RegExp(`^${value}`) }).click()
     await page.getByRole('button', { name: 'Save log' }).click()
     await expect(page.getByText(/Saved: activity and progress/)).toBeVisible()
     await page.getByRole('button', { name: 'Log another' }).click()
@@ -182,18 +180,25 @@ test('Coordinator: manual year-end evaluation, then analytics, audit log and his
   for (let i = 0; i < (await narratives.count()); i += 1) {
     await narratives.nth(i).fill('Worked on this goal every week; success rose from 1 to 3 of 4 opportunities.')
   }
-  // Stage 16: the draft saves itself; Finalize waits for the last save.
-  await expect(page.getByText(/^✓ Saved/).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Finalize' }).click()
+  // The draft saves itself. Finalize opens once the checklist is done, and asks first.
+  await expect(page.getByText('Everything is written.')).toBeVisible()
+  await page.getByRole('button', { name: 'Finalize evaluation' }).click()
+  const ask = page.getByRole('alertdialog', { name: 'Finalize this evaluation?' })
+  await ask.getByRole('button', { name: 'Cancel' }).click()
+  await expect(ask).toHaveCount(0)
+  await page.getByRole('button', { name: 'Finalize evaluation' }).click()
+  await ask.getByRole('button', { name: 'Finalize evaluation' }).click()
   await expect(page.getByText('Evaluation finalized.')).toBeVisible()
-  await expect(field(page, 'Overall summary')).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Finalize evaluation' })).toHaveCount(0)
 
+  // The evaluation is a full-screen page: Back returns to the learner, where the menu is.
+  await page.getByRole('link', { name: /^Back/ }).click()
   await navLink(page, 'Analytics').click()
   await expect(page.getByText(/Active learners/i).first()).toBeVisible()
 
   await navLink(page, 'Audit log').click()
-  for (const summary of ['Finalized IEP', 'Approved extraction', 'Finalized evaluation', 'Uploaded document']) {
-    await expect(page.getByText(summary).first()).toBeVisible()
+  for (const summary of ['finalized the IEP of', 'approved the findings for', 'finalized the evaluation of', 'uploaded a report file for']) {
+    await expect(page.getByRole('listitem').filter({ hasText: `E2E Coordinator ${summary} Paolo Endtoend` }).first()).toBeVisible()
   }
 
   await page.goto(`${learnerUrl}?tab=history`)
