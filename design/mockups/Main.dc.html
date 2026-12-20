@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coordinator home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5f6f3;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1b2421}
+h1,h2,h3{margin:0;font-weight:700}
+a{color:#0e6b5c}a:hover{color:#0a5246}
+.card{background:#fff;border:1px solid #e3e6e1;border-radius:14px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font:600 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.pri{background:#0e6b5c;color:#fff}.pri:hover{background:#0a5246;color:#fff}
+.sec{background:#fff;color:#1b2421;border:1px solid #c9d0c7}.sec:hover{color:#1b2421;background:#eef0ec}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 13px 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.b-rev{background:#fdf1de;color:#8a4f05}.b-wip{background:#eaf0f7;color:#1f4e8c}.b-ok{background:#e4f1ee;color:#0e6b5c}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;color:#3a4642;text-decoration:none;font-size:15px;font-weight:500}
+.nav a:hover{background:#f5f6f3;color:#1b2421}.nav a.on{background:#e4f1ee;color:#0a5246}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #f5f6f3">
+  <nav aria-label="Main" style="flex: 1 1 220px; background: #ffffff; border-right: 1px solid #e3e6e1; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 0 8px; text-decoration: none; color: #1b2421; font-size: 20px; font-weight: 700"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #0e6b5c; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 16px">G</span>GABAY</a>
+    <div class="nav" style="display: flex; flex-direction: column; gap: 4px">
+      <a class="on" href="Main.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+      <a href="LearnerList.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Learners</a>
+      <a href="GoalBank.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6"/></svg>Goal bank</a>
+      <a href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/></svg>Progress alerts</a>
+      <a href="SchoolHead.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</a>
+      <a href="AuditLog.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Audit log</a>
+      <a href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>School year</a>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #eef0ec; padding-top: 16px">
+      <div role="group" aria-label="Language" style="display: flex; background: #eef0ec; border-radius: 10px; padding: 3px; align-self: flex-start"><button aria-pressed="true" style="min-height: 38px; min-width: 48px; border: 0; border-radius: 8px; background: #ffffff; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #1b2421">EN</button><button aria-pressed="false" style="min-height: 38px; min-width: 48px; border: 0; border-radius: 8px; background: transparent; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #5b6763">FIL</button></div>
+      <div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 38px; height: 38px; flex: none; border-radius: 50%; background: #e4f1ee; color: #0a5246; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">MR</span><span style="font-size: 14px; line-height: 1.3"><strong>Maria Reyes</strong><br><span style="color: #5b6763">SNED Coordinator</span></span></div>
+      <a href="ChangePassword.dc.html" style="font-size: 14px; display: flex; gap: 8px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>Change password</a>
+      <a href="SignIn.dc.html" style="font-size: 14px">Sign out</a>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="flex: 1 1 320px; max-width: 520px; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #c9d0c7; border-radius: 12px; padding: 0 14px; min-height: 48px; box-sizing: border-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6763" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" aria-label="Search learners" placeholder="Search a learner by name or code" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 15px 'Plus Jakarta Sans', sans-serif; color: #1b2421">
+        <span style="font: 12px 'Plus Jakarta Sans', sans-serif; color: #5b6763; border: 1px solid #e3e6e1; border-radius: 6px; padding: 2px 6px">Ctrl K</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button class="btn sec" aria-label="Notifications, 2 new" style="padding: 0 12px; position: relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span style="background: #8a4f05; color: #fff; font-size: 12px; border-radius: 999px; padding: 1px 7px">2</span></button>
+        <button class="btn sec" aria-label="Help" style="padding: 0 14px">Help</button>
+        <div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 50%; background: #0e6b5c; color: #fff; display: flex; align-items: center; justify-content: center; font: 600 15px 'Plus Jakarta Sans', sans-serif">MR</div>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div>
+        <p style="margin: 0 0 6px; color: #5b6763; font-size: 15px">Monday, January 12 · School year 2026–2027</p>
+        <h1 style="font-size: 32px; font-weight: 600">Good morning, Ms. Reyes</h1>
+        <p style="margin: 8px 0 0; color: #5b6763; font-size: 16px">You have <strong style="color: #1b2421">4 things</strong> waiting. Start with the first one.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <a class="btn sec" href="Learner.dc.html">+ Add learner</a>
+        <a class="btn pri" href="AddAssessment.dc.html">+ Add a report</a>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section class="card" style="flex: 2 1 520px; min-width: 0; padding: 24px 24px 8px">
+        <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 8px">Needs your attention</h2>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid #eef0ec">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: #fdf1de; color: #8a4f05; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M9 13l2 2 4-4"/></svg></div>
+          <div style="flex: 1 1 260px; min-width: 0">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><strong style="font-size: 16px">Check the findings for Andrea M.</strong><span class="badge b-rev"><span class="dot"></span>Needs your check</span></div>
+            <p style="margin: 4px 0 0; color: #5b6763; font-size: 14px">Psychologist report · 3 pages read · 2 words were hard to read</p>
+          </div>
+          <a class="btn pri" href="Review.dc.html">Review now</a>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid #eef0ec">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: #fdf1de; color: #8a4f05; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></div>
+          <div style="flex: 1 1 260px; min-width: 0">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><strong style="font-size: 16px">Choose goals for Miguel S.</strong><span class="badge b-rev"><span class="dot"></span>Needs your check</span></div>
+            <p style="margin: 4px 0 0; color: #5b6763; font-size: 14px">6 suggested goals for 3 needs · 3 are strong matches</p>
+          </div>
+          <a class="btn pri" href="Goals.dc.html">Choose goals</a>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid #eef0ec">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: #fdf1de; color: #8a4f05; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></div>
+          <div style="flex: 1 1 260px; min-width: 0">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><strong style="font-size: 16px">Finish the IEP for Liza T.</strong><span class="badge b-rev"><span class="dot"></span>Needs your check</span></div>
+            <p style="margin: 4px 0 0; color: #5b6763; font-size: 14px">1 thing left: add a baseline to goal 3</p>
+          </div>
+          <a class="btn pri" href="IEP.dc.html">Open IEP</a>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid #eef0ec">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: #eaf0f7; color: #1f4e8c; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></div>
+          <div style="flex: 1 1 260px; min-width: 0">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><strong style="font-size: 16px">Reading Ben C.'s adviser report</strong><span class="badge b-wip"><span class="dot"></span>Reading…</span></div>
+            <p style="margin: 4px 0 0; color: #5b6763; font-size: 14px">About 2 minutes left. We'll notify you when it's ready to check.</p>
+          </div>
+          <span style="font-size: 14px; color: #5b6763; padding: 0 6px">Nothing to do yet</span>
+        </div>
+      </section>
+
+      <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section class="card" style="padding: 24px">
+          <h2 style="font-size: 18px; font-weight: 600">Where your learners are</h2>
+          <p style="margin: 4px 0 16px; color: #5b6763; font-size: 14px">32 active learners this school year</p>
+          <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+            <div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>1 · Report</span><strong>4</strong></div><div style="height: 8px; background: #eef0ec; border-radius: 4px"><div style="width: 22%; height: 8px; background: #0e6b5c; border-radius: 4px"></div></div></div>
+            <div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>2 · Findings</span><strong>3</strong></div><div style="height: 8px; background: #eef0ec; border-radius: 4px"><div style="width: 17%; height: 8px; background: #0e6b5c; border-radius: 4px"></div></div></div>
+            <div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>3 · Goals</span><strong>2</strong></div><div style="height: 8px; background: #eef0ec; border-radius: 4px"><div style="width: 11%; height: 8px; background: #0e6b5c; border-radius: 4px"></div></div></div>
+            <div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>4 · IEP</span><strong>5</strong></div><div style="height: 8px; background: #eef0ec; border-radius: 4px"><div style="width: 28%; height: 8px; background: #0e6b5c; border-radius: 4px"></div></div></div>
+            <div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>5 · Tracking</span><strong>18</strong></div><div style="height: 8px; background: #eef0ec; border-radius: 4px"><div style="width: 100%; height: 8px; background: #0e6b5c; border-radius: 4px"></div></div></div>
+          </div>
+          <a href="Learner.dc.html" style="display: inline-block; margin-top: 16px; font-weight: 600; font-size: 14px">See all learners →</a>
+        </section>
+
+        <section class="card" style="padding: 24px">
+          <h2 style="font-size: 18px; font-weight: 600; margin-bottom: 12px">Coming up</h2>
+          <div style="display: flex; flex-direction: column; gap: 14px; font-size: 14px">
+            <div style="display: flex; gap: 12px"><div style="width: 48px; flex: none; text-align: center; background: #fdf1de; color: #8a4f05; border-radius: 8px; padding: 6px 0; font-weight: 700; line-height: 1.1">JAN<br>15</div><div><strong>IEP review: Carlo P.</strong><div style="color: #5b6763">In 3 days</div></div></div>
+            <div style="display: flex; gap: 12px"><div style="width: 48px; flex: none; text-align: center; background: #eef0ec; color: #0a5246; border-radius: 8px; padding: 6px 0; font-weight: 700; line-height: 1.1">JAN<br>30</div><div><strong>Quarter 3 grades due</strong><div style="color: #5b6763">Teachers enter grades</div></div></div>
+            <div style="display: flex; gap: 12px"><div style="width: 48px; flex: none; text-align: center; background: #eef0ec; color: #0a5246; border-radius: 8px; padding: 6px 0; font-weight: 700; line-height: 1.1">MAR<br>02</div><div><strong>Year-end evaluations open</strong><div style="color: #5b6763">Drafts built from the year's records</div></div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

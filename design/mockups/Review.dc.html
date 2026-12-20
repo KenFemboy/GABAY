@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check the findings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5f6f3;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1b2421}
+h1,h2,h3{margin:0;font-weight:700}
+a{color:#0e6b5c}a:hover{color:#0a5246}
+.card{background:#fff;border:1px solid #e3e6e1;border-radius:14px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font:600 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.pri{background:#0e6b5c;color:#fff}.pri:hover{background:#0a5246;color:#fff}
+.sec{background:#fff;color:#1b2421;border:1px solid #c9d0c7}.sec:hover{color:#1b2421;background:#eef0ec}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 13px 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.b-rev{background:#fdf1de;color:#8a4f05}.b-ok{background:#e4f1ee;color:#0e6b5c}
+.ln{height:9px;border-radius:3px;background:#D9DFDD}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-top:1px solid #eef0ec;font-size:15px}
+</style>
+</helmet>
+<div style="min-height: 980px; background: #f5f6f3; display: flex; flex-direction: column">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 28px; background: #fff; border-bottom: 1px solid #e3e6e1">
+    <a class="btn sec" href="Main.dc.html" style="padding: 0 14px">← Back to Home</a>
+    <div style="flex: 1 1 280px; min-width: 0">
+      <h1 style="font-size: 20px; font-weight: 600">Check what GABAY found · Andrea M.</h1>
+      <p style="margin: 2px 0 0; font-size: 14px; color: #5b6763">Psychologist report, Dec 5 · GABAY pulled these from the document. Fix anything that's wrong.</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <span style="font-size: 14px; color: #5b6763"><strong style="color: #1b2421">2 of 5</strong> sections checked</span>
+      <span style="font-size: 13px; color: #0e6b5c">Saved just now</span>
+      <button class="btn pri" disabled style="opacity: 0.55; cursor: not-allowed">Looks right, continue</button>
+    </div>
+  </header>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; gap: 24px; padding: 24px 28px; box-sizing: border-box; align-items: flex-start">
+    <section class="card" aria-label="Original document" style="flex: 1 1 440px; min-width: 0; padding: 18px; background: #eef0ec">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap">
+        <strong style="font-size: 15px">Original document</strong>
+        <div style="display: flex; align-items: center; gap: 6px">
+          <button class="btn sec" aria-label="Previous page" style="padding: 0 12px">‹</button>
+          <span style="font-size: 14px; min-width: 90px; text-align: center">Page 2 of 3</span>
+          <button class="btn sec" aria-label="Next page" style="padding: 0 12px">›</button>
+          <button class="btn sec" aria-label="Zoom in" style="padding: 0 12px">+</button>
+        </div>
+      </div>
+      <div style="background: #fff; border-radius: 6px; box-shadow: 0 1px 4px rgba(18,52,59,0.12); padding: 36px 34px; display: flex; flex-direction: column; gap: 10px; aspect-ratio: 8.5 / 11; box-sizing: border-box">
+        <div class="ln" style="width: 45%; height: 12px; background: #B9C3C0"></div>
+        <div class="ln" style="width: 92%"></div><div class="ln" style="width: 88%"></div><div class="ln" style="width: 70%"></div>
+        <div class="ln" style="width: 30%; height: 11px; background: #B9C3C0; margin-top: 12px"></div>
+        <div class="ln" style="width: 95%"></div><div class="ln" style="width: 84%"></div>
+        <div style="position: relative; margin: 4px -8px; padding: 8px; border-radius: 6px; background: rgba(242,181,68,0.28); outline: 2px solid #e8a33a; display: flex; flex-direction: column; gap: 10px">
+          <div class="ln" style="width: 90%; background: #C9B68E"></div><div class="ln" style="width: 76%; background: #C9B68E"></div>
+          <span style="position: absolute; right: 8px; top: -12px; background: #0a5246; color: #fff; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px">Need 2 comes from here</span>
+        </div>
+        <div class="ln" style="width: 93%"></div><div class="ln" style="width: 80%"></div><div class="ln" style="width: 88%"></div><div class="ln" style="width: 60%"></div>
+        <div class="ln" style="width: 34%; height: 11px; background: #B9C3C0; margin-top: 12px"></div>
+        <div class="ln" style="width: 91%"></div><div class="ln" style="width: 86%"></div><div class="ln" style="width: 52%"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Findings" style="flex: 1 1 440px; min-width: 0; overflow: hidden">
+      <div class="sh" style="border-top: 0"><span style="display: flex; gap: 10px; align-items: center"><strong>Diagnosis</strong></span><span class="badge b-ok">✓ Checked</span></div>
+      <div class="sh"><span style="display: flex; gap: 10px; align-items: center"><strong>Strengths</strong><span style="color: #5b6763; font-size: 14px">3 items</span></span><span class="badge b-ok">✓ Checked</span></div>
+
+      <div style="border-top: 1px solid #eef0ec; background: #FBFCFC">
+        <div class="sh" style="border-top: 0"><span style="display: flex; gap: 10px; align-items: center"><strong>Needs</strong><span style="color: #5b6763; font-size: 14px">3 items</span></span><span class="badge b-rev">Checking now</span></div>
+        <div style="padding: 0 18px 18px; display: flex; flex-direction: column; gap: 12px">
+          <div style="border: 1px solid #e3e6e1; border-radius: 12px; padding: 14px; background: #fff">
+            <label for="n1" style="font-size: 13px; font-weight: 600; color: #5b6763">Need 1 · <a href="Review.dc.html">From page 2</a></label>
+            <textarea id="n1" rows="2" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; border: 1px solid #c9d0c7; border-radius: 8px; padding: 10px; font: 15px/1.45 'Plus Jakarta Sans', sans-serif; color: #1b2421; resize: vertical">Reads sight words slowly; needs practice with grade 2 sight words.</textarea>
+          </div>
+          <div style="border: 2px solid #e8a33a; border-radius: 12px; padding: 14px; background: #fdf6ea">
+            <label for="n2" style="font-size: 13px; font-weight: 600; color: #5b6763">Need 2 · <a href="Review.dc.html">From page 2</a></label>
+            <div id="n2" style="margin-top: 6px; border: 1px solid #c9d0c7; border-radius: 8px; padding: 10px; font: 15px/1.45 'Plus Jakarta Sans', sans-serif; background: #fff">Has difficulty with <mark style="background: #f9dfae; color: #1b2421; border-bottom: 2px dashed #8a4f05; padding: 0 2px">phonmic</mark> awareness, especially blending sounds.</div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; color: #8a4f05">
+              <span style="flex: 1 1 200px">We weren't sure about this word. Did the report say "phonemic"?</span>
+              <button class="btn sec" style="min-height: 40px; padding: 0 12px">Yes, use "phonemic"</button>
+              <button class="btn sec" style="min-height: 40px; padding: 0 12px">Edit</button>
+            </div>
+          </div>
+          <div style="border: 1px solid #e3e6e1; border-radius: 12px; padding: 14px; background: #fff">
+            <label for="n3" style="font-size: 13px; font-weight: 600; color: #5b6763">Need 3 · <a href="Review.dc.html">From page 3</a></label>
+            <textarea id="n3" rows="2" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; border: 1px solid #c9d0c7; border-radius: 8px; padding: 10px; font: 15px/1.45 'Plus Jakarta Sans', sans-serif; color: #1b2421; resize: vertical">Needs visual cues to stay on task for more than 10 minutes.</textarea>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between">
+            <button class="btn sec">+ Add a need</button>
+            <button class="btn pri">✓ Needs look right</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sh"><strong>Present level</strong><span style="font-size: 14px; color: #5b6763">Not checked yet</span></div>
+      <div class="sh"><strong>Recommendations</strong><span style="font-size: 14px; color: #5b6763">Not checked yet</span></div>
+      <p style="margin: 0; padding: 14px 18px; font-size: 13px; color: #5b6763; background: #f5f6f3; border-top: 1px solid #eef0ec">"Looks right, continue" unlocks when all 5 sections are checked. Only approved findings are used to suggest goals.</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>School Head home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5f6f3;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1b2421}
+h1,h2,h3{margin:0;font-weight:700}
+a{color:#0e6b5c}a:hover{color:#0a5246}
+.card{background:#fff;border:1px solid #e3e6e1;border-radius:14px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font:600 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.pri{background:#0e6b5c;color:#fff}.pri:hover{background:#0a5246;color:#fff}
+.sec{background:#fff;color:#1b2421;border:1px solid #c9d0c7}.sec:hover{color:#1b2421;background:#eef0ec}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 13px 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.b-rev{background:#fdf1de;color:#8a4f05}.b-wip{background:#eaf0f7;color:#1f4e8c}.b-ok{background:#e4f1ee;color:#0e6b5c}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;color:#3a4642;text-decoration:none;font-size:15px;font-weight:500}
+.nav a:hover{background:#f5f6f3;color:#1b2421}.nav a.on{background:#e4f1ee;color:#0a5246}
+td,th{padding:12px 10px;text-align:left;border-top:1px solid #eef0ec;font-size:14px}th{font-weight:600;color:#5b6763;font-size:13px}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #f5f6f3">
+  <nav aria-label="Main" style="flex: 1 1 220px; background: #ffffff; border-right: 1px solid #e3e6e1; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <a href="SchoolHead.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 0 8px; text-decoration: none; color: #1b2421; font-size: 20px; font-weight: 700"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #0e6b5c; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 16px">G</span>GABAY</a>
+    <div class="nav" style="display: flex; flex-direction: column; gap: 4px">
+      <a class="on" href="SchoolHead.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+      <a href="LearnerList.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Learners</a>
+      <a href="SchoolHead.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/></svg>Progress alerts</a>
+      <a href="SchoolHead.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</a>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #eef0ec; padding-top: 16px">
+      <div role="group" aria-label="Language" style="display: flex; background: #eef0ec; border-radius: 10px; padding: 3px; align-self: flex-start"><button aria-pressed="true" style="min-height: 38px; min-width: 48px; border: 0; border-radius: 8px; background: #ffffff; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #1b2421">EN</button><button aria-pressed="false" style="min-height: 38px; min-width: 48px; border: 0; border-radius: 8px; background: transparent; font: 600 14px 'Plus Jakarta Sans', sans-serif; color: #5b6763">FIL</button></div>
+      <div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 38px; height: 38px; flex: none; border-radius: 50%; background: #e4f1ee; color: #0a5246; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">AS</span><span style="font-size: 14px; line-height: 1.3"><strong>Dr. Ana Santos</strong><br><span style="color: #5b6763">School Head</span></span></div>
+      <a href="ChangePassword.dc.html" style="font-size: 14px; display: flex; gap: 8px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>Change password</a>
+      <a href="SignIn.dc.html" style="font-size: 14px">Sign out</a>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div>
+        <p style="margin: 0 0 6px; color: #5b6763; font-size: 15px">School year 2026–2027 · as of January 12</p>
+        <h1 style="font-size: 32px; font-weight: 600">Good morning, Dr. Santos</h1>
+        <p style="margin: 8px 0 0; color: #5b6763; font-size: 16px"><strong style="color: #1b2421">2 IEPs</strong> were finished this week. Everything here is view only.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+        <label style="font-size: 14px; color: #5b6763; display: flex; align-items: center; gap: 8px">School year
+          <select style="min-height: 44px; border: 1px solid #c9d0c7; border-radius: 10px; padding: 0 12px; font: 15px 'Plus Jakarta Sans', sans-serif; background: #fff; color: #1b2421"><option>2026–2027</option><option>2025–2026</option></select>
+        </label>
+        <button class="btn sec">Download report (PDF)</button>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+      <div class="card" style="padding: 20px"><div style="font-size: 14px; color: #5b6763">Learners with a finished IEP</div><div style="font: 600 34px 'Plus Jakarta Sans', sans-serif; margin: 6px 0 2px">23 <span style="font-size: 18px; color: #5b6763; font-weight: 500">of 27</span></div><div style="font-size: 13px; color: #5b6763">Active learners this school year</div></div>
+      <div class="card" style="padding: 20px"><div style="font-size: 14px; color: #5b6763">Goals on track</div><div style="font: 600 34px 'Plus Jakarta Sans', sans-serif; margin: 6px 0 2px">71%</div><div style="font-size: 13px; color: #5b6763">68 of 96 IEP goals · latest record</div></div>
+      <div class="card" style="padding: 20px"><div style="font-size: 14px; color: #5b6763">Activities logged</div><div style="font: 600 34px 'Plus Jakarta Sans', sans-serif; margin: 6px 0 2px">46</div><div style="font-size: 13px; color: #5b6763">ILAW entries, past 7 days</div></div>
+      <div class="card" style="padding: 20px"><div style="font-size: 14px; color: #5b6763">Activities linked to a goal</div><div style="font: 600 34px 'Plus Jakarta Sans', sans-serif; margin: 6px 0 2px">89%</div><div style="font-size: 13px; color: #5b6763">41 of 46 entries, past 7 days</div></div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section class="card" style="flex: 1 1 380px; min-width: 0; padding: 24px">
+        <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 14px">Recently finished</h2>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 16px; border-radius: 12px; background: #fdf6ea; border: 1px solid #f1d29f">
+          <div style="flex: 1 1 200px; min-width: 0"><strong style="font-size: 16px">IEP for Liza T. · Grade 3</strong><p style="margin: 4px 0 0; font-size: 14px; color: #5b6763">Finalized Jan 9 by Ms. Reyes · 4 goals</p></div>
+          <a class="btn sec" href="IEP.dc.html">Open</a>
+          
+        </div>
+        <h2 style="font-size: 18px; font-weight: 600; margin: 24px 0 12px">Goals that need more support</h2>
+        <p style="margin: 0 0 14px; font-size: 14px; color: #5b6763">Share of goals below the expected trend, by area</p>
+        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+          <div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>Communication</span><strong>9 of 24</strong></div><div style="height: 10px; background: #eef0ec; border-radius: 5px"><div style="width: 38%; height: 10px; background: #8a4f05; border-radius: 5px"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>Functional academics</span><strong>8 of 30</strong></div><div style="height: 10px; background: #eef0ec; border-radius: 5px"><div style="width: 27%; height: 10px; background: #8a4f05; border-radius: 5px"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>Social-emotional</span><strong>6 of 22</strong></div><div style="height: 10px; background: #eef0ec; border-radius: 5px"><div style="width: 27%; height: 10px; background: #8a4f05; border-radius: 5px"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between; margin-bottom: 4px"><span>Daily living skills</span><strong>5 of 20</strong></div><div style="height: 10px; background: #eef0ec; border-radius: 5px"><div style="width: 25%; height: 10px; background: #8a4f05; border-radius: 5px"></div></div></div>
+        </div>
+      </section>
+
+      <section class="card" style="flex: 1 1 380px; min-width: 0; padding: 24px">
+        <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 6px">Teacher caseload</h2>
+        <p style="margin: 0 0 8px; font-size: 14px; color: #5b6763">Click a row to see that teacher's learners</p>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; min-width: 380px">
+            <thead><tr><th>Teacher</th><th>Learners</th><th>Active goals</th><th>Last activity logged</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Mr. Dela Cruz</strong></td><td>6</td><td>22</td><td>Today</td></tr>
+              <tr><td><strong>Ms. Bautista</strong></td><td>5</td><td>19</td><td>Today</td></tr>
+              <tr><td><strong>Ms. Garcia</strong></td><td>7</td><td>28</td><td>Yesterday</td></tr>
+              <tr><td><strong>Mr. Ramos</strong></td><td>5</td><td>15</td><td><span class="badge b-rev"><span class="dot"></span>6 days ago</span></td></tr>
+              <tr><td><strong>Ms. Villanueva</strong></td><td>4</td><td>12</td><td>Today</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

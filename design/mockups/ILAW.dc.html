@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log the week on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5f6f3;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1b2421}
+h1,h2,h3{margin:0;font-weight:700}
+a{color:#0e6b5c}a:hover{color:#0a5246}
+.card{background:#fff;border:1px solid #e3e6e1;border-radius:14px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;font:600 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.pri{background:#0e6b5c;color:#fff}.pri:hover{background:#0a5246;color:#fff}
+.sec{background:#fff;color:#1b2421;border:1px solid #c9d0c7}.sec:hover{color:#1b2421;background:#eef0ec}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font:600 12px 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.strong{background:#0a5246;color:#fff}.good{background:#eaf0f7;color:#1f4e8c}
+.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.step{width:52px;height:52px;border-radius:12px;border:1px solid #c9d0c7;background:#fff;font:600 24px 'Plus Jakarta Sans',sans-serif;color:#0a5246;cursor:pointer}
+.rate{flex:1;min-height:48px;border-radius:10px;border:1px solid #c9d0c7;background:#fff;font:600 15px 'Plus Jakarta Sans',sans-serif;color:#1b2421;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 1180px; box-sizing: border-box; background: #f5f6f3; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #fff; border-bottom: 1px solid #e3e6e1">
+    <a class="btn sec" href="TeacherHome.dc.html" aria-label="Back" style="padding: 0 12px">←</a>
+    <h1 style="flex: 1; font-size: 19px; font-weight: 600">Log the week</h1>
+    <span style="font-size: 12px; color: #0e6b5c">Draft saved</span>
+  </header>
+
+  <form style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+    <div class="card" style="padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+      <div aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: #F2E3C4; color: #7A4A08; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">AM</div>
+      <div style="flex: 1; min-width: 0"><strong style="font-size: 15px">Andrea M.</strong><div style="font-size: 13px; color: #5b6763">Mon Jan 12 (today) · Reading</div></div>
+      <button type="button" class="btn sec" style="min-height: 40px; padding: 0 12px">Change</button>
+    </div>
+
+    <div style="display: flex; gap: 8px">
+      <button type="button" class="btn sec" style="flex: 1; font-size: 14px">↻ Same as last week</button>
+      <button type="button" class="btn sec" style="flex: 1; font-size: 14px">Use a template</button>
+    </div>
+
+    <div>
+      <label class="lbl" for="act">What did you do?</label>
+      <textarea id="act" rows="3" style="width: 100%; box-sizing: border-box; border: 1px solid #c9d0c7; border-radius: 10px; padding: 12px; font: 15px/1.45 'Plus Jakarta Sans', sans-serif; color: #1b2421; resize: none">Blending practice with picture cards, then read 10 CVC words from the word wall in small group.</textarea>
+    </div>
+
+    <fieldset style="border: 0; margin: 0; padding: 0">
+      <legend class="lbl">Which goals did this work on?</legend>
+      <p style="margin: -4px 0 10px; font-size: 13px; color: #5b6763">GABAY suggests these from what you wrote. Tick the ones that fit.</p>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label style="display: flex; gap: 12px; padding: 12px; border-radius: 12px; border: 2px solid #0e6b5c; background: #f3f8f6">
+          <input type="checkbox" checked style="width: 22px; height: 22px; margin: 0; accent-color: #0e6b5c; flex: none">
+          <span style="font-size: 14px; line-height: 1.4"><span class="badge strong">Strong match</span><span style="display: block; margin-top: 4px">Goal 1 · Read 8 of 10 CVC words correctly</span></span>
+        </label>
+        <label style="display: flex; gap: 12px; padding: 12px; border-radius: 12px; border: 2px solid #0e6b5c; background: #f3f8f6">
+          <input type="checkbox" checked style="width: 22px; height: 22px; margin: 0; accent-color: #0e6b5c; flex: none">
+          <span style="font-size: 14px; line-height: 1.4"><span class="badge good">Possible match</span><span style="display: block; margin-top: 4px">Goal 3 · Wait for her turn in group work</span></span>
+        </label>
+        <button type="button" class="btn sec" style="justify-content: flex-start">+ Pick another goal</button>
+      </div>
+    </fieldset>
+
+    <div class="card" style="padding: 16px">
+      <h2 style="font-size: 16px; font-weight: 600; margin-bottom: 4px">How did it go?</h2>
+      <p style="margin: 0 0 12px; font-size: 13px; color: #5b6763">Goal 1 · words read correctly</p>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 16px">
+        <button type="button" class="step" aria-label="One less" onClick="{{ dec }}">−</button>
+        <div style="text-align: center; min-width: 96px"><span style="font: 600 40px 'Plus Jakarta Sans', sans-serif">{{ count }}</span><span style="font-size: 16px; color: #5b6763"> of 10</span></div>
+        <button type="button" class="step" aria-label="One more" onClick="{{ inc }}">+</button>
+      </div>
+      <p style="margin: 18px 0 10px; font-size: 13px; color: #5b6763; border-top: 1px solid #eef0ec; padding-top: 14px">Goal 3 · how well did she wait her turn?</p>
+      <div role="radiogroup" aria-label="Rating" style="display: flex; gap: 6px">
+        <sc-for list="{{ rates }}" as="r" hint-placeholder-count="4">
+          <button type="button" class="rate" role="radio" aria-checked="{{ r.on }}" onClick="{{ r.pick }}" style="background: {{ r.bg }}; color: {{ r.fg }}; border-color: {{ r.bd }}">{{ r.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px; color: #5b6763; margin-top: 6px"><span>Not yet</span><span>Did it alone</span></div>
+    </div>
+
+    <div>
+      <label class="lbl" for="note">Note <span style="font-weight: 400; color: #5b6763">(optional)</span></label>
+      <div style="display: flex; gap: 8px">
+        <input id="note" placeholder="Anything worth remembering" style="flex: 1; min-width: 0; min-height: 46px; border: 1px solid #c9d0c7; border-radius: 10px; padding: 0 12px; font: 15px 'Plus Jakarta Sans', sans-serif">
+        <button type="button" class="btn sec" aria-label="Speak a note" style="padding: 0 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+    </div>
+  </form>
+
+  <div style="padding: 12px 16px 16px; background: #fff; border-top: 1px solid #e3e6e1">
+    <a class="btn pri" href="TeacherHome.dc.html" style="width: 100%; min-height: 56px; font-size: 17px; border-radius: 12px">Save log</a>
+    <p style="margin: 8px 0 0; text-align: center; font-size: 12px; color: #5b6763">No signal? It saves on this phone and syncs later.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { count: 7, rating: 3 }; }
+  renderVals() {
+    const { count, rating } = this.state;
+    const labels = ['1', '2', '3', '4'];
+    return {
+      count,
+      inc: () => this.setState({ count: Math.min(10, count + 1) }),
+      dec: () => this.setState({ count: Math.max(0, count - 1) }),
+      rates: labels.map((l, i) => {
+        const on = rating === i + 1;
+        return {
+          label: l, on: on ? 'true' : 'false',
+          bg: on ? '#0e6b5c' : '#fff', fg: on ? '#fff' : '#1b2421', bd: on ? '#0e6b5c' : '#c9d0c7',
+          pick: () => this.setState({ rating: i + 1 })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

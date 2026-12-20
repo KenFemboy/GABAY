@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Goal progress on phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5f6f3;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1b2421}
+h1,h2,h3{margin:0;font-weight:700}
+a{color:#0e6b5c}a:hover{color:#0a5246}
+.card{background:#fff;border:1px solid #e3e6e1;border-radius:14px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;font:600 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.pri{background:#0e6b5c;color:#fff}.pri:hover{background:#0a5246;color:#fff}
+.sec{background:#fff;color:#1b2421;border:1px solid #c9d0c7}.sec:hover{color:#1b2421;background:#eef0ec}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 13px 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.b-ok{background:#e4f1ee;color:#0e6b5c}
+.row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #eef0ec;font-size:14px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f5f6f3; display: flex; flex-direction: column; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #fff; border-bottom: 1px solid #e3e6e1">
+    <a class="btn sec" href="TeacherHome.dc.html" aria-label="Back" style="padding: 0 12px">←</a>
+    <div style="flex: 1; min-width: 0"><h1 style="font-size: 18px; font-weight: 600">Andrea M.</h1><div style="font-size: 13px; color: #5b6763">Goal 1 of 4 · Reading</div></div>
+  </header>
+
+  <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+    <div class="card" style="padding: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span class="badge b-ok"><span style="width: 8px; height: 8px; border-radius: 50%; background: currentColor"></span>On track</span><span style="font-size: 13px; color: #5b6763">Review Mar 15</span></div>
+      <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.45">Read 8 of 10 CVC words correctly in 3 sessions in a row.</p>
+      <div style="display: flex; gap: 10px; margin-top: 14px">
+        <div style="flex: 1; padding: 10px; border-radius: 10px; background: #f5f6f3"><div style="font-size: 12px; color: #5b6763">Started at</div><strong style="font: 600 20px 'Plus Jakarta Sans', sans-serif">4</strong></div>
+        <div style="flex: 1; padding: 10px; border-radius: 10px; background: #e4f1ee"><div style="font-size: 12px; color: #0a5246">Now</div><strong style="font: 600 20px 'Plus Jakarta Sans', sans-serif; color: #0a5246">7</strong></div>
+        <div style="flex: 1; padding: 10px; border-radius: 10px; background: #f5f6f3"><div style="font-size: 12px; color: #5b6763">Target</div><strong style="font: 600 20px 'Plus Jakarta Sans', sans-serif">8</strong></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 16px">
+      <h2 style="font-size: 15px; font-weight: 600; margin-bottom: 8px">Words correct, out of 10</h2>
+      <svg width="100%" viewBox="0 0 320 190" role="img" aria-label="Words read correctly rose from 4 in September to 7 in January. Target is 8.">
+        <g stroke="#eef0ec" stroke-width="1"><path d="M28 20H316M28 48H316M28 76H316M28 104H316M28 132H316M28 160H316"/></g>
+        <g font-family="'Plus Jakarta Sans', sans-serif" font-size="11" fill="#5b6763"><text x="20" y="24" text-anchor="end">10</text><text x="20" y="80" text-anchor="end">6</text><text x="20" y="136" text-anchor="end">2</text><text x="20" y="164" text-anchor="end">0</text></g>
+        <path d="M28 48H316" stroke="#8a4f05" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="314" y="42" text-anchor="end" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="#8a4f05">Target 8</text>
+        <path d="M40 104L100 104L170 90L240 76L300 62" fill="none" stroke="#0e6b5c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <g fill="#fff" stroke="#0e6b5c" stroke-width="2.5"><circle cx="40" cy="104" r="5"/><circle cx="100" cy="104" r="5"/><circle cx="170" cy="90" r="5"/><circle cx="240" cy="76" r="5"/></g>
+        <circle cx="300" cy="62" r="6" fill="#0e6b5c"/>
+        <g font-family="'Plus Jakarta Sans', sans-serif" font-size="11" fill="#5b6763" text-anchor="middle"><text x="40" y="182">Sep</text><text x="100" y="182">Oct</text><text x="170" y="182">Nov</text><text x="240" y="182">Dec</text><text x="300" y="182">Jan</text></g>
+      </svg>
+    </div>
+
+    <div class="card" style="padding: 4px 16px 4px">
+      <h2 style="font-size: 15px; font-weight: 600; padding: 12px 0 10px">Recent records</h2>
+      <div class="row"><span><strong>7 of 10</strong> · Small group reading</span><span style="color: #5b6763">Today</span></div>
+      <div class="row"><span><strong>6 of 10</strong> · Word wall check</span><span style="color: #5b6763">Jan 8</span></div>
+      <div class="row"><span><strong>Q2 grade</strong> · English 82</span><span style="color: #5b6763">Dec 18</span></div>
+    </div>
+  </div>
+
+  <div style="padding: 12px 16px 16px; background: #fff; border-top: 1px solid #e3e6e1">
+    <a class="btn pri" href="ILAW.dc.html" style="width: 100%; min-height: 56px; font-size: 17px; border-radius: 12px">+ Log progress for this goal</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

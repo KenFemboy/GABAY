@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose goals</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5f6f3;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1b2421}
+h1,h2,h3{margin:0;font-weight:700}
+a{color:#0e6b5c}a:hover{color:#0a5246}
+.card{background:#fff;border:1px solid #e3e6e1;border-radius:14px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;font:600 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box;white-space:nowrap}
+.pri{background:#0e6b5c;color:#fff}.pri:hover{background:#0a5246;color:#fff}
+.sec{background:#fff;color:#1b2421;border:1px solid #c9d0c7}.sec:hover{color:#1b2421;background:#eef0ec}
+.ghost{background:transparent;color:#5b6763}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:600 13px 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.strong{background:#0a5246;color:#fff}.good{background:#eaf0f7;color:#1f4e8c}.b-ok{background:#e4f1ee;color:#0e6b5c}
+.need{flex:1 1 280px;min-width:0;padding:20px;border-radius:14px;background:#fdf6ea;border:1px solid #f1d29f;align-self:flex-start;box-sizing:border-box}
+.meta{font-size:13px;color:#5b6763;margin-top:8px;line-height:1.45}
+</style>
+</helmet>
+<div style="min-height: 1260px; background: #f5f6f3; display: flex; flex-direction: column">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 28px; background: #fff; border-bottom: 1px solid #e3e6e1">
+    <a class="btn sec" href="Learner.dc.html" style="padding: 0 14px">← Miguel's profile</a>
+    <div style="flex: 1 1 280px; min-width: 0">
+      <h1 style="font-size: 20px; font-weight: 600">Choose goals · Miguel S.</h1>
+      <p style="margin: 2px 0 0; font-size: 14px; color: #5b6763">Suggestions come from the goal bank and his approved needs. You decide what goes in the IEP.</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+      <span style="font-size: 14px; color: #5b6763"><strong style="color: #1b2421">1</strong> goal chosen</span>
+      <button class="btn sec">Accept all strong matches (3)</button>
+      <a class="btn pri" href="IEP.dc.html">Continue to IEP →</a>
+    </div>
+  </header>
+
+  <div style="padding: 24px 28px 36px; display: flex; flex-direction: column; gap: 28px; box-sizing: border-box">
+    <section style="display: flex; flex-wrap: wrap; gap: 20px">
+      <div class="need">
+        <span style="font-size: 13px; font-weight: 700; color: #8a4f05; letter-spacing: 0.4px">NEED 1 · READING</span>
+        <p style="margin: 8px 0 0; font-size: 17px; line-height: 1.45; font-weight: 500">Reads CVC words with support; needs practice blending sounds.</p>
+        <p class="meta">From the psychologist report, page 2</p>
+      </div>
+      <div style="flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <div class="card" style="padding: 18px; border: 2px solid #0e6b5c">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between"><span class="badge strong">Strong match</span><span class="badge b-ok">✓ Chosen</span></div>
+          <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.5">Given a list of 10 CVC words, Miguel will blend and read 8 of 10 correctly in 3 consecutive sessions.</p>
+          <p class="meta">Measured by: word list check · Why suggested: both are about blending sounds to read CVC words</p>
+          <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap"><button class="btn sec">Edit wording</button><button class="btn ghost">Undo</button></div>
+        </div>
+        <div class="card" style="padding: 18px">
+          <span class="badge good">Possible match</span>
+          <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.5">Given picture cards, Miguel will say the first, middle and last sound of 3-letter words with 80% accuracy.</p>
+          <p class="meta">Measured by: teacher checklist · Why suggested: builds the sound skills behind blending</p>
+          <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap"><button class="btn pri">Accept</button><button class="btn sec">Change wording</button><button class="btn ghost">Not this one</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 20px">
+      <div class="need">
+        <span style="font-size: 13px; font-weight: 700; color: #8a4f05; letter-spacing: 0.4px">NEED 2 · FOLLOWING DIRECTIONS</span>
+        <p style="margin: 8px 0 0; font-size: 17px; line-height: 1.45; font-weight: 500">Needs help following 2-step directions in class.</p>
+        <p class="meta">From the adviser's informal assessment</p>
+      </div>
+      <div style="flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <div class="card" style="padding: 18px">
+          <span class="badge strong">Strong match</span>
+          <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.5">During class routines, Miguel will follow 2-step directions without extra prompts in 4 of 5 chances, for 2 weeks.</p>
+          <p class="meta">Measured by: observation tally · Why suggested: same skill, same setting</p>
+          <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap"><button class="btn pri">Accept</button><button class="btn sec">Change wording</button><button class="btn ghost">Not this one</button></div>
+        </div>
+        <div class="card" style="padding: 18px">
+          <span class="badge good">Possible match</span>
+          <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.5">Using a picture schedule, Miguel will finish a 3-step classroom task with no more than 1 reminder.</p>
+          <p class="meta">Measured by: observation · Why suggested: uses visual support, one of his strengths</p>
+          <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap"><button class="btn pri">Accept</button><button class="btn sec">Change wording</button><button class="btn ghost">Not this one</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+      <div style="flex: 1 1 260px; min-width: 0"><strong style="font-size: 16px">Need 3 · Waiting for his turn</strong><p style="margin: 4px 0 0; font-size: 14px; color: #5b6763">1 strong match, 1 possible match</p></div>
+      <button class="btn sec">Show suggestions</button>
+    </section>
+
+    <section class="card" style="padding: 20px; background: #f3f8f6; border-color: #cfe5df">
+      <label for="gs" style="display: block; font-weight: 600; font-size: 16px; margin-bottom: 8px">Not seeing the right goal? Search the goal bank or write your own.</label>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <input id="gs" type="search" placeholder="e.g. counting to 20, asking for help" style="flex: 1 1 320px; min-width: 0; min-height: 46px; border: 1px solid #c9d0c7; border-radius: 10px; padding: 0 12px; font: 15px 'Plus Jakarta Sans', sans-serif; background: #fff">
+        <button class="btn sec">Search</button>
+        <button class="btn sec">+ Write a goal</button>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
