@@ -11,8 +11,8 @@ const TONE = {
   done: { icon: '✓', className: 'bg-primary-tint text-primary' },
 }
 
-/** One to-do item on a role home: what, for whom, one action. Strings come from home.card.<key>. */
-export default function TodoCard({ card, title, children }) {
+/** One to-do item on a role home: what, `why` (optional), for whom, one action. Strings come from home.card.<key>. */
+export default function TodoCard({ card, title, why, children }) {
   const { t } = useT()
   const tone = TONE[card.tone] ?? TONE.info
   const heading = title ?? t(`home.card.${card.key}`, { count: card.count })
@@ -24,7 +24,10 @@ export default function TodoCard({ card, title, children }) {
         <span aria-hidden="true" className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-semibold ${tone.className}`}>
           {tone.icon}
         </span>
-        <h2 className="text-lg font-semibold text-ink">{heading}</h2>
+        <div>
+          <h2 className="text-lg font-semibold text-ink">{heading}</h2>
+          {why && <p className="mt-0.5 text-sm text-body2">{why}</p>}
+        </div>
       </div>
       {children}
       {!children && card.items?.length > 0 && (

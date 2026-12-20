@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
+from urllib.parse import quote
 
 from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session
@@ -33,6 +34,9 @@ from app.services import learner_service, progress_service, school_year_service
 from app.services.ocr_service import tesseract_status
 
 MAX_ITEMS = 5
+# Failed sign-ins on ONE account that count as unusual (the audit page marks them the same way).
+UNUSUAL_FAILURES = 5
+UNUSUAL_MINUTES = 15
 TONE_ORDER = {"alert": 0, "check": 1, "reading": 2, "info": 3, "done": 4}
 
 
@@ -196,6 +200,26 @@ def head_cards(db: Session, user: User) -> list[Card]:
 # --- System Administrator -------------------------------------------------------------------------
 
 
+def unusual_signins(db: Session, since: datetime) -> dict[str, int]:
+    """Accounts with UNUSUAL_FAILURES or more failed sign-ins inside UNUSUAL_MINUTES since ``since``.
+
+    Returns {email: failed sign-ins since then}, the most attempts first.
+    """
+    rows = db.execute(
+        select(AuditLog.details["email"].as_string(), AuditLog.occurred_at)
+        .where(AuditLog.action == "auth.login_failed", AuditLog.occurred_at >= since)
+        .order_by(AuditLog.occurred_at)).all()
+    times: dict[str, list[datetime]] = {}
+    for email, at in rows:
+        if email:
+            times.setdefault(email, []).append(at)
+    window = timedelta(minutes=UNUSUAL_MINUTES)
+    last = UNUSUAL_FAILURES - 1
+    found = {email: len(at) for email, at in times.items()
+             if any(at[i + last] - at[i] <= window for i in range(len(at) - last))}
+    return dict(sorted(found.items(), key=lambda e: (-e[1], e[0])))
+
+
 def admin_cards(db: Session, user: User) -> list[Card]:
     today = _today()
     year = school_year_service.current_name(db, today)
@@ -206,20 +230,30 @@ def admin_cards(db: Session, user: User) -> list[Card]:
     elif (current.end_date - today).days <= 30 and not any(
             y.start_date > current.end_date for y in school_year_service.list_years(db)):
         cards.append(Card("school_year_next", "info", 1, "/admin/school-year"))
-    inactive = list(db.scalars(select(User).where(User.status == "inactive").order_by(User.name)))
-    cards.append(_cards_from(inactive, "inactive_accounts", "info", "/admin/users",
-                             lambda u: {"label": u.name, "sublabel": u.role, "to": "/admin/users"}))
+
+    def find(u: User) -> str:
+        return f"/admin/users?search={quote(u.email)}"
+
+    waiting = db.scalars(select(User).where(
+        User.status == "active", User.last_login_at.is_(None)).order_by(User.name))
+    cards.append(_cards_from(waiting, "accounts_waiting", "check", "/admin/users?status=waiting",
+                             lambda u: {"label": u.name, "sublabel": u.role, "to": find(u)}))
     assigned = exists().where(LearnerAssignment.user_id == User.id, LearnerAssignment.school_year == year)
     unassigned = list(db.scalars(select(User).where(
         User.role == Role.TEACHER.value, User.status == "active", ~assigned).order_by(User.name)))
-    cards.append(_cards_from(unassigned, "teachers_unassigned", "check", "/learners",
-                             lambda u: {"label": u.name, "sublabel": year, "to": "/admin/users"}))
+    # Only the Coordinator can assign learners, and the Admin cannot open the learner list.
+    cards.append(_cards_from(unassigned, "teachers_unassigned", "check", "/admin/users?role=teacher",
+                             lambda u: {"label": u.name, "sublabel": year, "to": find(u)}))
     since = datetime.now(UTC) - timedelta(hours=24)
+    sign_ins = "/admin/audit?category=auth"
+    unusual = unusual_signins(db, since)
     failed = db.scalar(select(func.count(AuditLog.id)).where(
         AuditLog.action.in_(["auth.login_failed", "auth.login_throttled"]), AuditLog.occurred_at >= since)) or 0
-    if failed:
-        cards.append(Card("failed_signins", "alert" if failed >= 10 else "info", failed,
-                          "/admin/audit?category=auth"))
+    if unusual:
+        cards.append(_cards_from(unusual.items(), "unusual_signins", "alert", sign_ins,
+                                 lambda e: {"label": e[0], "sublabel": str(e[1]), "to": None}))
+    elif failed:
+        cards.append(Card("failed_signins", "alert" if failed >= 10 else "info", failed, sign_ins))
     settings = get_settings()
     reading_ok = tesseract_status(settings)["ocr_available"]
     cards.append(Card("system_health", "done" if reading_ok else "alert", 0 if reading_ok else 1, "/admin/health", [

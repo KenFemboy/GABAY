@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 
 import { getRecordHistory } from '../../api/auditApi'
 import { ROLE_LABELS } from '../../auth/roles'
-import { CATEGORY, ENTITY_LABEL, describeDetails, formatTime } from '../../features/audit/format'
+import { categoryOf, ENTITY_LABEL, describeDetails, formatTime } from '../../features/audit/format'
+import useT from '../i18n/useT'
 import { getErrorMessage } from '../utils/apiError'
 import Alert from './Alert'
 
@@ -14,6 +15,7 @@ const PAGE = 25
  * its record type (useful on the learner-wide history, which spans all modules).
  */
 export default function HistoryPanel({ entityType, entityId, title = 'History', defaultOpen = false, showEntity = false }) {
+  const { t } = useT()
   const [open, setOpen] = useState(defaultOpen)
   const [limit, setLimit] = useState(PAGE)
   const [nonce, setNonce] = useState(0)
@@ -60,12 +62,15 @@ export default function HistoryPanel({ entityType, entityId, title = 'History', 
           {result.items.length > 0 && (
             <ol className="space-y-3">
               {result.items.map((item) => {
-                const category = CATEGORY[item.category] ?? { label: item.category, className: 'bg-line-soft text-body2' }
+                const category = categoryOf(item, t)
                 const details = describeDetails(item.details)
                 return (
                   <li className="text-sm" key={item.id}>
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${category.className}`}>{category.label}</span>
+                      <span className="inline-flex items-center gap-1 rounded bg-line-soft px-1.5 py-0.5 text-xs font-medium text-body2">
+                        <category.Icon aria-hidden="true" className="h-3 w-3" />
+                        {category.label}
+                      </span>
                       <span className="font-medium text-ink">{item.summary}</span>
                       {showEntity && item.entity_type && item.entity_type !== 'learner' && (
                         <span className="text-xs text-muted">· {ENTITY_LABEL[item.entity_type] ?? item.entity_type} #{item.entity_id}</span>

@@ -1,17 +1,23 @@
 import { useState } from 'react'
 
-import { ALL_ROLES, ROLE_LABELS } from '../../auth/roles'
+import { ALL_ROLES, ROLE_LABELS, ROLES } from '../../auth/roles'
 import Alert from '../../shared/components/Alert'
 import FormField from '../../shared/forms/FormField'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
+import useT from '../../shared/i18n/useT'
 import { getErrorMessage, getFieldErrors } from '../../shared/utils/apiError'
 
+/** The most common role first, the one with the most power last. */
+const ROLE_ORDER = [ROLES.TEACHER, ROLES.SNED_COORDINATOR, ROLES.SCHOOL_HEAD, ROLES.SYSTEM_ADMIN]
+  .filter((role) => ALL_ROLES.includes(role))
+
 /**
- * Create mode (no `user`): name, email, role, initial password.
- * Edit mode: name, email, role, status, optional password reset.
+ * Create mode (no `user`): name, email, role, first password.
+ * Edit mode: name, email, role, status, optional new password.
  * `isSelf` locks role/status so admins cannot lock themselves out.
  */
 export default function UserForm({ user, isSelf = false, onSubmit, onCancel }) {
+  const { t } = useT()
   const editing = Boolean(user)
   const [form, setForm] = useState({
     name: user?.name ?? '',
@@ -62,56 +68,56 @@ export default function UserForm({ user, isSelf = false, onSubmit, onCancel }) {
   return (
     <form className="space-y-4" noValidate onSubmit={handleSubmit}>
       {formError && <Alert>{formError}</Alert>}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField error={errors.name} htmlFor={id('name')} label="Full name">
-          <input className={inputClass} id={id('name')} onChange={update('name')} value={form.name} />
-        </FormField>
-        <FormField error={errors.email} htmlFor={id('email')} label="Email">
-          <input autoComplete="off" className={inputClass} id={id('email')} onChange={update('email')} type="email" value={form.email} />
-        </FormField>
-        <FormField
-          error={errors.role}
-          hint={isSelf ? 'You cannot change your own role.' : undefined}
-          htmlFor={id('role')}
-          label="Role"
-        >
-          <select className={inputClass} disabled={isSelf} id={id('role')} onChange={update('role')} value={form.role}>
-            {ALL_ROLES.map((role) => (
-              <option key={role} value={role}>
-                {ROLE_LABELS[role]}
-              </option>
-            ))}
+      <FormField error={errors.name} htmlFor={id('name')} label={t('users.fullName')}>
+        <input autoComplete="off" className={inputClass} id={id('name')} onChange={update('name')} value={form.name} />
+      </FormField>
+      <FormField error={errors.email} htmlFor={id('email')} label={t('users.email')}>
+        <input autoComplete="off" className={inputClass} id={id('email')} onChange={update('email')} type="email" value={form.email} />
+      </FormField>
+
+      <fieldset aria-describedby={isSelf || errors.role ? id('role-note') : undefined} disabled={isSelf}>
+        <legend className="mb-2 text-sm font-medium text-body2">{t('users.whatDo')}</legend>
+        <div className="space-y-2">
+          {ROLE_ORDER.map((role) => {
+            const selected = form.role === role
+            return (
+              <label className={`flex gap-3 rounded-control border p-3 ${isSelf ? 'bg-ground' : 'cursor-pointer'} ${selected ? 'border-primary bg-primary-wash ring-1 ring-primary' : 'border-line-strong'}`} key={role}>
+                <input checked={selected} className="mt-0.5 h-5 w-5 shrink-0 accent-primary" name={id('role')} onChange={update('role')} type="radio" value={role} />
+                <span>
+                  <span className="block font-semibold text-ink">{ROLE_LABELS[role]}</span>
+                  <span className="block text-sm text-muted">{t(`users.roleHelp.${role}`)}</span>
+                </span>
+              </label>
+            )
+          })}
+        </div>
+        {(isSelf || errors.role) && (
+          <p className={`mt-1 text-sm ${errors.role ? 'text-danger-text' : 'text-muted'}`} id={id('role-note')}>{errors.role ?? t('users.ownRole')}</p>
+        )}
+      </fieldset>
+
+      {editing && (
+        <FormField error={errors.status} hint={isSelf ? t('users.ownStatus') : undefined} htmlFor={id('status')} label={t('users.status')}>
+          <select className={inputClass} disabled={isSelf} id={id('status')} onChange={update('status')} value={form.status}>
+            <option value="active">{t('users.status.active')}</option>
+            <option value="inactive">{t('users.status.inactive')}</option>
           </select>
         </FormField>
-        {editing && (
-          <FormField
-            error={errors.status}
-            hint={isSelf ? 'You cannot deactivate your own account.' : undefined}
-            htmlFor={id('status')}
-            label="Status"
-          >
-            <select className={inputClass} disabled={isSelf} id={id('status')} onChange={update('status')} value={form.status}>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
-          </FormField>
-        )}
-        <FormField
-          error={errors.password}
-          hint={editing ? 'Leave blank to keep the current password. Resetting signs the user out.' : 'At least 10 characters. Share it with the user securely.'}
-          htmlFor={id('password')}
-          label={editing ? 'Reset password' : 'Initial password'}
-        >
-          <input autoComplete="new-password" className={inputClass} id={id('password')} onChange={update('password')} type="password" value={form.password} />
-        </FormField>
-      </div>
-      <div className="flex gap-3">
+      )}
+      <FormField
+        error={errors.password}
+        hint={t(editing ? 'users.resetPasswordHelp' : 'users.passwordHelp')}
+        htmlFor={id('password')}
+        label={t(editing ? 'users.resetPassword' : 'users.password')}
+      >
+        <input autoComplete="new-password" className={inputClass} id={id('password')} onChange={update('password')} type="password" value={form.password} />
+      </FormField>
+
+      <div className="flex flex-wrap gap-3">
         <button className={primaryButtonClass} disabled={submitting} type="submit">
-          {submitting ? 'Saving…' : editing ? 'Save changes' : 'Create user'}
+          {t(submitting ? 'users.saving' : editing ? 'users.save' : 'users.create')}
         </button>
-        <button className={secondaryButtonClass} disabled={submitting} onClick={onCancel} type="button">
-          Cancel
-        </button>
+        <button className={secondaryButtonClass} disabled={submitting} onClick={onCancel} type="button">{t('users.cancel')}</button>
       </div>
     </form>
   )

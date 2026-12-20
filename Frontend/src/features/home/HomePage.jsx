@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { getHome } from '../../api/homeApi'
 import { NAV_ITEMS } from '../../app/navigation'
-import { ROLES } from '../../auth/roles'
+import { ROLE_LABELS, ROLES } from '../../auth/roles'
 import useAuth from '../../auth/useAuth'
 import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
@@ -18,6 +18,13 @@ const monday = () => {
   const d = new Date()
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
   return d
+}
+
+/** Administrator cards that say why they matter, and how their second column reads. */
+const WHY = ['accounts_waiting', 'teachers_unassigned', 'unusual_signins']
+const SUBLABEL = {
+  accounts_waiting: (value) => ROLE_LABELS[value] ?? value,
+  unusual_signins: (value, t) => t('home.attempts', { count: Number(value) }),
 }
 
 const HEALTH_VALUE = { ok: 'health.ok', missing: 'health.missing' }
@@ -42,6 +49,8 @@ export default function HomePage() {
   // Teachers cannot open the alerts page, so their "falling behind" card links to each learner only.
   const cards = isTeacher ? all.filter((c) => !isWeek(c)).map((c) => (c.key === 'goals_behind' ? { ...c, to: null } : c)) : all
   const firstName = user.name.split(' ')[0]
+  const isAdmin = user.role === ROLES.SYSTEM_ADMIN
+  const urgent = all.filter((c) => c.tone === 'alert' || c.tone === 'check').length
 
   return (
     <div className={`space-y-6 ${isTeacher ? 'mx-auto max-w-xl' : ''}`}>
@@ -53,6 +62,7 @@ export default function HomePage() {
           </p>
         )}
         {state.data && <p className="mt-1 text-muted">{t('home.schoolYear', { year: state.data.school_year })}</p>}
+        {isAdmin && urgent > 0 && <p className="mt-1 text-body2">{t('home.needYou', { count: urgent })}</p>}
       </header>
 
       {state.loading && <p className="text-muted">{t('home.loading')}</p>}
@@ -68,7 +78,7 @@ export default function HomePage() {
         {cards.map((card) => {
           if (card.key === 'system_health') {
             return (
-              <TodoCard card={card} key={card.key}>
+              <TodoCard card={card} key={card.key} title={t(card.tone === 'done' ? 'home.systemOk' : 'home.systemProblem')}>
                 <ul className="space-y-1 text-sm">
                   {card.items.map((item) => (
                     <li className="flex min-h-11 items-center justify-between px-2" key={item.label}>
@@ -82,7 +92,14 @@ export default function HomePage() {
               </TodoCard>
             )
           }
-          return <TodoCard card={card} key={card.key} />
+          const sublabel = SUBLABEL[card.key]
+          return (
+            <TodoCard
+              card={sublabel ? { ...card, items: card.items.map((item) => ({ ...item, sublabel: sublabel(item.sublabel, t) })) } : card}
+              key={card.key}
+              why={WHY.includes(card.key) ? t(`home.card.${card.key}.why`) : undefined}
+            />
+          )
         })}
       </div>
 

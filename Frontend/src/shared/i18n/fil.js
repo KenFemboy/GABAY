@@ -85,12 +85,24 @@ const fil = {
   'home.card.recent_evaluations.one': '1 evaluation finalized in the last 30 days', // TODO translate
   'home.card.recent_evaluations.other': '{count} evaluations finalized in the last 30 days', // TODO translate
   'home.card.recent_evaluations.action': 'View learners', // TODO translate
-  'home.card.inactive_accounts.one': '1 inactive account', // TODO translate
-  'home.card.inactive_accounts.other': '{count} inactive accounts', // TODO translate
-  'home.card.inactive_accounts.action': 'Manage users', // TODO translate
-  'home.card.teachers_unassigned.one': '1 teacher has no learners this school year', // TODO translate
-  'home.card.teachers_unassigned.other': '{count} teachers have no learners this school year', // TODO translate
-  'home.card.teachers_unassigned.action': 'Assign learners', // TODO translate
+  'home.needYou.one': '1 thing needs you today.', // TODO review
+  'home.needYou.other': '{count} things need you today.', // TODO review
+  'home.card.accounts_waiting.one': '1 account waiting', // TODO review
+  'home.card.accounts_waiting.other': '{count} accounts waiting', // TODO review
+  'home.card.accounts_waiting.why': 'They have never signed in. Check that they got their email and password, or set a new password.', // TODO review
+  'home.card.accounts_waiting.action': 'Review accounts', // TODO review
+  'home.card.teachers_unassigned.why': 'They have no learners this school year, so their home is empty. The SNED Coordinator assigns learners.', // TODO review
+  'home.card.unusual_signins.one': 'Unusual sign-ins on 1 account', // TODO review
+  'home.card.unusual_signins.other': 'Unusual sign-ins on {count} accounts', // TODO review
+  'home.card.unusual_signins.why': '5 or more failed sign-ins within 15 minutes, in the last 24 hours.', // TODO review
+  'home.card.unusual_signins.action': 'See the audit log', // TODO review
+  'home.attempts.one': '1 failed sign-in', // TODO review
+  'home.attempts.other': '{count} failed sign-ins', // TODO review
+  'home.systemOk': 'System is working', // TODO review
+  'home.systemProblem': 'Reading reports is not working', // TODO review
+  'home.card.teachers_unassigned.one': '1 teacher not assigned', // TODO review
+  'home.card.teachers_unassigned.other': '{count} teachers not assigned', // TODO review
+  'home.card.teachers_unassigned.action': 'See teachers', // TODO review
   'home.card.failed_signins.one': '1 failed sign-in in the last 24 hours', // TODO translate
   'home.card.failed_signins.other': '{count} failed sign-ins in the last 24 hours', // TODO translate
   'home.card.failed_signins.action': 'Review sign-ins', // TODO translate
@@ -517,9 +529,206 @@ const fil = {
   'learners.sortedByNeed': 'sorted by what needs you first', // TODO review
   'learners.previous': 'Previous', // TODO review
   'learners.nextPage': 'Next', // TODO review
-  'users.intro': 'Manage staff accounts and roles.', // TODO translate
-  'users.add': 'Add user', // TODO translate
-  'users.new': 'New user', // TODO translate
+  'users.intro': 'Accounts and roles for everyone who uses GABAY.', // TODO review
+  'users.search': 'Search users', // TODO review
+  'users.searchHint': 'Search by name or email', // TODO review
+  'users.role': 'Role', // TODO review
+  'users.anyRole': 'All roles', // TODO review
+  'users.status': 'Status', // TODO review
+  'users.anyStatus': 'Any status', // TODO review
+  'users.status.active': 'Active', // TODO review
+  'users.status.waiting': 'Waiting', // TODO review
+  'users.status.inactive': 'Inactive', // TODO review
+  'users.waitingOption': 'Waiting (never signed in)', // TODO review
+  'users.name': 'Name', // TODO review
+  'users.lastSignIn': 'Last sign-in', // TODO review
+  'users.lastSignInShort': 'Last sign-in: {when}', // TODO review
+  'users.never': 'Never', // TODO review
+  'users.today': 'Today', // TODO review
+  'users.yesterday': 'Yesterday', // TODO review
+  'users.daysAgo': '{count} days ago', // TODO review
+  'users.actions': 'Actions', // TODO review
+  'users.editButton': 'Edit', // TODO review
+  'users.you': '(you)', // TODO review
+  'users.loading': 'Loading users…', // TODO review
+  'users.none': 'No users match these filters.', // TODO review
+  'users.count.one': '1 user', // TODO review
+  'users.count.other': '{count} users', // TODO review
+  'users.created': 'Account created for {name}. Give them their email and password yourself.', // TODO review
+  'users.saved': 'Saved changes to {name}.', // TODO review
+  'users.fullName': 'Full name', // TODO review
+  'users.email': 'School email', // TODO review
+  'users.whatDo': 'What will they do in GABAY?', // TODO review
+  'users.ownRole': 'You cannot change your own role.', // TODO review
+  'users.ownStatus': 'You cannot deactivate your own account.', // TODO review
+  'users.roleHelp.teacher': 'Logs the week for their assigned learners', // TODO review
+  'users.roleHelp.sned_coordinator': 'Reports, goals, IEPs and evaluations', // TODO review
+  'users.roleHelp.school_head': 'View-only overview and reports', // TODO review
+  'users.roleHelp.system_admin': 'Accounts and settings. Never opens learner records.', // TODO review
+  'users.password': 'First password', // TODO review
+  'users.passwordHelp': 'At least 10 characters. Give it to them in person or by phone. They can change it after they sign in.', // TODO review
+  'users.resetPassword': 'Set a new password', // TODO review
+  'users.resetPasswordHelp': 'Leave this blank to keep the current password. A new one signs them out everywhere.', // TODO review
+  'users.create': 'Create account', // TODO review
+  'users.save': 'Save changes', // TODO review
+  'users.saving': 'Saving…', // TODO review
+  'users.cancel': 'Cancel', // TODO review
+  'audit.intro.all': 'Every sign-in, change and decision, newest first.', // TODO review
+  'audit.intro.records': 'Every time a learner record is opened or changed, and every decision, newest first.', // TODO review
+  'audit.locked': 'Entries can\'t be edited or deleted.', // TODO review
+  'audit.download': 'Download CSV', // TODO review
+  'audit.downloading': 'Preparing…', // TODO review
+  'audit.from': 'From', // TODO review
+  'audit.to': 'To', // TODO review
+  'audit.who': 'Who', // TODO review
+  'audit.anyone': 'Anyone', // TODO review
+  'audit.what': 'What', // TODO review
+  'audit.everything': 'Everything', // TODO review
+  'audit.search': 'Search', // TODO review
+  'audit.searchHint': 'Name or action', // TODO review
+  'audit.show': 'Show results', // TODO review
+  'audit.clear': 'Clear', // TODO review
+  'audit.more': 'More filters', // TODO review
+  'audit.action': 'Action', // TODO review
+  'audit.allActions': 'All actions', // TODO review
+  'audit.recordType': 'Record type', // TODO review
+  'audit.allRecords': 'All records', // TODO review
+  'audit.learnerId': 'Learner ID', // TODO review
+  'audit.any': 'Any', // TODO review
+  'audit.loading': 'Loading…', // TODO review
+  'audit.none': 'No audit entries match these filters.', // TODO review
+  'audit.today': 'Today · {date}', // TODO review
+  'audit.yesterday': 'Yesterday · {date}', // TODO review
+  'audit.before': 'Before', // TODO review
+  'audit.after': 'After', // TODO review
+  'audit.changedFields': 'Changed: {fields}', // TODO review
+  'audit.version': 'Matching version: {version}', // TODO review
+  'audit.unusual': 'Unusual', // TODO review
+  'audit.onlyLearner': 'Show only this learner', // TODO review
+  'audit.details': 'Details', // TODO review
+  'audit.hideDetails': 'Hide details', // TODO review
+  'audit.showing': 'Showing {shown} of {total} entries', // TODO review
+  'audit.showMore': 'Show {count} more', // TODO review
+  'audit.someone': 'Someone', // TODO review
+  'audit.aLearner': 'a learner', // TODO review
+  'audit.anAccount': 'a staff member', // TODO review
+  'audit.unknownEmail': 'an unknown email', // TODO review
+  'audit.other': '{who}: {summary}', // TODO review
+  'audit.requestId': 'Request ID', // TODO review
+  'audit.browser': 'Browser', // TODO review
+  'audit.ip': 'IP address', // TODO review
+  'audit.role': 'Role', // TODO review
+  'audit.change.status': 'Status: {value}', // TODO review
+  'audit.change.role': 'Role: {value}', // TODO review
+  'audit.change.school_year': 'School year: {value}', // TODO review
+  'audit.change.grade_level': 'Grade: {value}', // TODO review
+  'audit.category.auth': 'Sign-in', // TODO review
+  'audit.category.admin': 'Account', // TODO review
+  'audit.category.settings': 'Settings', // TODO review
+  'audit.category.access': 'Viewed', // TODO review
+  'audit.category.change': 'Changed', // TODO review
+  'audit.category.approval': 'Approval', // TODO review
+  'audit.category.ai': 'Suggestion', // TODO review
+  'audit.filter.auth': 'Sign-ins', // TODO review
+  'audit.filter.admin': 'Accounts and settings', // TODO review
+  'audit.filter.access': 'Records opened', // TODO review
+  'audit.filter.change': 'Changes to records', // TODO review
+  'audit.filter.approval': 'Approvals', // TODO review
+  'audit.filter.ai': 'GABAY suggestions', // TODO review
+  'audit.say.auth.login': '{who} signed in', // TODO review
+  'audit.say.auth.login_failed': 'Failed sign-in for {email}', // TODO review
+  'audit.say.auth.login_throttled': 'Too many failed sign-ins for {email}. The account was locked for a while.', // TODO review
+  'audit.say.auth.logout': '{who} signed out', // TODO review
+  'audit.say.auth.refresh': '{who} chose to stay signed in', // TODO review
+  'audit.say.auth.password_changed': '{who} changed their own password', // TODO review
+  'audit.say.user.create': '{who} created an account for {account}', // TODO review
+  'audit.say.user.update': '{who} changed the account of {account}', // TODO review
+  'audit.say.user.password_reset': '{who} set a new password for {account}', // TODO review
+  'audit.say.learner.create': '{who} added {learner}', // TODO review
+  'audit.say.learner.view': '{who} opened the profile of {learner}', // TODO review
+  'audit.say.learner.update': '{who} changed the profile of {learner}', // TODO review
+  'audit.say.learner.assign': '{who} assigned a teacher to {learner}', // TODO review
+  'audit.say.learner.unassign': '{who} removed a teacher from {learner}', // TODO review
+  'audit.say.learner.rollover': '{who} moved {learner} to the new school year', // TODO review
+  'audit.say.learner.rollover.graduated': '{who} marked {learner} as graduated', // TODO review
+  'audit.say.assessment.create': '{who} added a report for {learner}', // TODO review
+  'audit.say.assessment.status': '{who} changed the status of a report for {learner}', // TODO review
+  'audit.say.document.upload': '{who} uploaded a report file for {learner}', // TODO review
+  'audit.say.document.view': '{who} opened a report file of {learner}', // TODO review
+  'audit.say.document.download': '{who} downloaded a report file of {learner}', // TODO review
+  'audit.say.document.delete': '{who} deleted a report file of {learner}', // TODO review
+  'audit.say.ocr.process': '{who} started reading a report for {learner}', // TODO review
+  'audit.say.ocr.view': '{who} opened the text of a report for {learner}', // TODO review
+  'audit.say.ocr.page_edit': '{who} corrected the text of a report for {learner}', // TODO review
+  'audit.say.extraction.run': '{who} asked GABAY to look for findings in a report for {learner}', // TODO review
+  'audit.say.extraction.run.auto': 'GABAY looked for findings in a report for {learner}', // TODO review
+  'audit.say.extraction.refresh': 'GABAY looked for findings again in a report for {learner}', // TODO review
+  'audit.say.extraction.copy': '{who} started a new draft of the findings for {learner}', // TODO review
+  'audit.say.extraction.approve': '{who} approved the findings for {learner}', // TODO review
+  'audit.say.extraction.discard': '{who} discarded a draft of the findings for {learner}', // TODO review
+  'audit.say.finding.add': '{who} added a finding for {learner}', // TODO review
+  'audit.say.finding.edit': '{who} changed a finding for {learner}', // TODO review
+  'audit.say.finding.delete': '{who} deleted a finding for {learner}', // TODO review
+  'audit.say.finding.reorder': '{who} changed the order of the findings for {learner}', // TODO review
+  'audit.say.matching.run': 'GABAY suggested goals for {learner}, asked by {who}', // TODO review
+  'audit.say.recommendation.accept': '{who} accepted a suggested goal for {learner}', // TODO review
+  'audit.say.recommendation.accept_strong': '{who} accepted all strong matches for {learner}', // TODO review
+  'audit.say.recommendation.edit': '{who} changed an accepted goal for {learner}', // TODO review
+  'audit.say.recommendation.reject': '{who} set aside a suggested goal for {learner}', // TODO review
+  'audit.say.recommendation.reset': '{who} undid a decision about a suggested goal for {learner}', // TODO review
+  'audit.say.recommendation.manual_add': '{who} chose a goal for {learner} without a suggestion', // TODO review
+  'audit.say.recommendation.manual_remove': '{who} removed a goal they chose for {learner}', // TODO review
+  'audit.say.iep.create': '{who} started an IEP for {learner}', // TODO review
+  'audit.say.iep.update': '{who} changed the IEP of {learner}', // TODO review
+  'audit.say.iep.import': '{who} brought findings and goals into the IEP of {learner}', // TODO review
+  'audit.say.iep.discard': '{who} discarded an IEP draft for {learner}', // TODO review
+  'audit.say.iep.finalize': '{who} finalized the IEP of {learner}', // TODO review
+  'audit.say.iep.amend': '{who} started an amendment to the IEP of {learner}', // TODO review
+  'audit.say.iep.download': '{who} downloaded the IEP of {learner}', // TODO review
+  'audit.say.iep.finding_add': '{who} added a finding to the IEP of {learner}', // TODO review
+  'audit.say.iep.finding_edit': '{who} changed a finding in the IEP of {learner}', // TODO review
+  'audit.say.iep.finding_delete': '{who} deleted a finding from the IEP of {learner}', // TODO review
+  'audit.say.iep.finding_reorder': '{who} changed the order of the findings in the IEP of {learner}', // TODO review
+  'audit.say.iep.goal_add': '{who} added a goal to the IEP of {learner}', // TODO review
+  'audit.say.iep.goal_edit': '{who} changed a goal in the IEP of {learner}', // TODO review
+  'audit.say.iep.goal_delete': '{who} deleted a goal from the IEP of {learner}', // TODO review
+  'audit.say.iep.goal_reorder': '{who} changed the order of the goals in the IEP of {learner}', // TODO review
+  'audit.say.ilaw.create': '{who} logged an activity for {learner}', // TODO review
+  'audit.say.ilaw.update': '{who} changed a logged activity for {learner}', // TODO review
+  'audit.say.ilaw.delete': '{who} deleted a logged activity for {learner}', // TODO review
+  'audit.say.ilaw.suggest': 'GABAY suggested goals again for an activity of {learner}, asked by {who}', // TODO review
+  'audit.say.ilaw.link_confirm': '{who} confirmed the goal of an activity for {learner}', // TODO review
+  'audit.say.ilaw.link_manual': '{who} chose the goal of an activity for {learner}', // TODO review
+  'audit.say.ilaw.link_reject': '{who} set aside a suggested goal for an activity of {learner}', // TODO review
+  'audit.say.ilaw.link_change': '{who} changed the goal of an activity for {learner}', // TODO review
+  'audit.say.ilaw.link_reset': '{who} undid a decision about the goal of an activity for {learner}', // TODO review
+  'audit.say.progress.create': '{who} recorded progress for {learner}', // TODO review
+  'audit.say.progress.update': '{who} changed a progress record for {learner}', // TODO review
+  'audit.say.progress.delete': '{who} deleted a progress record for {learner}', // TODO review
+  'audit.say.evaluation.preview': '{who} looked at what would be sent to the AI for {learner}', // TODO review
+  'audit.say.evaluation.ai_generate': '{who} asked the AI to draft the evaluation of {learner}', // TODO review
+  'audit.say.evaluation.manual': '{who} started the evaluation of {learner}', // TODO review
+  'audit.say.evaluation.update': '{who} changed the evaluation of {learner}', // TODO review
+  'audit.say.evaluation.finalize': '{who} finalized the evaluation of {learner}', // TODO review
+  'audit.say.evaluation.discard': '{who} discarded an evaluation draft for {learner}', // TODO review
+  'audit.say.goal.create': '{who} added a goal to the goal bank', // TODO review
+  'audit.say.goal.update': '{who} changed a goal in the goal bank', // TODO review
+  'audit.say.goal.activate': '{who} activated a goal in the goal bank', // TODO review
+  'audit.say.goal.archive': '{who} archived a goal in the goal bank', // TODO review
+  'audit.say.goal.delete': '{who} deleted a goal from the goal bank', // TODO review
+  'audit.say.goals.reindex': '{who} refreshed the goal bank so GABAY can suggest from it', // TODO review
+  'audit.say.taxonomy.domain_create': '{who} added an area to the goal bank', // TODO review
+  'audit.say.taxonomy.domain_update': '{who} changed an area in the goal bank', // TODO review
+  'audit.say.taxonomy.skill_create': '{who} added a skill to the goal bank', // TODO review
+  'audit.say.taxonomy.skill_update': '{who} changed a skill in the goal bank', // TODO review
+  'audit.say.school_year.create': '{who} set up a school year', // TODO review
+  'audit.say.school_year.update': '{who} changed the dates of a school year', // TODO review
+  'audit.say.school_year.make_current': '{who} set the current school year', // TODO review
+  'audit.say.school_year.rollover': '{who} started the new school year', // TODO review
+  'audit.say.analytics.drilldown': '{who} opened a list of learners from Analytics', // TODO review
+  'audit.say.audit.export': '{who} downloaded the audit log', // TODO review
+  'users.add': 'Add a user', // TODO review
+  'users.new': 'Add a user', // TODO review
   'users.edit': 'Edit {name}', // TODO translate
   'login.title': 'Sign in to GABAY', // TODO translate
   'login.intro': 'Use the email your school gave you.', // TODO review

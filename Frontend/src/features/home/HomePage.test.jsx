@@ -92,6 +92,29 @@ describe('HomePage', () => {
     renderWithAuth(<HomePage />, { user: USERS.admin })
     expect(await screen.findByText('Not installed')).toBeInTheDocument()
     expect(screen.getByText('Reading reports')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Reading reports is not working' })).toBeInTheDocument()
+  })
+
+  it('gives the Administrator cards that say why they matter, with links they can open', async () => {
+    getHome.mockResolvedValue({ data: { role: 'system_admin', school_year: '2026-2027', cards: [
+      card('unusual_signins', 'alert', 1, [{ label: 'tomas@example.test', sublabel: '6', to: null }], '/admin/audit?category=auth'),
+      card('accounts_waiting', 'check', 2, [
+        { label: 'Lea Garcia', sublabel: 'teacher', to: '/admin/users?search=lea%40example.test' },
+        { label: 'Carmen Villanueva', sublabel: 'sned_coordinator', to: '/admin/users?search=carmen%40example.test' },
+      ], '/admin/users?status=waiting'),
+      card('teachers_unassigned', 'check', 1, [{ label: 'Lea Garcia', sublabel: '2026-2027', to: '/admin/users' }], '/admin/users?role=teacher'),
+      card('system_health', 'done', 0, [{ label: 'database', sublabel: 'ok' }], '/admin/health'),
+    ] } })
+    renderWithAuth(<HomePage />, { user: USERS.admin })
+    expect(await screen.findByText('3 things need you today.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Unusual sign-ins on 1 account' })).toBeInTheDocument()
+    expect(screen.getByText('6 failed sign-ins')).toBeInTheDocument()
+    expect(screen.getByText(/They have never signed in/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Carmen Villanueva\s*SNED Coordinator/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Review accounts' })).toHaveAttribute('href', '/admin/users?status=waiting')
+    expect(screen.getByRole('link', { name: 'See teachers' })).toHaveAttribute('href', '/admin/users?role=teacher')
+    expect(screen.getByRole('link', { name: 'See the audit log' })).toHaveAttribute('href', '/admin/audit?category=auth')
+    expect(screen.getByRole('heading', { name: 'System is working' })).toBeInTheDocument()
   })
 
   it('reports errors', async () => {

@@ -1,6 +1,6 @@
 """Stage 16: to-do homes, the 5-step learner journey and automatic reading after upload."""
 
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import func, select
@@ -197,16 +197,42 @@ def test_admin_home(client, db_session, make_user, login):
     admin = make_user(Role.SYSTEM_ADMIN)
     headers = login(admin)
     make_user(Role.TEACHER, status=UserStatus.INACTIVE)
-    make_user(Role.TEACHER)  # active, no assignment this school year
+    teacher = make_user(Role.TEACHER)  # active, no assignment this school year, never signed in
     client.post("/api/auth/login", json={"email": "nobody@example.test", "password": "wrong-password-1"})
     cards = home(client, headers)
-    assert cards["inactive_accounts"]["count"] == 1
+    # The inactive account is not waiting; the Admin has signed in; the active teacher never has.
+    assert cards["accounts_waiting"]["count"] == 1
+    assert cards["accounts_waiting"]["items"][0]["label"] == teacher.name
     assert cards["teachers_unassigned"]["count"] == 1
-    assert cards["failed_signins"]["count"] == 1
+    assert cards["failed_signins"]["count"] == 1 and "unusual_signins" not in cards
+    # Every link leads somewhere the Admin can open.
+    links = [c["to"] for c in cards.values()] + [i["to"] for c in cards.values() for i in c["items"] if i["to"]]
+    assert all(link.startswith("/admin/") for link in links)
     health = {i["label"]: i["sublabel"] for i in cards["system_health"]["items"]}
     assert health["database"] == "ok" and health["storage"] == get_settings().storage_backend
     # The Admin never gets learner cards.
     assert not any(c in cards for c in ("reports_to_check", "goals_behind", "log_week"))
+
+
+def failed_signin(db_session, email, minutes_ago):
+    db_session.add(AuditLog(actor_name="anonymous", action="auth.login_failed", category="auth",
+                            summary="Failed sign-in", details={"email": email},
+                            occurred_at=datetime.now(UTC) - timedelta(minutes=minutes_ago)))
+
+
+def test_unusual_signins_are_five_failures_on_one_account_within_15_minutes(
+        client, db_session, make_user, login):
+    headers = login(make_user(Role.SYSTEM_ADMIN))
+    for i in range(5):
+        failed_signin(db_session, "quick@example.test", 100 + i * 3)  # 5 within 12 minutes
+        failed_signin(db_session, "slow@example.test", 100 + i * 10)  # 5 within 40 minutes
+        failed_signin(db_session, f"person{i}@example.test", 100)  # 5 people, once each
+        failed_signin(db_session, "old@example.test", 60 * 30 + i)  # yesterday
+    db_session.commit()
+    card = home(client, headers)["unusual_signins"]
+    assert card["tone"] == "alert" and card["count"] == 1
+    assert card["items"] == [{"label": "quick@example.test", "sublabel": "5", "to": None, "learner_id": None}]
+    assert "failed_signins" not in home(client, headers)  # one card about sign-ins, not two
 
 
 @pytest.mark.parametrize("role", [Role.SNED_COORDINATOR, Role.TEACHER, Role.SCHOOL_HEAD, Role.SYSTEM_ADMIN])

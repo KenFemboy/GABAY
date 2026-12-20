@@ -1,32 +1,57 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { createUser, listUsers, updateUser } from '../../api/usersApi'
 import { ALL_ROLES, ROLE_LABELS } from '../../auth/roles'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
-import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
-import { getErrorMessage } from '../../shared/utils/apiError'
-import UserForm from './UserForm'
+import StatusPill from '../../shared/components/StatusPill'
+import useMediaQuery from '../../shared/hooks/useMediaQuery'
+import { cardClass, inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import useT from '../../shared/i18n/useT'
+import { getErrorMessage } from '../../shared/utils/apiError'
+import { accountState, lastSignIn } from './lastSignIn'
+import UserForm from './UserForm'
+
+const STATES = ['active', 'waiting', 'inactive']
+const PILL = { active: 'done', waiting: 'check', inactive: 'not_started' }
+/** One school's staff fits in one request (the server allows at most 200). */
+const LIMIT = 200
+
+/** The server knows active and inactive; "waiting" is an active account nobody has signed in to. */
+const toParams = ({ search, role, status }) => ({
+  ...(search && { search }),
+  ...(role && { role }),
+  ...(status && { status: status === 'waiting' ? 'active' : status }),
+  limit: LIMIT,
+})
 
 export default function UsersPage() {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const locale = lang === 'fil' ? 'fil-PH' : 'en-PH'
   const { user: currentUser } = useAuth()
-  const [filters, setFilters] = useState({ search: '', role: '', status: '' })
-  const [data, setData] = useState({ items: [], total: 0 })
+  const [searchParams] = useSearchParams()
+  const [filters, setFilters] = useState(() => ({
+    search: searchParams.get('search') ?? '',
+    role: ALL_ROLES.includes(searchParams.get('role')) ? searchParams.get('role') : '',
+    status: STATES.includes(searchParams.get('status')) ? searchParams.get('status') : '',
+  }))
+  const [items, setItems] = useState([])
   const [loadState, setLoadState] = useState({ loading: true, error: null })
   const [editing, setEditing] = useState(null) // null | 'new' | user object
   const [message, setMessage] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const openedBy = useRef(null)
+  // On small screens, and beside the open panel, everything about a person goes under their name.
+  const roomy = useMediaQuery('(min-width: 1024px)') && editing === null
 
   useEffect(() => {
     let active = true
-    const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v))
     const timer = setTimeout(() => {
-      listUsers(params)
-        .then(({ data: result }) => {
+      listUsers(toParams(filters))
+        .then(({ data }) => {
           if (!active) return
-          setData(result)
+          setItems(filters.status ? data.items.filter((u) => accountState(u) === filters.status) : data.items)
           setLoadState({ loading: false, error: null })
         })
         .catch((err) => {
@@ -42,17 +67,27 @@ export default function UsersPage() {
   const reload = useCallback(() => setReloadKey((k) => k + 1), [])
   const setFilter = (field) => (e) => setFilters((f) => ({ ...f, [field]: e.target.value }))
 
+  const open = (what, e) => {
+    openedBy.current = e.currentTarget
+    setMessage(null)
+    setEditing(what)
+  }
+  const close = () => {
+    setEditing(null)
+    openedBy.current?.focus()
+  }
+
   const handleCreate = async (payload) => {
     const { data: created } = await createUser(payload)
-    setEditing(null)
-    setMessage(`Created ${created.name}.`)
+    close()
+    setMessage(t('users.created', { name: created.name }))
     reload()
   }
 
   const handleUpdate = async (payload) => {
     const { data: updated } = await updateUser(editing.id, payload)
-    setEditing(null)
-    setMessage(`Saved changes to ${updated.name}.`)
+    close()
+    setMessage(t('users.saved', { name: updated.name }))
     reload()
   }
 
@@ -63,97 +98,101 @@ export default function UsersPage() {
           <h1 className="text-3xl font-bold text-ink">{t('nav.users')}</h1>
           <p className="mt-1 text-muted">{t('users.intro')}</p>
         </div>
-        {editing === null && (
-          <button className={primaryButtonClass} onClick={() => { setMessage(null); setEditing('new') }} type="button">
-            {t('users.add')}
-          </button>
-        )}
+        <button className={editing === null ? primaryButtonClass : secondaryButtonClass} onClick={(e) => open('new', e)} type="button">{t('users.add')}</button>
       </div>
 
-      {message && <Alert tone="success">{message}</Alert>}
+      <div aria-live="polite">{message && <Alert tone="success">{message}</Alert>}</div>
 
-      {editing !== null && (
-        <section className="rounded-xl bg-white p-6 shadow">
-          <h2 className="mb-4 text-lg font-semibold text-ink">
-            {editing === 'new' ? t('users.new') : t('users.edit', { name: editing.name })}
-          </h2>
-          <UserForm
-            isSelf={editing !== 'new' && editing.id === currentUser.id}
-            key={editing === 'new' ? 'new' : editing.id}
-            onCancel={() => setEditing(null)}
-            onSubmit={editing === 'new' ? handleCreate : handleUpdate}
-            user={editing === 'new' ? undefined : editing}
-          />
-        </section>
-      )}
+      <div className={`grid items-start gap-6 ${editing === null ? '' : 'lg:grid-cols-[minmax(0,1fr)_22rem]'}`}>
+        {editing !== null && (
+          <UserPanel key={editing === 'new' ? 'new' : editing.id} title={editing === 'new' ? t('users.new') : t('users.edit', { name: editing.name })}>
+            <UserForm
+              isSelf={editing !== 'new' && editing.id === currentUser.id}
+              onCancel={close}
+              onSubmit={editing === 'new' ? handleCreate : handleUpdate}
+              user={editing === 'new' ? undefined : editing}
+            />
+          </UserPanel>
+        )}
 
-      <section className="rounded-xl bg-white shadow">
-        <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-3">
-          <input aria-label="Search users" className={inputClass} onChange={setFilter('search')} placeholder="Search name or email" value={filters.search} />
-          <select aria-label="Filter by role" className={inputClass} onChange={setFilter('role')} value={filters.role}>
-            <option value="">All roles</option>
-            {ALL_ROLES.map((role) => (
-              <option key={role} value={role}>{ROLE_LABELS[role]}</option>
-            ))}
-          </select>
-          <select aria-label="Filter by status" className={inputClass} onChange={setFilter('status')} value={filters.status}>
-            <option value="">All statuses</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
-        </div>
+        <section aria-label={t('nav.users')} className={`${cardClass} min-w-0 lg:order-1`}>
+          <div className="flex flex-wrap gap-3 border-b border-line p-4">
+            <input aria-label={t('users.search')} className={`${inputClass} min-w-0 flex-[2_1_14rem]`} onChange={setFilter('search')} placeholder={t('users.searchHint')} type="search" value={filters.search} />
+            <select aria-label={t('users.role')} className={`${inputClass} w-auto! flex-[1_1_10rem]`} onChange={setFilter('role')} value={filters.role}>
+              <option value="">{t('users.anyRole')}</option>
+              {ALL_ROLES.map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
+            </select>
+            <select aria-label={t('users.status')} className={`${inputClass} w-auto! flex-[1_1_10rem]`} onChange={setFilter('status')} value={filters.status}>
+              <option value="">{t('users.anyStatus')}</option>
+              {STATES.map((s) => <option key={s} value={s}>{t(s === 'waiting' ? 'users.waitingOption' : `users.status.${s}`)}</option>)}
+            </select>
+          </div>
 
-        {loadState.error && <div className="p-4"><Alert>{loadState.error}</Alert></div>}
+          {loadState.error && <div className="p-4"><Alert>{loadState.error}</Alert></div>}
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-ground text-muted">
-              <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Email</th>
-                <th className="px-4 py-3 font-medium">Role</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Last sign-in</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line-soft">
-              {loadState.loading && data.items.length === 0 && (
-                <tr><td className="px-4 py-6 text-center text-muted" colSpan={6}>Loading users…</td></tr>
-              )}
-              {!loadState.loading && !loadState.error && data.items.length === 0 && (
-                <tr><td className="px-4 py-6 text-center text-muted" colSpan={6}>No users match these filters.</td></tr>
-              )}
-              {data.items.map((u) => (
-                <tr key={u.id}>
-                  <td className="px-4 py-3 font-medium text-ink">
-                    {u.name}
-                    {u.id === currentUser.id && <span className="ml-2 text-xs text-muted">(you)</span>}
-                  </td>
-                  <td className="px-4 py-3 text-muted">{u.email}</td>
-                  <td className="px-4 py-3 text-muted">{ROLE_LABELS[u.role] ?? u.role}</td>
-                  <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${u.status === 'active' ? 'bg-primary-tint text-primary-dark' : 'bg-line text-muted'}`}>
-                      {u.status === 'active' ? 'Active' : 'Inactive'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-muted">
-                    {u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'Never'}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} onClick={() => { setMessage(null); setEditing(u) }} type="button">
-                      Edit
-                    </button>
-                  </td>
+          <div className="relative overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="text-sm text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-medium" scope="col">{t('users.name')}</th>
+                  {roomy && ['role', 'status', 'lastSignIn'].map((k) => <th className="px-4 py-3 font-medium" key={k} scope="col">{t(`users.${k}`)}</th>)}
+                  <th className="px-4 py-3" scope="col"><span className="sr-only">{t('users.actions')}</span></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="border-t border-line px-4 py-3 text-sm text-muted">
-          {data.total} user{data.total === 1 ? '' : 's'}
-        </div>
-      </section>
+              </thead>
+              <tbody className="divide-y divide-line-soft border-t border-line-soft">
+                {items.length === 0 && !loadState.error && (
+                  <tr><td className="px-4 py-6 text-center text-muted" colSpan={roomy ? 5 : 2}>{t(loadState.loading ? 'users.loading' : 'users.none')}</td></tr>
+                )}
+                {items.map((u) => {
+                  const state = accountState(u)
+                  const when = lastSignIn(u.last_login_at, t, locale)
+                  const pill = <StatusPill label={t(`users.status.${state}`)} variant={PILL[state]} />
+                  const role = ROLE_LABELS[u.role] ?? u.role
+                  return (
+                    <tr className={editing?.id === u.id ? 'bg-primary-wash' : ''} key={u.id}>
+                      <td className="px-4 py-3">
+                        <span className="block font-medium text-ink">
+                          {u.name}{u.id === currentUser.id && <span className="ml-2 text-sm font-normal text-muted">{t('users.you')}</span>}
+                        </span>
+                        <span className="block text-sm text-muted wrap-anywhere">{u.email}</span>
+                        {!roomy && (
+                          <>
+                            <span className="block text-sm text-body2">{role}</span>
+                            <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">{pill} {t('users.lastSignInShort', { when })}</span>
+                          </>
+                        )}
+                      </td>
+                      {roomy && (
+                        <>
+                          <td className="px-4 py-3 text-body2">{role}</td>
+                          <td className="px-4 py-3">{pill}</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-body2" title={u.last_login_at ? new Date(u.last_login_at).toLocaleString(locale) : undefined}>{when}</td>
+                        </>
+                      )}
+                      <td className="px-4 py-3 text-right">
+                        <button aria-label={t('users.edit', { name: u.name })} className={`${secondaryButtonClass} px-3! text-sm`} onClick={(e) => open(u, e)} type="button">{t('users.editButton')}</button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p aria-live="polite" className="border-t border-line px-4 py-3 text-sm text-muted">{t('users.count', { count: items.length })}</p>
+        </section>
+      </div>
     </div>
+  )
+}
+
+/** Beside the list on wide screens, above it on small ones. Focus moves here when it opens. */
+function UserPanel({ title, children }) {
+  const heading = useRef(null)
+  useEffect(() => { heading.current?.focus() }, [])
+  return (
+    <section aria-labelledby="user-panel-title" className={`${cardClass} p-5 lg:order-2`}>
+      <h2 className="mb-4 text-lg font-semibold text-ink focus:outline-none" id="user-panel-title" ref={heading} tabIndex={-1}>{title}</h2>
+      {children}
+    </section>
   )
 }
