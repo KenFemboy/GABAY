@@ -827,6 +827,8 @@ Behaviour to know
   of goals; for thousands, move the filters to the server.
 - Audit log dates: the From and To filters use UTC days, the headings use local time. In the
   Philippines an entry from before 8 AM belongs to the previous day in the filters.
+- The server refuses dates after its own "today", so it must run on Philippine time. The Docker
+  image sets this (TZ=Asia/Manila). Without Docker, the computer's own time zone counts.
 - 14 other confirmations still use the browser's own dialog. shared/components/ConfirmDialog
   can replace them.
 

@@ -9,7 +9,11 @@ import { getErrorMessage, getFieldErrors } from '../../shared/utils/apiError'
 import { sendPages } from './pages'
 import PagesField from './PagesField'
 
-const today = () => new Date().toISOString().slice(0, 10)
+// The user's own date: toISOString() alone gives the UTC date, which is yesterday here until 8:00 in the morning.
+const today = () => {
+  const d = new Date()
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+}
 const TYPES = ['informal', 'formal']
 const FIELD_IDS = { assessment_type: 'assessment-type-informal', assessment_date: 'assessment-date', assessor: 'assessment-assessor', notes: 'assessment-notes' }
 const focusFirst = (errors) => document.getElementById(FIELD_IDS[Object.keys(FIELD_IDS).find((key) => errors[key])])?.focus()

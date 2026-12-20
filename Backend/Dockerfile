@@ -5,14 +5,17 @@
 # To run the whole system (database, API, worker, website): docker compose up --build
 FROM python:3.14-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
+# TZ: "today" on the server must be the school's today. On UTC, records dated today are refused
+# as "in the future" until 8:00 in the morning.
+ENV TZ=Asia/Manila \
+    PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     EMBEDDING_CACHE_DIR=/app/.models
 
-# Tesseract OCR with English and Filipino language data (OCR_LANGUAGES=eng+fil).
+# Tesseract OCR with English and Filipino language data (OCR_LANGUAGES=eng+fil); tzdata is for TZ.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-fil \
+    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-fil tzdata \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

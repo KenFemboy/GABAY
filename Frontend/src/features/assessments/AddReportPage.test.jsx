@@ -61,6 +61,19 @@ describe('AddReportPage', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(3)
   })
 
+  it('starts with today in the Philippines, also before 8:00 in the morning', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T23:30:00Z') }) // 7:30 on December 21
+    const zone = vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-480)
+    try {
+      await open()
+      expect(screen.getByLabelText('Date of the report')).toHaveValue('2026-12-21')
+      expect(screen.getByLabelText('Date of the report')).toHaveAttribute('max', '2026-12-21')
+    } finally {
+      zone.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
   it('never makes a second report when the upload has to be tried again', async () => {
     const user = userEvent.setup()
     uploadDocument.mockRejectedValueOnce({ request: {} })
