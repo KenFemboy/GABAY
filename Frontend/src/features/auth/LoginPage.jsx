@@ -1,22 +1,26 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
+import { savesByItself } from '../../auth/session'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
 import FormField from '../../shared/forms/FormField'
-import { inputClass, primaryButtonClass } from '../../shared/forms/styles'
+import { cardClass, inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import useT from '../../shared/i18n/useT'
 
 export default function LoginPage() {
   const { t } = useT()
-  const { user, login, notice } = useAuth()
+  const { user, login, notice, expired } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const redirectTo = location.state?.from?.pathname || '/dashboard'
+  const from = location.state?.from
+  const redirectTo = from ? `${from.pathname}${from.search ?? ''}` : '/dashboard'
+  const message = expired ? t(savesByItself(from?.pathname) ? 'login.expiredSaved' : 'login.expired') : notice
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -37,12 +41,12 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="w-full max-w-md rounded-xl bg-white p-8 shadow">
+    <section className={`${cardClass} w-full max-w-md p-5 sm:p-8`}>
       <h1 className="text-2xl font-bold text-ink">{t('login.title')}</h1>
       <p className="mt-1 text-sm text-muted">{t('login.intro')}</p>
 
       <form className="mt-6 space-y-4" noValidate onSubmit={handleSubmit}>
-        {notice && !error && <Alert tone="info">{notice}</Alert>}
+        {message && !error && <Alert tone="info">{message}</Alert>}
         {error && <Alert>{error}</Alert>}
 
         <FormField htmlFor="email" label={t('login.email')}>
@@ -59,15 +63,20 @@ export default function LoginPage() {
         </FormField>
 
         <FormField htmlFor="password" label={t('login.password')}>
-          <input
-            autoComplete="current-password"
-            className={inputClass}
-            id="password"
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            type="password"
-            value={password}
-          />
+          <div className="mt-1 flex gap-2">
+            <input
+              autoComplete="current-password"
+              className={`${inputClass} mt-0!`}
+              id="password"
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+            />
+            <button aria-label={t(showPassword ? 'login.hidePassword' : 'login.showPassword')} className={`${secondaryButtonClass} shrink-0`} onClick={() => setShowPassword((v) => !v)} type="button">
+              {t(showPassword ? 'login.hide' : 'login.show')}
+            </button>
+          </div>
         </FormField>
 
         <button
@@ -78,6 +87,7 @@ export default function LoginPage() {
           {submitting ? t('login.signingIn') : t('login.signIn')}
         </button>
       </form>
+      <p className="mt-5 text-sm text-muted">{t('login.help')}</p>
     </section>
   )
 }

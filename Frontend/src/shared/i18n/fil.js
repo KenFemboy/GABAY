@@ -522,12 +522,40 @@ const fil = {
   'users.new': 'New user', // TODO translate
   'users.edit': 'Edit {name}', // TODO translate
   'login.title': 'Sign in to GABAY', // TODO translate
-  'login.intro': 'Use the account provided by your System Administrator.', // TODO translate
+  'login.intro': 'Use the email your school gave you.', // TODO review
   'login.email': 'Email', // TODO translate
   'login.password': 'Password', // TODO translate
   'login.signIn': 'Sign in', // TODO translate
   'login.signingIn': 'Signing in…', // TODO translate
+  'login.promise': 'Plan, track and review IEPs in one place.', // TODO review
+  'login.promise.first': 'See what needs you first, as soon as you sign in', // TODO review
+  'login.promise.quick': 'Log a learner\'s week in about a minute, even on a phone', // TODO review
+  'login.promise.decide': 'GABAY only suggests. You decide every goal and every word.', // TODO review
+  'login.accounts': 'For SNED staff. Accounts are made by your System Administrator.', // TODO review
+  'login.help': 'Forgot your password? Ask your System Administrator to reset it. There is no sign-up page: accounts are made for you.', // TODO review
+  'login.show': 'Show', // TODO review
+  'login.hide': 'Hide', // TODO review
+  'login.showPassword': 'Show password', // TODO review
+  'login.hidePassword': 'Hide password', // TODO review
+  'login.expired': 'You were signed out because your session ended. Sign in to continue.', // TODO review
+  'login.expiredSaved': 'You were signed out because your session ended. Your draft was saved. Sign in to pick up where you left off.', // TODO review
+  'session.ending.one': 'You\'ll be signed out in 1 minute.', // TODO review
+  'session.ending.other': 'You\'ll be signed out in {count} minutes.', // TODO review
+  'session.saved': 'Anything you typed is saved.', // TODO review
+  'session.saveFirst': 'Save your work, or stay signed in.', // TODO review
+  'session.failed': 'We couldn\'t reach the server. Check your connection and try again.', // TODO review
+  'session.stay': 'Stay signed in', // TODO review
   'password.intro': 'You will be asked to sign in again afterwards.', // TODO translate
+  'password.rules': 'Password rules', // TODO review
+  'password.rule.length.one': 'At least {count} characters', // TODO review
+  'password.rule.length.other': 'At least {count} characters', // TODO review
+  'password.rule.number': 'Has a number', // TODO review
+  'password.rule.different': 'Not the same as your current password', // TODO review
+  'password.met': 'done', // TODO review
+  'password.notMet': 'not yet', // TODO review
+  'password.fixRules': 'Follow the rules below.', // TODO review
+  'password.again': 'Type the new password again', // TODO review
+  'password.mismatch': 'The two new passwords don\'t match yet.', // TODO review
   'eval.title': 'Year-end evaluation {year}', // TODO translate
   'eval.finalize': 'Finalize', // TODO translate
   'eval.finalizeConfirm': 'Finalize this evaluation? It becomes read-only.', // TODO translate

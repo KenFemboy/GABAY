@@ -1,15 +1,23 @@
+import { Circle, CircleCheck } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { changePassword } from '../../api/authApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
 import FormField from '../../shared/forms/FormField'
-import { inputClass, primaryButtonClass } from '../../shared/forms/styles'
+import { cardClass, inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage, getFieldErrors } from '../../shared/utils/apiError'
 import useT from '../../shared/i18n/useT'
 
 const MIN_LENGTH = 10
+
+/** The rules of a new password, checked while typing. The server checks all but the number again. */
+const RULES = [
+  { key: 'password.rule.length', met: ({ next }) => next.length >= MIN_LENGTH },
+  { key: 'password.rule.number', met: ({ next }) => /\d/.test(next) },
+  { key: 'password.rule.different', met: ({ current, next }) => next !== '' && next !== current },
+]
 
 export default function ChangePasswordPage() {
   const { t } = useT()
@@ -20,17 +28,25 @@ export default function ChangePasswordPage() {
   const [formError, setFormError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
+  const update = (field) => (e) => {
+    setForm((f) => ({ ...f, [field]: e.target.value }))
+    setErrors((current) => ({ ...current, [field]: undefined }))
+  }
+  const mismatch = form.confirm !== '' && form.confirm !== form.next
+  const describe = (id) => ({ 'aria-describedby': `${id}-error`, 'aria-invalid': true })
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (submitting) return
     const clientErrors = {}
-    if (form.next.length < MIN_LENGTH) clientErrors.next = `Use at least ${MIN_LENGTH} characters.`
-    if (form.next !== form.confirm) clientErrors.confirm = 'Passwords do not match.'
+    if (!RULES.every((rule) => rule.met(form))) clientErrors.next = t('password.fixRules')
+    else if (form.next !== form.confirm) clientErrors.confirm = t('password.mismatch')
     setErrors(clientErrors)
     setFormError(null)
-    if (Object.keys(clientErrors).length) return
+    if (Object.keys(clientErrors).length) {
+      document.getElementById(clientErrors.next ? 'next' : 'confirm').focus()
+      return
+    }
 
     setSubmitting(true)
     try {
@@ -50,24 +66,40 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <section className="max-w-lg rounded-xl bg-white p-8 shadow">
+    <section className={`${cardClass} max-w-xl p-5 sm:p-8`}>
       <h1 className="text-2xl font-bold text-ink">{t('header.changePassword')}</h1>
       <p className="mt-1 text-sm text-muted">{t('password.intro')}</p>
 
       <form className="mt-6 space-y-4" noValidate onSubmit={handleSubmit}>
         {formError && <Alert>{formError}</Alert>}
         <FormField error={errors.current} htmlFor="current" label="Current password">
-          <input autoComplete="current-password" className={inputClass} id="current" onChange={update('current')} type="password" value={form.current} />
+          <input autoComplete="current-password" className={inputClass} id="current" {...(errors.current ? describe('current') : {})} onChange={update('current')} type="password" value={form.current} />
         </FormField>
-        <FormField error={errors.next} hint={`At least ${MIN_LENGTH} characters.`} htmlFor="next" label="New password">
-          <input autoComplete="new-password" className={inputClass} id="next" onChange={update('next')} type="password" value={form.next} />
+        <FormField error={errors.next} htmlFor="next" label="New password">
+          <input autoComplete="new-password" className={inputClass} id="next" {...(errors.next ? describe('next') : { 'aria-describedby': 'password-rules' })} onChange={update('next')} type="password" value={form.next} />
         </FormField>
-        <FormField error={errors.confirm} htmlFor="confirm" label="Confirm new password">
-          <input autoComplete="new-password" className={inputClass} id="confirm" onChange={update('confirm')} type="password" value={form.confirm} />
+        <ul aria-label={t('password.rules')} className="space-y-1.5 text-sm" id="password-rules">
+          {RULES.map((rule) => {
+            const met = rule.met(form)
+            const Icon = met ? CircleCheck : Circle
+            return (
+              <li className={`flex items-center gap-2 ${met ? 'text-primary' : 'text-muted'}`} key={rule.key}>
+                <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+                {t(rule.key, { count: MIN_LENGTH })}
+                <span className="sr-only">: {t(met ? 'password.met' : 'password.notMet')}</span>
+              </li>
+            )
+          })}
+        </ul>
+        <FormField error={errors.confirm ?? (mismatch ? t('password.mismatch') : undefined)} htmlFor="confirm" label={t('password.again')}>
+          <input autoComplete="new-password" className={inputClass} id="confirm" {...(errors.confirm || mismatch ? describe('confirm') : {})} onChange={update('confirm')} type="password" value={form.confirm} />
         </FormField>
-        <button className={primaryButtonClass} disabled={submitting || !form.current} type="submit">
-          {submitting ? 'Saving…' : 'Change password'}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button className={primaryButtonClass} disabled={submitting || !form.current} type="submit">
+            {submitting ? t('common.saving') : t('header.changePassword')}
+          </button>
+          <Link className={secondaryButtonClass} to="/dashboard">{t('common.cancel')}</Link>
+        </div>
       </form>
     </section>
   )

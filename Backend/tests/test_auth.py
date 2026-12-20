@@ -1,8 +1,10 @@
 from datetime import UTC, datetime, timedelta
 
 import jwt
+from sqlalchemy import func, select
 
 from app.core.config import get_settings
+from app.models.audit import AuditLog
 from app.models.user import Role, UserStatus
 
 DEFAULT_PASSWORD = "correct-horse-battery"  # matches conftest
@@ -149,3 +151,54 @@ def test_logout_requires_auth_and_succeeds(client, make_user, login):
     user = make_user()
     assert client.post("/api/auth/logout").status_code == 401
     assert client.post("/api/auth/logout", headers=login(user)).status_code == 204
+
+
+# --- Stay signed in ----------------------------------------------------------
+
+
+def test_refresh_gives_a_new_token_that_lasts_longer(client, make_user, db_session):
+    user = make_user(Role.TEACHER)
+    settings = get_settings()
+    now = datetime.now(UTC)
+    old = jwt.encode(
+        {"sub": str(user.id), "ver": 0, "type": "access", "iat": now - timedelta(minutes=58), "exp": now + timedelta(minutes=2)},
+        settings.jwt_secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
+    response = client.post("/api/auth/refresh", headers={"Authorization": f"Bearer {old}"})
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["user"]["id"] == user.id
+    assert body["expires_in"] == settings.access_token_expire_minutes * 60
+    claims = jwt.decode(body["access_token"], settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
+    assert claims["exp"] > (now + timedelta(minutes=2)).timestamp()
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {body['access_token']}"}).status_code == 200
+    row = db_session.scalar(select(AuditLog).where(AuditLog.action == "auth.refresh"))
+    assert (row.actor_user_id, row.category) == (user.id, "auth")
+
+
+def test_refresh_never_revives_an_ended_session(client, make_user, login, db_session):
+    user = make_user()
+    settings = get_settings()
+    past = datetime.now(UTC) - timedelta(hours=2)
+    expired = jwt.encode(
+        {"sub": str(user.id), "ver": 0, "type": "access", "iat": past, "exp": past + timedelta(minutes=1)},
+        settings.jwt_secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
+    cases = [({}, "not_authenticated"), ({"Authorization": f"Bearer {expired}"}, "token_expired"),
+             ({"Authorization": "Bearer not-a-token"}, "invalid_token")]
+    for headers, code in cases:
+        response = client.post("/api/auth/refresh", headers=headers)
+        assert (response.status_code, response.json()["error"]["code"]) == (401, code)
+
+    headers = login(user)
+    user.token_version += 1  # what changing the password does
+    db_session.commit()
+    assert client.post("/api/auth/refresh", headers=headers).json()["error"]["code"] == "invalid_token"
+
+    headers = login(user)
+    user.status = UserStatus.INACTIVE.value
+    db_session.commit()
+    assert client.post("/api/auth/refresh", headers=headers).json()["error"]["code"] == "account_inactive"
+    assert db_session.scalar(select(func.count(AuditLog.id)).where(AuditLog.action == "auth.refresh")) == 0

@@ -54,6 +54,20 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
     )
 
 
+@router.post("/refresh", response_model=TokenResponse)
+def refresh(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> TokenResponse:
+    """A new short-lived token for a token that is still good (the "Stay signed in" button).
+
+    ``get_current_user`` already refuses expired, old (password changed) and inactive accounts'
+    tokens, so an ended session can only be opened again with the password. The old token is not
+    cancelled; it ends by itself at its own time.
+    """
+    token, expires_in = create_access_token(current_user.id, current_user.token_version)
+    audit.record(db, user=current_user, action="auth.refresh", category=AuditCategory.AUTH,
+                 summary="Stayed signed in", entity=("user", current_user.id), commit=True)
+    return TokenResponse(access_token=token, expires_in=expires_in, user=UserRead.model_validate(current_user))
+
+
 @router.get("/me", response_model=UserRead)
 def me(current_user: User = Depends(get_current_user)) -> User:
     return current_user

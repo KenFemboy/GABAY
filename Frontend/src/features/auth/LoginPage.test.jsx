@@ -46,6 +46,24 @@ describe('LoginPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Your session has expired.')
   })
 
+  it('promises a saved draft only on screens that save by themselves', () => {
+    const at = (pathname) => renderWithAuth(<LoginPage />, { route: { pathname: '/login', state: { from: { pathname, search: '' } } }, path: '/login', auth: { expired: true, notice: 'Your session has expired.' } })
+    const first = at('/learners/4/log')
+    expect(screen.getByRole('status')).toHaveTextContent('Your draft was saved. Sign in to pick up where you left off.')
+    first.unmount()
+    at('/learners/new')
+    expect(screen.getByRole('status')).toHaveTextContent('your session ended. Sign in to continue.')
+  })
+
+  it('can show the password', async () => {
+    renderWithAuth(<LoginPage />, { route: '/login', path: '/login' })
+    await userEvent.type(screen.getByLabelText('Password'), 'secret')
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text')
+    await userEvent.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
+  })
+
   it('redirects a signed-in user away from the login page', () => {
     renderWithAuth(<LoginPage />, { user: USERS.teacher, route: '/login', path: '/login', extraRoutes: dashboard })
     expect(screen.getByText('Dashboard page')).toBeInTheDocument()
