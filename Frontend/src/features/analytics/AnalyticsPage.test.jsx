@@ -33,7 +33,7 @@ describe('AnalyticsPage', () => {
     show({ goals_total: 3, goals_below_aim: 2, on_track_or_met_pct: 33, goals_by_status: { below_aim: 2, on_track: 1 },
       goals_by_domain_status: [{ domain: 'mathematics', statuses: { below_aim: 2, on_track: 1 } }] }, ACTIVITY)
     expect(await screen.findByText('ILAW linked to a goal')).toBeInTheDocument()
-    expect(card('Goals by status').getByRole('link', { name: /Below aim line: 2/ })).toBeInTheDocument()
+    expect(card('Goals by status').getByRole('link', { name: /Falling behind: 2/ })).toBeInTheDocument()
     expect(card('Goals by domain').getByText('Mathematics')).toBeInTheDocument()
     expect(card('Activity per month').getByText('60%')).toBeInTheDocument()
   })
@@ -44,6 +44,6 @@ describe('AnalyticsPage', () => {
     expect(await screen.findByText(/No ILAW activities or progress records between/)).toBeInTheDocument()
     expect(card('Goals by status').getByText(/No goals to track yet/)).toBeInTheDocument()
     expect(card('Goals by domain').getByText(/Goals appear here by domain/)).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Below aim line: / })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Falling behind: / })).not.toBeInTheDocument()
   })
 })

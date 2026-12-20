@@ -36,7 +36,7 @@ export default function DashboardSummary() {
         <StatTile label="Active learners" to={to} value={c.active_learners} />
         <StatTile label="IEP coverage" to={to} value={c.iep_coverage_pct == null ? '—' : `${c.iep_coverage_pct}%`} />
         <StatTile label="Goals tracked" to={to} value={g.goals_total} />
-        <StatTile label="Goals below aim" to={to} value={g.goals_below_aim} />
+        <StatTile label="Goals falling behind" to={to} value={g.goals_below_aim} />
       </div>
     </section>
   )

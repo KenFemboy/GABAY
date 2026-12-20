@@ -56,7 +56,7 @@ export default function Timeline({ learnerId, goals, refreshKey }) {
         {KINDS.map((k) => (
           <button
             aria-pressed={types.has(k)}
-            className={`rounded-full border px-2.5 py-1 text-xs ${types.has(k) ? 'border-primary/40 bg-primary-tint text-primary-dark' : 'border-line text-muted'}`}
+            className={`min-h-11 rounded-full border px-3 text-sm ${types.has(k) ? 'border-primary/40 bg-primary-tint text-primary-dark' : 'border-line text-muted'}`}
             key={k}
             onClick={() => toggle(k)}
             type="button"
@@ -64,8 +64,8 @@ export default function Timeline({ learnerId, goals, refreshKey }) {
             <span aria-hidden="true">{ICONS[k]}</span> {EVIDENCE_LABELS[k]}
           </button>
         ))}
-        <label className="text-xs text-muted">From<input className={`${inputClass} mt-0 py-1 text-xs`} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} type="date" value={range.from} /></label>
-        <label className="text-xs text-muted">To<input className={`${inputClass} mt-0 py-1 text-xs`} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} type="date" value={range.to} /></label>
+        <label className="text-sm text-muted">From<input className={`${inputClass} mt-0!`} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} type="date" value={range.from} /></label>
+        <label className="text-sm text-muted">To<input className={`${inputClass} mt-0!`} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} type="date" value={range.to} /></label>
       </div>
       {error && <Alert>{error}</Alert>}
       {items && items.length === 0 && <p className="text-sm text-muted">Nothing recorded for these filters.</p>}

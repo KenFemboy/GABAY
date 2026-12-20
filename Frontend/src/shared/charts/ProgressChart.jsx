@@ -1,5 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 
+import useMediaQuery from '../hooks/useMediaQuery'
+
 /*
  * Per-goal progress chart (hand-built SVG).
  *
@@ -8,13 +10,15 @@ import { useId, useMemo, useState } from 'react'
  * selective direct labels (target + latest only), crosshair tooltip that snaps
  * to the nearest data date, a table view, and text in text inks (never in the
  * series colour). Series colour = reference palette categorical slot 1
- * (#257de0), validated with validate_palette.js; the aim and target lines are
- * neutral inks distinguished by dash pattern AND direct labels.
+ * (#257de0), validated with validate_palette.js; the target (dashed) and aim
+ * (dotted) lines are neutral inks distinguished by dash pattern AND labels.
+ * Phones get a narrower drawing, so the text stays readable instead of shrinking.
  */
 
-const W = 640
-const H = 260
-const M = { top: 16, right: 92, bottom: 30, left: 44 }
+const WIDE = { W: 640, H: 260, M: { top: 16, right: 92, bottom: 30, left: 44 }, font: 11 }
+const NARROW = { W: 340, H: 220, M: { top: 22, right: 14, bottom: 28, left: 40 }, font: 12 }
+const TARGET_DASH = '7 5'
+const AIM_DASH = '1.5 4.5'
 const COLORS = {
   series: '#257de0',
   surface: '#ffffff',
@@ -41,6 +45,8 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
   const id = useId()
   const [hover, setHover] = useState(null) // index into points
   const [showTable, setShowTable] = useState(false)
+  const narrow = useMediaQuery('(max-width: 639px)')
+  const { W, H, M, font } = narrow ? NARROW : WIDE
   const unit = data.goal.target_unit
   const points = data.points
   const start = data.start_date
@@ -48,6 +54,7 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
 
   const model = useMemo(() => {
     if (!start || !end) return null
+    const { W, H, M } = narrow ? NARROW : WIDE
     const t0 = toTime(start)
     const t1 = Math.max(toTime(end), t0 + 86400000)
     const values = [data.target_value, data.baseline_value, ...points.map((p) => p.value)].filter((v) => v != null)
@@ -64,7 +71,7 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
       d.setUTCMonth(d.getUTCMonth() + 2)
     }
     return { x, y, ticks, monthTicks, yMax }
-  }, [start, end, points, unit, data.target_value, data.baseline_value])
+  }, [start, end, points, unit, data.target_value, data.baseline_value, narrow])
 
   const status = data.status
   const latest = points.at(-1)
@@ -99,15 +106,15 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
             Data
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <svg height="10" width="22"><line stroke={COLORS.ink} strokeDasharray="5 4" strokeWidth="1.5" x1="1" x2="21" y1="5" y2="5" /></svg>
+            <svg height="10" width="22"><line stroke={COLORS.ink} strokeDasharray={AIM_DASH} strokeLinecap="round" strokeWidth="2" x1="1" x2="21" y1="5" y2="5" /></svg>
             Aim line
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <svg height="10" width="22"><line stroke={COLORS.inkSecondary} strokeWidth="1" x1="1" x2="21" y1="5" y2="5" /></svg>
+            <svg height="10" width="22"><line stroke={COLORS.inkSecondary} strokeDasharray={TARGET_DASH} strokeWidth="2" x1="1" x2="21" y1="5" y2="5" /></svg>
             Target
           </span>
         </span>
-        <button className="text-primary hover:underline" onClick={() => setShowTable((v) => !v)} type="button">
+        <button className="min-h-11 text-sm font-semibold text-primary hover:underline" onClick={() => setShowTable((v) => !v)} type="button">
           {showTable ? 'Show chart' : 'Show table'}
         </button>
       </figcaption>
@@ -151,19 +158,19 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
             {ticks.map((t) => (
               <g key={t}>
                 <line stroke={t === 0 ? COLORS.axis : COLORS.grid} strokeWidth="1" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} />
-                <text className="tabular-nums" dominantBaseline="middle" fill={COLORS.inkSecondary} fontSize="11" textAnchor="end" x={M.left - 6} y={y(t)}>{fmtValue(t, unit)}</text>
+                <text className="tabular-nums" dominantBaseline="middle" fill={COLORS.inkSecondary} fontSize={font} textAnchor="end" x={M.left - 6} y={y(t)}>{fmtValue(t, unit)}</text>
               </g>
             ))}
             {monthTicks.map((d) => (
-              <text fill={COLORS.inkSecondary} fontSize="11" key={d} textAnchor="middle" x={x(d)} y={H - 10}>
+              <text fill={COLORS.inkSecondary} fontSize={font} key={d} textAnchor="middle" x={x(d)} y={H - 10}>
                 {new Date(`${d}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' })}
               </text>
             ))}
             {/* Target reference line + direct label */}
             {data.target_value != null && (
               <g>
-                <line stroke={COLORS.inkSecondary} strokeWidth="1" x1={M.left} x2={W - M.right} y1={y(data.target_value)} y2={y(data.target_value)} />
-                <text dominantBaseline="middle" fill={COLORS.inkSecondary} fontSize="11" x={W - M.right + 6} y={y(data.target_value)}>
+                <line stroke={COLORS.inkSecondary} strokeDasharray={TARGET_DASH} strokeWidth="2" x1={M.left} x2={W - M.right} y1={y(data.target_value)} y2={y(data.target_value)} />
+                <text dominantBaseline="middle" fill={COLORS.ink} fontSize={font} fontWeight="600" textAnchor={narrow ? 'end' : 'start'} x={narrow ? W - M.right : W - M.right + 6} y={y(data.target_value) - (narrow ? 10 : 0)}>
                   Target {fmtValue(data.target_value, unit)}
                 </text>
               </g>
@@ -171,7 +178,7 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
             {/* Aim line: baseline at start -> target at target date */}
             {data.aim_start && data.aim_end && (
               <g>
-                <line stroke={COLORS.ink} strokeDasharray="5 4" strokeWidth="1.5" x1={x(data.aim_start.date)} x2={x(data.aim_end.date)} y1={y(data.aim_start.value)} y2={y(data.aim_end.value)} />
+                <line stroke={COLORS.ink} strokeDasharray={AIM_DASH} strokeLinecap="round" strokeWidth="2" x1={x(data.aim_start.date)} x2={x(data.aim_end.date)} y1={y(data.aim_start.value)} y2={y(data.aim_end.value)} />
                 <circle cx={x(data.aim_start.date)} cy={y(data.aim_start.value)} fill={COLORS.surface} r="4" stroke={COLORS.ink} strokeWidth="1.5" />
               </g>
             )}
@@ -199,7 +206,7 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
             ))}
             {/* Direct label on the latest value only */}
             {latest && hover == null && (
-              <text dominantBaseline="middle" fill={COLORS.ink} fontSize="11" fontWeight="600" x={x(latest.recorded_on) + 9} y={y(latest.value) - 10}>
+              <text dominantBaseline="middle" fill={COLORS.ink} fontSize={font} fontWeight="600" textAnchor={x(latest.recorded_on) > W - M.right - 50 ? 'end' : 'start'} x={x(latest.recorded_on) + 9} y={y(latest.value) - 10}>
                 {fmtValue(latest.value, unit)}
               </text>
             )}

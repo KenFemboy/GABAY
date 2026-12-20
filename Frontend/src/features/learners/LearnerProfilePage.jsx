@@ -124,7 +124,7 @@ function LearnerProfile({ learnerId }) {
 
   return (
     <div className="space-y-6">
-      <Link className="text-sm font-medium text-primary hover:underline" to="/learners">
+      <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline" to="/learners">
         ← All learners
       </Link>
 

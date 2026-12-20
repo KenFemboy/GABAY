@@ -17,7 +17,7 @@ describe('DrilldownPage', () => {
         status: 'below_aim', latest: 41, target: 80, unit: 'percent' }] } })
     renderWithAuth(<DrilldownPage />, { user: USERS.coordinator,
       route: '/analytics/drilldown?metric=goal_status&value=below_aim&school_year=2026-2027', path: '/analytics/drilldown' })
-    expect(await screen.findByRole('heading', { name: /Goals: Below aim/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Goals: Falling behind/i })).toBeInTheDocument()
     expect(screen.getByText(/1 goal$/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Elias Estrada' })).toHaveAttribute('href', '/learners/5?tab=progress')
     expect(screen.getByText('41%')).toBeInTheDocument()

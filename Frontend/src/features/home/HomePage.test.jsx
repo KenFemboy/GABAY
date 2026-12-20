@@ -38,16 +38,45 @@ describe('HomePage', () => {
     expect(screen.getByRole('navigation', { name: 'Everything else' })).toHaveTextContent('Learners')
   })
 
-  it('shows the Teacher one card per learner', async () => {
-    getHome.mockResolvedValue({ data: { role: 'teacher', school_year: '2026-2027', cards: [
-      card('log_week', 'check', 1, [{ label: 'Bea Bernal', sublabel: '', to: '/learners/7?tab=ilaw', learner_id: 7 }], '/learners/7?tab=ilaw'),
-      card('logged_week', 'done', 1, [{ label: 'Kiko Castro', sublabel: '2026-11-24', to: '/learners/9?tab=ilaw', learner_id: 9 }], '/learners/9?tab=ilaw'),
+  describe('for a Teacher', () => {
+    const week = () => getHome.mockResolvedValue({ data: { role: 'teacher', school_year: '2026-2027', cards: [
+      card('goals_behind', 'alert', 1, [{ label: 'Kiko Castro', sublabel: 'Goal 2', to: '/learners/9?tab=progress', learner_id: 9 }], '/progress/attention'),
+      card('logged_week', 'done', 1, [{ label: 'Kiko Castro', sublabel: '2026-11-24', to: '/learners/9/log', learner_id: 9 }], '/learners/9/log'),
+      card('log_week', 'check', 1, [{ label: 'Bea Bernal', sublabel: '', to: '/learners/7/log', learner_id: 7 }], '/learners/7/log'),
     ] } })
-    renderWithAuth(<HomePage />, { user: USERS.teacher })
-    expect(await screen.findByRole('heading', { name: 'My learners this week' })).toBeInTheDocument()
-    expect(screen.getByText('Not logged this week')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Log the week' })).toHaveAttribute('href', '/learners/7?tab=ilaw')
-    expect(screen.getByText('Logged 2026-11-24')).toBeInTheDocument()
+
+    it('shows one Log the week button and one card per learner', async () => {
+      week()
+      renderWithAuth(<HomePage />, { user: USERS.teacher })
+      expect(await screen.findByRole('heading', { name: 'My learners this week' })).toBeInTheDocument()
+      expect(screen.getByText(/^Week of \w+ \d+$/)).toBeInTheDocument()
+      expect(screen.getByText('1 of 2 not logged this week')).toBeInTheDocument()
+      // The big button starts with the first learner that is not logged yet.
+      expect(screen.getByRole('link', { name: 'Log the week' })).toHaveAttribute('href', '/learners/7/log')
+      expect(screen.getByText('Not logged this week')).toBeInTheDocument()
+      expect(screen.getByText('Logged Tuesday')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'View the progress of Kiko Castro' })).toHaveAttribute('href', '/learners/9?tab=progress')
+      // A Teacher cannot open the alerts page, so the card links to the learner instead.
+      expect(screen.getByRole('link', { name: /Kiko Castro\s*Goal 2/ })).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'See alerts' })).not.toBeInTheDocument()
+    })
+
+    it('says which logs are waiting on this device when there is no connection', async () => {
+      week()
+      localStorage.setItem(`gabay.quicklog.${USERS.teacher.id}.9`, '{}')
+      localStorage.setItem('gabay.quicklog.999.7', '{}') // another account on the same device
+      const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+      const { unmount } = renderWithAuth(<HomePage />, { user: USERS.teacher })
+      expect(await screen.findByText('You are offline.')).toBeInTheDocument()
+      expect(screen.getByText(/^1 log is kept on this device/)).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Log the week for Kiko Castro' })).toBeInTheDocument()
+      unmount()
+      online.mockReturnValue(true)
+      renderWithAuth(<HomePage />, { user: USERS.teacher })
+      expect(await screen.findByText('A log is waiting to be saved')).toBeInTheDocument()
+      expect(screen.queryByText('You are offline.')).not.toBeInTheDocument()
+      online.mockRestore()
+    })
   })
 
   it('shows the School Head the overview and the Admin system health', async () => {

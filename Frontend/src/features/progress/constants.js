@@ -17,7 +17,7 @@ export const EVIDENCE_LABELS = {
 export const STATUS = {
   met: { label: 'Target met', icon: '✓', className: 'bg-primary-tint text-primary-dark border-primary/40', dot: '#0aac23' },
   on_track: { label: 'On track', icon: '↗', className: 'bg-primary-tint text-primary-dark border-primary/40', dot: '#0aac23' },
-  below_aim: { label: 'Below aim line', icon: '!', className: 'bg-danger-tint text-danger-text border-danger/40', dot: '#dc3c3d' },
+  below_aim: { label: 'Falling behind', icon: '!', className: 'bg-danger-tint text-danger-text border-danger/40', dot: '#dc3c3d' },
   no_recent_data: { label: 'No recent data', icon: '⏱', className: 'bg-amber-wash text-amber-text border-amber-border', dot: '#fbb315' },
   no_data: { label: 'No data yet', icon: '○', className: 'bg-amber-wash text-amber-text border-amber-border', dot: '#f18a59' },
   no_baseline: { label: 'No numeric baseline', icon: '?', className: 'bg-line-soft text-body2 border-line-strong', dot: '#666666' },

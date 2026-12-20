@@ -45,6 +45,17 @@ const fil = {
   'home.overview': 'School overview', // TODO translate
   'home.myLearners': 'My learners this week', // TODO translate
   'home.loading': 'Loading your to-do list…', // TODO translate
+  'home.weekOf': 'Week of {date}', // TODO review
+  'home.notLogged': '{open} of {total} not logged this week', // TODO review
+  'home.startsWith': 'Starts with {name}', // TODO review
+  'home.log': 'Log', // TODO review
+  'home.logLearner': 'Log the week for {name}', // TODO review
+  'home.view': 'View', // TODO review
+  'home.viewLearner': 'View the progress of {name}', // TODO review
+  'home.draftWaiting': 'A log is waiting to be saved', // TODO review
+  'home.offline': 'You are offline.', // TODO review
+  'home.offlineDrafts.one': '1 log is kept on this device. Open it and press “Save log” when you are back online.', // TODO review
+  'home.offlineDrafts.other': '{count} logs are kept on this device. Open each one and press “Save log” when you are back online.', // TODO review
 
   'home.card.reports_to_check.one': '1 report needs your check', // TODO translate
   'home.card.reports_to_check.other': '{count} reports need your check', // TODO translate
@@ -253,6 +264,15 @@ const fil = {
   'quicklog.err.range': 'Enter a number from {min} to {max}.', // TODO review
   'quicklog.err.rangeAbove': 'Enter a number above {min}, up to {max}.', // TODO review
   'quicklog.err.whole': 'Enter a whole number.', // TODO review
+  'progress.started': 'Started at', // TODO review
+  'progress.now': 'Now', // TODO review
+  'progress.target': 'Target', // TODO review
+  'progress.recent': 'Recent records', // TODO review
+  'progress.noRecords': 'Nothing logged for this goal yet.', // TODO review
+  'progress.today': 'Today', // TODO review
+  'progress.of': '{value} of {total}', // TODO review
+  'progress.logGoal': 'Log progress for this goal', // TODO review
+  'progress.intro': 'Goals of the active IEP (v{version}). The dotted aim line runs from the baseline to the target. A goal is falling behind when the middle of its last 3 results is below that line.', // TODO review
 
   'nav.schoolYear': 'School year', // TODO translate
   'nav.health': 'System health', // TODO translate

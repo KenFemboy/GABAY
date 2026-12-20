@@ -189,7 +189,7 @@ export default function AnalyticsPage() {
             <StatTile def={defs.active_learners} label="Active learners" to={drill('active_learners')} value={c.active_learners} />
             <StatTile def={defs.iep_coverage_pct} label="IEP coverage" sub={`${c.iep_finalized} of ${c.active_learners} with a finalized IEP`} to={drill('iep_finalized')} value={c.iep_coverage_pct == null ? '—' : `${c.iep_coverage_pct}%`} />
             <StatTile def={defs.goals_total} label="Goals tracked" sub={g.on_track_or_met_pct == null ? 'No goals with data yet' : `${g.on_track_or_met_pct}% on track or met`} to={drill('goals_total')} value={g.goals_total} />
-            <StatTile def={defs.goals_below_aim} label="Goals below aim" to={drill('goal_status', 'below_aim')} value={g.goals_below_aim} />
+            <StatTile def={defs.goals_below_aim} label="Goals falling behind" to={drill('goal_status', 'below_aim')} value={g.goals_below_aim} />
             <StatTile def={defs.reviews_due_30d} label="Reviews due (30 days)" to={drill('reviews_due_30d')} value={c.reviews_due_30d} />
           </div>
 
