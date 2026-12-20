@@ -10,9 +10,11 @@ import Alert from '../../shared/components/Alert'
 import TodoCard from '../../shared/components/TodoCard'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import DashboardSummary from '../dashboard/DashboardSummary'
+import RecentlyFinished from './RecentlyFinished'
 import TeacherWeek from './TeacherWeek'
 
 const isWeek = (card) => card.key === 'log_week' || card.key === 'logged_week'
+const isRecent = (card) => card.key.startsWith('recent_')
 /** Monday of this week, the same start the server uses for "logged this week". */
 const monday = () => {
   const d = new Date()
@@ -47,9 +49,10 @@ export default function HomePage() {
   const others = NAV_ITEMS.filter((i) => i.to !== '/dashboard' && i.roles.includes(user.role))
   const all = state.data?.cards ?? []
   // Teachers cannot open the alerts page, so their "falling behind" card links to each learner only.
-  const cards = isTeacher ? all.filter((c) => !isWeek(c)).map((c) => (c.key === 'goals_behind' ? { ...c, to: null } : c)) : all
+  const cards = isTeacher ? all.filter((c) => !isWeek(c)).map((c) => (c.key === 'goals_behind' ? { ...c, to: null } : c)) : all.filter((c) => !isRecent(c))
   const firstName = user.name.split(' ')[0]
   const isAdmin = user.role === ROLES.SYSTEM_ADMIN
+  const isHead = user.role === ROLES.SCHOOL_HEAD
   const urgent = all.filter((c) => c.tone === 'alert' || c.tone === 'check').length
 
   return (
@@ -62,6 +65,7 @@ export default function HomePage() {
           </p>
         )}
         {state.data && <p className="mt-1 text-muted">{t('home.schoolYear', { year: state.data.school_year })}</p>}
+        {isHead && <p className="mt-1 text-body2">{t('home.viewOnly')}</p>}
         {isAdmin && urgent > 0 && <p className="mt-1 text-body2">{t('home.needYou', { count: urgent })}</p>}
       </header>
 
@@ -70,7 +74,7 @@ export default function HomePage() {
 
       {isTeacher && state.data && <TeacherWeek cards={all.filter(isWeek)} />}
 
-      {state.data && all.length === 0 && (
+      {state.data && (isTeacher ? all : cards).length === 0 && (
         <p className="rounded-xl bg-primary-tint px-4 py-6 text-center text-primary">✓ {t('home.allClear')}</p>
       )}
 
@@ -103,11 +107,12 @@ export default function HomePage() {
         })}
       </div>
 
-      {user.role === ROLES.SCHOOL_HEAD && (
+      {isHead && (
         <section aria-label={t('home.overview')}>
           <DashboardSummary />
         </section>
       )}
+      {isHead && state.data && <RecentlyFinished cards={all} />}
 
       {others.length > 0 && (
         <nav aria-label={t('home.everythingElse')} className="border-t border-line pt-4">

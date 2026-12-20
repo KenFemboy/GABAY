@@ -24,6 +24,9 @@ describe('StepTracker', () => {
     expect(current).toHaveTextContent('Needs your check')  // state in words, not colour alone
     expect(screen.getByRole('link', { name: 'Continue: Findings' })).toHaveAttribute('href', '/learners/5?tab=findings')
     expect(screen.getByText('Findings are ready to check')).toBeInTheDocument()
+    // Phones show icons only, so one line names the step and its state.
+    expect(screen.getByText('Step 2 of 5 · Findings').closest('p')).toHaveTextContent('Step 2 of 5 · Findings · needs your check')
+    expect(screen.getByRole('link', { name: /^Goals/ })).toHaveAttribute('href', '/learners/5?tab=goals')
   })
 
   it('celebrates when every step is done', () => {

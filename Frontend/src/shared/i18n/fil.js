@@ -18,6 +18,14 @@ const fil = {
   'api.degraded': 'Some services are slow', // TODO translate
   'api.unavailable': 'Cannot reach the server', // TODO translate
   'api.checking': 'Checking…', // TODO translate
+  'search.label': 'Search a learner by name or code', // TODO review
+  'search.results': 'Learners found', // TODO review
+  'search.searching': 'Searching…', // TODO review
+  'search.none': 'No learner matches “{term}”.', // TODO review
+  'search.found.one': '1 learner found', // TODO review
+  'search.found.other': '{count} learners found', // TODO review
+  'search.more.one': '1 more. Type more letters to narrow the list.', // TODO review
+  'search.more.other': '{count} more. Type more letters to narrow the list.', // TODO review
 
   'status.reading': 'Reading…', // TODO translate
   'status.check': 'Needs your check', // TODO translate
@@ -37,12 +45,25 @@ const fil = {
   'tracker.state.done': 'Done', // TODO translate
   'tracker.continue': 'Continue: {step}', // TODO translate
   'tracker.allDone': 'All steps are done. Keep logging progress every week.', // TODO translate
+  'tracker.stepOf': 'Step {number} of {total}', // TODO review
 
   'home.greeting': 'Hello, {name}', // TODO translate
   'home.schoolYear': 'School year {year}', // TODO translate
   'home.allClear': 'Nothing needs your attention right now.', // TODO translate
   'home.everythingElse': 'Everything else', // TODO translate
   'home.overview': 'School overview', // TODO translate
+  'home.viewOnly': 'Everything here is view only.', // TODO review
+  'home.recent.title': 'Recently finished', // TODO review
+  'home.recent.when': 'In the last 30 days', // TODO review
+  'home.recent.none': 'No IEP or evaluation was finalized in the last 30 days.', // TODO review
+  'home.recent.recent_ieps': 'IEP for {name}', // TODO review
+  'home.recent.recent_evaluations': 'Year-end evaluation for {name}', // TODO review
+  'home.recent.recent_ieps.open': 'Open the IEP for {name}', // TODO review
+  'home.recent.recent_evaluations.open': 'Open the year-end evaluation for {name}', // TODO review
+  'home.recent.version': 'Version {number}', // TODO review
+  'home.recent.open': 'Open', // TODO review
+  'home.recent.more.one': '1 more in the last 30 days', // TODO review
+  'home.recent.more.other': '{count} more in the last 30 days', // TODO review
   'home.myLearners': 'My learners this week', // TODO translate
   'home.loading': 'Loading your to-do list…', // TODO translate
   'home.weekOf': 'Week of {date}', // TODO review
@@ -79,12 +100,6 @@ const fil = {
   'home.card.log_week.action': 'Log the week', // TODO translate
   'home.card.logged_week.one': 'Logged {date}', // TODO translate
   'home.card.logged_week.action': 'Open', // TODO translate
-  'home.card.recent_ieps.one': '1 IEP finalized in the last 30 days', // TODO translate
-  'home.card.recent_ieps.other': '{count} IEPs finalized in the last 30 days', // TODO translate
-  'home.card.recent_ieps.action': 'View learners', // TODO translate
-  'home.card.recent_evaluations.one': '1 evaluation finalized in the last 30 days', // TODO translate
-  'home.card.recent_evaluations.other': '{count} evaluations finalized in the last 30 days', // TODO translate
-  'home.card.recent_evaluations.action': 'View learners', // TODO translate
   'home.needYou.one': '1 thing needs you today.', // TODO review
   'home.needYou.other': '{count} things need you today.', // TODO review
   'home.card.accounts_waiting.one': '1 account waiting', // TODO review

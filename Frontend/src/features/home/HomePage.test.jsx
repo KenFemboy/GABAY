@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -93,6 +93,28 @@ describe('HomePage', () => {
     expect(await screen.findByText('Not installed')).toBeInTheDocument()
     expect(screen.getByText('Reading reports')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Reading reports is not working' })).toBeInTheDocument()
+  })
+
+  it('lists recently finished IEPs and evaluations for the School Head, to open but not to approve', async () => {
+    getHome.mockResolvedValue({ data: { role: 'school_head', school_year: '2026-2027', cards: [
+      card('recent_ieps', 'info', 7, [{ label: 'Liza Torres', sublabel: 'v2', to: '/learners/4/ieps/8', learner_id: 4 }]),
+      card('recent_evaluations', 'info', 1, [{ label: 'Carlo Gomez', sublabel: '2026-2027', to: '/learners/3/evaluations/2', learner_id: 3 }]),
+    ] } })
+    const { unmount } = renderWithAuth(<HomePage />, { user: USERS.head })
+    const list = await screen.findByRole('region', { name: 'Recently finished' })
+    expect(within(list).getByText('IEP for Liza Torres')).toBeInTheDocument()
+    expect(within(list).getByText('Version 2')).toBeInTheDocument()
+    expect(within(list).getByRole('link', { name: 'Open the IEP for Liza Torres' })).toHaveAttribute('href', '/learners/4/ieps/8')
+    expect(within(list).getByRole('link', { name: 'Open the year-end evaluation for Carlo Gomez' })).toHaveAttribute('href', '/learners/3/evaluations/2')
+    expect(within(list).getByText('6 more in the last 30 days')).toBeInTheDocument()
+    expect(screen.getByText('Everything here is view only.')).toBeInTheDocument()
+    expect(screen.getByText(/Nothing needs your attention/)).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    unmount()
+
+    getHome.mockResolvedValue({ data: { role: 'school_head', school_year: '2026-2027', cards: [] } })
+    renderWithAuth(<HomePage />, { user: USERS.head })
+    expect(await screen.findByText('No IEP or evaluation was finalized in the last 30 days.')).toBeInTheDocument()
   })
 
   it('gives the Administrator cards that say why they matter, with links they can open', async () => {

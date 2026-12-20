@@ -51,7 +51,7 @@ export default function TodoCard({ card, title, why, children }) {
         </ul>
       )}
       {card.to && card.tone !== 'reading' && (
-        <Link className={`${urgent ? primaryButtonClass : secondaryButtonClass} self-start text-sm`} to={card.to}>{action}</Link>
+        <Link className={`${urgent ? primaryButtonClass : secondaryButtonClass} text-sm sm:self-start`} to={card.to}>{action}</Link>
       )}
       {card.tone === 'reading' && <p className="text-sm text-muted">{action}</p>}
     </section>
