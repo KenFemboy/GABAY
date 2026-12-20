@@ -395,8 +395,27 @@ const fil = {
   'tab.history': 'History', // TODO translate
   'learner.notFound': 'Learner not found', // TODO translate
   'learners.introRead': 'Learners you have access to.', // TODO translate
-  'learners.add': 'Add learner', // TODO translate
-  'learners.new': 'New learner', // TODO translate
+  'learners.add': 'Add a learner', // TODO review
+  'learners.new': 'Add a learner', // TODO review
+  'learnerForm.intro': 'Everything is needed except the middle name. You can change it later.', // TODO review
+  'learnerForm.about': 'About the learner', // TODO review
+  'learnerForm.school': 'School details', // TODO review
+  'learnerForm.teachers': 'Teachers who will log this learner\'s week', // TODO review
+  'learnerForm.addTeacher': 'Add', // TODO review
+  'learnerForm.chooseTeacher': 'Choose a teacher', // TODO review
+  'learnerForm.noMoreTeachers': 'No more active teachers', // TODO review
+  'learnerForm.removeTeacher': 'Remove {name}', // TODO review
+  'learnerForm.codeTaken': 'Code {code} already belongs to {name}.', // TODO review
+  'learnerForm.openProfile': 'Open their profile', // TODO review
+  'learnerForm.toFix.one': '1 thing to fix before saving', // TODO review
+  'learnerForm.toFix.other': '{count} things to fix before saving', // TODO review
+  'learnerForm.save': 'Save learner', // TODO review
+  'learnerForm.saved': 'Added {name}.', // TODO review
+  'learnerForm.teachersFailed': 'We couldn\'t add {names}. Add them again below.', // TODO review
+  'learnerForm.after.title': 'After you save', // TODO review
+  'learnerForm.after.report': 'The learner\'s page opens at step 1, so you can add the report.', // TODO review
+  'learnerForm.after.teachers': 'The teachers you added can see the learner right away.', // TODO review
+  'learnerForm.after.never': 'Learner records are never deleted. If a learner leaves, change their status to Transferred or Graduated.', // TODO review
   'learners.countActive.one': '1 active learner', // TODO review
   'learners.countActive.other': '{count} active learners', // TODO review
   'learners.count.one': '1 learner', // TODO review

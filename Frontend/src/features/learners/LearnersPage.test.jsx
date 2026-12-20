@@ -6,7 +6,7 @@ import { listLearners } from '../../api/learnersApi'
 import { renderWithAuth, USERS } from '../../test/renderWithAuth'
 import LearnersPage from './LearnersPage'
 
-vi.mock('../../api/learnersApi', () => ({ listLearners: vi.fn(), createLearner: vi.fn() }))
+vi.mock('../../api/learnersApi', () => ({ listLearners: vi.fn() }))
 
 const KEYS = ['report', 'findings', 'goals', 'iep', 'tracking']
 const journey = (current, state, next_action = null) => ({
@@ -67,7 +67,7 @@ describe('LearnersPage', () => {
     open(USERS.head)
     expect(await screen.findByText('Mendoza, Andrea')).toBeInTheDocument()
     expect(screen.queryByRole('columnheader', { name: 'Next step' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Add/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Add a learner/ })).not.toBeInTheDocument()
     expect(listLearners).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'name' }))
   })
 })

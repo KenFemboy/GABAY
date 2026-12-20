@@ -21,9 +21,10 @@ import GoalRecommendationsPage from '../features/matching/GoalRecommendationsPag
 import IepBuilderPage from '../features/iep/IepBuilderPage'
 import EvaluationEditorPage from '../features/evaluations/EvaluationEditor'
 import GoalBankPage from '../features/goals/GoalBankPage'
-import { LEARNER_READER_ROLES } from '../features/learners/constants'
+import { LEARNER_EDITOR_ROLES, LEARNER_READER_ROLES } from '../features/learners/constants'
 import LearnerProfilePage from '../features/learners/LearnerProfilePage'
 import LearnersPage from '../features/learners/LearnersPage'
+import NewLearnerPage from '../features/learners/NewLearnerPage'
 import AttentionPage from '../features/progress/AttentionPage'
 import { ATTENTION_VIEWER_ROLES } from '../features/progress/constants'
 import UsersPage from '../features/users/UsersPage'
@@ -57,6 +58,10 @@ export default function Routes() {
             <Route element={<GoalRecommendationsPage />} path="/learners/:learnerId/goals" />
             <Route element={<IepBuilderPage />} path="/learners/:learnerId/ieps/:iepId" />
             <Route element={<EvaluationEditorPage />} path="/learners/:learnerId/evaluations/:evaluationId" />
+          </Route>
+
+          <Route element={<ProtectedRoute roles={LEARNER_EDITOR_ROLES} />}>
+            <Route element={<NewLearnerPage />} path="/learners/new" />
           </Route>
 
           <Route element={<ProtectedRoute roles={ANALYTICS_ROLES} />}>

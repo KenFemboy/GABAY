@@ -97,8 +97,9 @@ def error_response(
     *,
     details: list[dict] | None = None,
     headers: dict[str, str] | None = None,
+    extra: dict | None = None,
 ) -> JSONResponse:
-    error: dict = {"code": code, "message": message}
+    error: dict = {**(extra or {}), "code": code, "message": message}
     if details:
         error["details"] = details
     return JSONResponse(status_code=status_code, content={"error": error}, headers=headers)
@@ -106,7 +107,9 @@ def error_response(
 
 @app.exception_handler(APIError)
 async def api_error_handler(request: Request, exc: APIError) -> JSONResponse:
-    return error_response(exc.code, exc.message, exc.status_code, details=exc.details, headers=exc.headers)
+    return error_response(
+        exc.code, exc.message, exc.status_code, details=exc.details, headers=exc.headers, extra=exc.extra
+    )
 
 
 @app.exception_handler(HTTPException)

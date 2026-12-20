@@ -6,7 +6,7 @@ export default function FormField({ label, htmlFor, error, hint, children }) {
       </label>
       {children}
       {hint && !error && <p className="mt-1 text-xs text-muted">{hint}</p>}
-      {error && <p className="mt-1 text-sm text-danger-text">{error}</p>}
+      {error && <p className="mt-1 text-sm text-danger-text" id={`${htmlFor}-error`}>{error}</p>}
     </div>
   )
 }

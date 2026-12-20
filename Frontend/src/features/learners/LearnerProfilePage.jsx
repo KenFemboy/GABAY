@@ -129,6 +129,7 @@ function LearnerProfile({ learnerId }) {
       </Link>
 
       {message && <Alert tone="success">{message}</Alert>}
+      {message && location.state?.warning && <Alert>{location.state.warning}</Alert>}
 
       <section className="rounded-xl bg-white p-6 shadow">
         <div className="flex flex-wrap items-start justify-between gap-4">

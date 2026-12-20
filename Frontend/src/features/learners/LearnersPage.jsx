@@ -1,8 +1,7 @@
 import { Plus, Search, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 
-import { createLearner, listLearners } from '../../api/learnersApi'
+import { listLearners } from '../../api/learnersApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
 import Button from '../../shared/components/Button'
@@ -13,7 +12,6 @@ import useMediaQuery from '../../shared/hooks/useMediaQuery'
 import useT from '../../shared/i18n/useT'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { GRADE_LEVELS, LEARNER_EDITOR_ROLES, STATUS_OPTIONS } from './constants'
-import LearnerForm from './LearnerForm'
 import { LearnerCards, LearnersTable } from './LearnerRows'
 import { hasNextSteps, STEP_KEYS } from './learnerSteps'
 
@@ -27,7 +25,6 @@ function Select({ label, className = '', children, ...rest }) {
 export default function LearnersPage() {
   const { t } = useT()
   const { user } = useAuth()
-  const navigate = useNavigate()
   const phone = useMediaQuery('(max-width: 639px)')
   const canEdit = LEARNER_EDITOR_ROLES.includes(user.role)
   const nextSteps = hasNextSteps(user.role)
@@ -38,7 +35,6 @@ export default function LearnersPage() {
   const [offset, setOffset] = useState(0)
   const [data, setData] = useState({ items: [], total: 0, needs_action: null, advisers: [] })
   const [loadState, setLoadState] = useState({ loading: true, error: null })
-  const [creating, setCreating] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -66,11 +62,6 @@ export default function LearnersPage() {
     setFilters((f) => ({ ...f, [field]: e.target.value }))
   }
 
-  const handleCreate = async (payload) => {
-    const { data: created } = await createLearner(payload)
-    navigate(`/learners/${created.id}`, { state: { message: `Created ${created.full_name}.` } })
-  }
-
   const changed = Object.keys(FILTERS).some((k) => filters[k] !== FILTERS[k])
   const pageEnd = Math.min(offset + PAGE_SIZE, data.total)
   const empty = !loadState.error && data.items.length === 0
@@ -80,7 +71,7 @@ export default function LearnersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        actions={canEdit && !creating && <Button icon={Plus} onClick={() => setCreating(true)}>{t('learners.add')}</Button>}
+        actions={canEdit && <Button icon={Plus} to="/learners/new">{t('learners.add')}</Button>}
         subtitle={loadState.loading && empty ? t('learners.introRead') : (
           <>
             {t(filters.status === 'active' ? 'learners.countActive' : 'learners.count', { count: data.total })}
@@ -89,13 +80,6 @@ export default function LearnersPage() {
         )}
         title={t('nav.learners')}
       />
-
-      {creating && (
-        <Card>
-          <h2 className="mb-4 text-lg font-semibold text-ink">{t('learners.new')}</h2>
-          <LearnerForm onCancel={() => setCreating(false)} onSubmit={handleCreate} />
-        </Card>
-      )}
 
       <Card className="space-y-3" role="search">
         <div className="flex flex-wrap gap-2.5">

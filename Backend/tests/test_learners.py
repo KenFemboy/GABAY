@@ -114,22 +114,35 @@ def test_patch_cannot_null_required_fields(client, coordinator_headers, create_l
 def test_duplicate_learner_code_is_rejected_case_insensitively(
     client, coordinator_headers, create_learner
 ):
-    create_learner(learner_code="ABC-1")
+    existing = create_learner(learner_code="ABC-1")
     response = client.post(
         "/api/learners", headers=coordinator_headers, json=learner_payload(learner_code=" abc-1 ")
     )
     assert response.status_code == 409
-    assert response.json()["error"]["code"] == "learner_code_taken"
+    # The error names the other learner, so the form can link to them.
+    assert response.json()["error"] == {
+        "code": "learner_code_taken", "message": "A learner with this code already exists.",
+        "learner": {"id": existing["id"], "name": existing["full_name"]},
+    }
+
+
+@pytest.mark.parametrize("role", [Role.TEACHER, Role.SCHOOL_HEAD, Role.SYSTEM_ADMIN])
+def test_only_the_coordinator_can_learn_whose_code_it_is(client, make_user, login, create_learner, role):
+    create_learner(learner_code="ABC-1")
+    response = client.post("/api/learners", headers=login(make_user(role)), json=learner_payload(learner_code="ABC-1"))
+    assert response.status_code == 403
+    assert "learner" not in response.json()["error"]
 
 
 def test_patch_to_existing_code_is_rejected(client, coordinator_headers, create_learner):
-    create_learner(learner_code="ABC-1")
+    existing = create_learner(learner_code="ABC-1")
     other = create_learner(learner_code="ABC-2")
     response = client.patch(
         f"/api/learners/{other['id']}", headers=coordinator_headers, json={"learner_code": "abc-1"}
     )
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "learner_code_taken"
+    assert response.json()["error"]["learner"]["id"] == existing["id"]
 
 
 # --- Coordinator CRUD, search and filters ------------------------------------

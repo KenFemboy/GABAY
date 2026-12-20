@@ -14,6 +14,7 @@ class APIError(Exception):
         message: str,
         headers: dict[str, str] | None = None,
         details: list[dict] | None = None,
+        extra: dict | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
@@ -22,6 +23,8 @@ class APIError(Exception):
         self.headers = headers
         # Optional [{"field": ..., "message": ...}] list, same shape as validation errors.
         self.details = details
+        # Optional extra keys next to "code" and "message". Never put data here the caller may not see.
+        self.extra = extra
 
 
 def not_authenticated(code: str = "not_authenticated", message: str = "Authentication is required.") -> APIError:
@@ -36,5 +39,5 @@ def not_found(message: str = "The requested resource was not found.") -> APIErro
     return APIError(404, "not_found", message)
 
 
-def conflict(code: str, message: str) -> APIError:
-    return APIError(409, code, message)
+def conflict(code: str, message: str, extra: dict | None = None) -> APIError:
+    return APIError(409, code, message, extra=extra)

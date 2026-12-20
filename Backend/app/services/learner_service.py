@@ -23,8 +23,10 @@ from app.schemas.learner import AssignmentCreate, LearnerCreate, LearnerUpdate, 
 LEARNER_NOT_FOUND = "Learner not found."
 
 
-def _code_taken() -> APIError:
-    return conflict("learner_code_taken", "A learner with this code already exists.")
+def _code_taken(existing: Learner | None) -> APIError:
+    """Says whose code it is. Only roles that may open every learner can add or edit one."""
+    extra = {"learner": {"id": existing.id, "name": existing.full_name}} if existing else None
+    return conflict("learner_code_taken", "A learner with this code already exists.", extra)
 
 
 # --- Visibility --------------------------------------------------------------
@@ -113,8 +115,9 @@ def list_learners(
 
 
 def create_learner(db: Session, data: LearnerCreate) -> Learner:
-    if get_by_code(db, data.learner_code):
-        raise _code_taken()
+    existing = get_by_code(db, data.learner_code)
+    if existing:
+        raise _code_taken(existing)
     values = data.model_dump()
     for key in ("sex", "grade_level", "status"):
         values[key] = values[key].value
@@ -124,7 +127,7 @@ def create_learner(db: Session, data: LearnerCreate) -> Learner:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        raise _code_taken() from exc
+        raise _code_taken(get_by_code(db, data.learner_code)) from exc
     db.refresh(learner)
     return learner
 
@@ -132,8 +135,9 @@ def create_learner(db: Session, data: LearnerCreate) -> Learner:
 def update_learner(db: Session, learner: Learner, data: LearnerUpdate) -> Learner:
     changes = data.model_dump(exclude_unset=True)
     new_code = changes.get("learner_code")
-    if new_code is not None and new_code != learner.learner_code and get_by_code(db, new_code):
-        raise _code_taken()
+    existing = get_by_code(db, new_code) if new_code is not None and new_code != learner.learner_code else None
+    if existing:
+        raise _code_taken(existing)
 
     for key, value in changes.items():
         setattr(learner, key, value.value if hasattr(value, "value") else value)
@@ -142,7 +146,7 @@ def update_learner(db: Session, learner: Learner, data: LearnerUpdate) -> Learne
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        raise _code_taken() from exc
+        raise _code_taken(get_by_code(db, new_code) if new_code else None) from exc
     db.refresh(learner)
     return learner
 
