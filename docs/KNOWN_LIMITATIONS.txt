@@ -175,7 +175,8 @@ Not yet confirmed or checked
 - OCR quality has not been checked on real (synthetic but realistic) SNED assessment forms,
   handwritten notes, or phone photos. Test this before relying on the confidence threshold.
 - The Docker images have not been built on the development machine (Docker is not installed
-  there). The "Docker images" job in CI builds and starts them; check its first run on GitHub.
+  there). The "Docker images" job in CI builds and starts them, but GitHub has not started any
+  CI job yet (see Stage 15), so the images are still UNTESTED.
 - The review screen has not been clicked through in a browser.
 
 Running it
@@ -698,9 +699,12 @@ Not yet done or checked
   ready (docs\qa), but only real staff can run them. Until QA_SIGNOFF.md is signed, GABAY is
   not approved for real learner data.
 - CI (.github\workflows\ci.yml) has been written and checked locally (YAML, every command run
-  on the developer machine) but has NOT RUN ON GITHUB yet. The first pull request will show
-  whether the hosted runners work (Python 3.14 wheels, the pgvector:pg18 image, the Tesseract
-  Filipino package, the 220 MB model download). Fix the workflow then if a step fails.
+  on the developer machine) but NOTHING HAS BEEN TESTED ON GITHUB yet. It was triggered on 5
+  pushes (2026-11-29 to 2026-12-16), and GitHub started no job each time because of an account
+  issue. The repository owner must fix that in the GitHub account settings, then re-run the latest
+  workflow. That run will show whether the hosted runners work (Python 3.14 wheels, the
+  pgvector:pg18 image, the Tesseract Filipino package, the 220 MB model download, the Docker
+  images). Fix the workflow then if a step fails.
 - The end-to-end suite passed locally against Laragon PostgreSQL. It has not been run on Linux.
 
 Accuracy (docs\qa\ACCURACY_REPORT.md)

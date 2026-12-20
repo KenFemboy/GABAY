@@ -41,7 +41,7 @@ function Card({ title, def, children, empty }) {
   return (
     <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
       <h2 className="font-semibold text-slate-900">{title}<InfoTip def={def} /></h2>
-      {empty ?? children}
+      {empty || children}
     </section>
   )
 }
@@ -171,8 +171,8 @@ export default function AnalyticsPage() {
               const on = days ? params.get('from') && Math.round((new Date(params.get('to')) - new Date(params.get('from'))) / 86400000) === days : !params.get('from')
               return <button className={`${secondaryButtonClass} px-2 py-1 text-xs ${on ? 'ring-2 ring-indigo-400' : ''}`} key={label} onClick={() => preset(days)} type="button">{label}</button>
             })}
-            <input aria-label="From" className={`${inputClass} mt-0 w-36 py-1 text-xs`} onChange={(e) => setParam('from', e.target.value)} type="date" value={params.get('from') ?? ''} />
-            <input aria-label="To" className={`${inputClass} mt-0 w-36 py-1 text-xs`} onChange={(e) => setParam('to', e.target.value)} type="date" value={params.get('to') ?? ''} />
+            <input aria-label="From" className={`${inputClass} mt-0! w-36! py-1 text-xs`} onChange={(e) => setParam('from', e.target.value)} type="date" value={params.get('from') ?? ''} />
+            <input aria-label="To" className={`${inputClass} mt-0! w-36! py-1 text-xs`} onChange={(e) => setParam('to', e.target.value)} type="date" value={params.get('to') ?? ''} />
           </div>
         </div>
       </div>
@@ -251,7 +251,10 @@ export default function AnalyticsPage() {
                   ]}
                 />
                 <div className="space-y-3">
-                  <StatTile def={defs.ilaw_linked_pct} label="ILAW linked to a goal" sub={`${activity.ilaw_linked} of ${activity.ilaw_total} activities`} value={activity.ilaw_linked_pct == null ? '—' : `${activity.ilaw_linked_pct}%`} />
+                  {/* The tile is h-full; this wrapper keeps it at its own height, so the dates stay inside the card. */}
+                  <div>
+                    <StatTile def={defs.ilaw_linked_pct} label="ILAW linked to a goal" sub={`${activity.ilaw_linked} of ${activity.ilaw_total} activities`} value={activity.ilaw_linked_pct == null ? '—' : `${activity.ilaw_linked_pct}%`} />
+                  </div>
                   <p className="text-xs text-slate-500">{activity.date_from} to {activity.date_to}</p>
                 </div>
               </div>

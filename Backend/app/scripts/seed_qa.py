@@ -232,7 +232,11 @@ def _learner(api: Api, i: int, profile: str, year: str, sy_start: date, sy_end: 
         return
 
     api("coord", "PATCH", f"/api/assessments/{aid}/status", json={"status": "finalized"})
-    version = api("coord", "POST", f"/api/assessments/{aid}/extractions")
+    # Reading the report normally creates the findings draft already (AUTO_EXTRACT_AFTER_READING).
+    versions = api("coord", "GET", f"/api/assessments/{aid}/extractions")["items"]
+    version = next((v for v in versions if v["status"] == "draft"), None)
+    if version is None:
+        version = api("coord", "POST", f"/api/assessments/{aid}/extractions")
     api("coord", "POST", f"/api/extractions/{version['id']}/approve")
     if profile == "approved":
         return

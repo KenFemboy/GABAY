@@ -33,9 +33,9 @@ export function HBarChart({ rows, unitLabel = '' }) {
       {rows.map((r) => {
         const pct = (r.value / max) * 100
         const body = (
-          <div className="group grid grid-cols-[9rem_1fr] items-center gap-3 rounded px-1 py-0.5 hover:bg-slate-50">
+          <div className="group grid grid-cols-[10rem_1fr] items-center gap-3 rounded px-1 py-0.5 hover:bg-slate-50">
             <span className="flex items-center gap-1.5 truncate text-sm text-slate-700">
-              {r.icon && <span aria-hidden="true" className="w-4 text-center">{r.icon}</span>}
+              {r.icon && <span aria-hidden="true" className="w-4 shrink-0 text-center">{r.icon}</span>}
               {r.label}
             </span>
             <span className="flex items-center gap-2">

@@ -161,7 +161,7 @@ export default function IepGoalCard({ goal, number, needs, period, readOnly, iss
             <div className="mt-1 flex flex-wrap gap-2">
               {form.review_dates.map((d, i) => (
                 <span className="inline-flex items-center gap-1" key={i}>
-                  <input aria-label={`Review date ${i + 1}`} className={`${inputClass} mt-0 w-40 py-1 text-sm`} onChange={(e) => setForm((f) => ({ ...f, review_dates: f.review_dates.map((x, j) => (j === i ? e.target.value : x)) }))} type="date" value={d} />
+                  <input aria-label={`Review date ${i + 1}`} className={`${inputClass} mt-0! w-40! py-1 text-sm`} onChange={(e) => setForm((f) => ({ ...f, review_dates: f.review_dates.map((x, j) => (j === i ? e.target.value : x)) }))} type="date" value={d} />
                   <button aria-label={`Remove review date ${i + 1}`} className="text-xs text-red-600" onClick={() => setForm((f) => ({ ...f, review_dates: f.review_dates.filter((_, j) => j !== i) }))} type="button">×</button>
                 </span>
               ))}

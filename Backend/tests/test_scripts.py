@@ -16,7 +16,10 @@ from app.models.user import User
 from app.scripts import _db_admin, seed_qa
 
 
-def test_seed_qa_builds_every_profile_and_status(client, db_session, storage):
+@pytest.mark.parametrize("auto_extract", [False, True])
+def test_seed_qa_builds_every_profile_and_status(client, db_session, storage, monkeypatch, auto_extract):
+    # Reading a report may or may not create the findings draft by itself; the seed handles both.
+    monkeypatch.setattr(get_settings(), "auto_extract_after_reading", auto_extract)
     today = date.today()
     summary = seed_qa.populate(db_session, storage, FakeEmbedder(), learners=20, today=today, log=lambda *_: None)
     assert summary["learners"] == 20
