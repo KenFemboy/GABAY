@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { createAssessment, deleteDocument, getDocumentUrl, listAssessments, processAssessment } from '../../api/assessmentApi'
+import { deleteDocument, getDocumentUrl, listAssessments, processAssessment } from '../../api/assessmentApi'
 import useAuth from '../../auth/useAuth'
 import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
-import AssessmentForm from './AssessmentForm'
 import AssessmentStatusBadge from './AssessmentStatusBadge'
 import {
   DOCUMENT_DELETER_ROLES,
@@ -152,7 +151,6 @@ export default function AssessmentsTab({ learner, onChanged }) {
 
   const [data, setData] = useState({ items: [], total: 0 })
   const [loadState, setLoadState] = useState({ loading: true, error: null })
-  const [creating, setCreating] = useState(false)
   const [expandedId, setExpandedId] = useState(null)
   const [message, setMessage] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -193,31 +191,14 @@ export default function AssessmentsTab({ learner, onChanged }) {
     onChanged?.()
   }
 
-  const handleCreate = async (payload) => {
-    const { data: created } = await createAssessment(payload)
-    setCreating(false)
-    setExpandedId(created.id)
-    refresh('Report added. Upload its file below; GABAY starts reading it straight away.')
-  }
-
   return (
     <div className="space-y-4 py-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">Informal assessments from the section adviser and formal psychologist reports.</p>
-        {canWrite && !creating && (
-          <button className={primaryButtonClass} onClick={() => { setMessage(null); setCreating(true) }} type="button">
-            {t('reports.add')}
-          </button>
-        )}
+        {canWrite && <Link className={primaryButtonClass} to={`/learners/${learner.id}/reports/new`}>{t('reports.add')}</Link>}
       </div>
 
       {message && <Alert tone="success">{message}</Alert>}
-
-      {creating && (
-        <div className="rounded-lg border border-line p-4">
-          <AssessmentForm learnerId={learner.id} onCancel={() => setCreating(false)} onSubmit={handleCreate} />
-        </div>
-      )}
 
       {loadState.error && <Alert>{loadState.error}</Alert>}
 

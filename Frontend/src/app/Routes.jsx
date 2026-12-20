@@ -9,6 +9,8 @@ import RolloverPage from '../features/admin/RolloverPage'
 import SchoolYearPage from '../features/admin/SchoolYearPage'
 import AnalyticsPage from '../features/analytics/AnalyticsPage'
 import AuditPage from '../features/audit/AuditPage'
+import AddReportPage from '../features/assessments/AddReportPage'
+import { REPORT_UPLOADER_ROLES } from '../features/assessments/constants'
 import { AUDIT_ROLES } from '../features/audit/format'
 import { ANALYTICS_ROLES } from '../features/analytics/constants'
 import DrilldownPage from '../features/analytics/DrilldownPage'
@@ -62,6 +64,10 @@ export default function Routes() {
 
           <Route element={<ProtectedRoute roles={LEARNER_EDITOR_ROLES} />}>
             <Route element={<NewLearnerPage />} path="/learners/new" />
+          </Route>
+
+          <Route element={<ProtectedRoute roles={REPORT_UPLOADER_ROLES} />}>
+            <Route element={<AddReportPage />} path="/learners/:learnerId/reports/new" />
           </Route>
 
           <Route element={<ProtectedRoute roles={ANALYTICS_ROLES} />}>

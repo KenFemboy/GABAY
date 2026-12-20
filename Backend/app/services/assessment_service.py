@@ -9,8 +9,10 @@ Storage and database are kept consistent:
   storage delete fails, roll back so row and file both remain.
 """
 
+import io
 import logging
 import uuid
+from collections.abc import Sequence
 from datetime import datetime
 from typing import BinaryIO
 
@@ -23,7 +25,7 @@ from app.core.errors import APIError, conflict, not_found
 from app.models.assessment import Assessment, AssessmentType, Document, ProcessingStatus
 from app.models.user import User
 from app.schemas.assessment import AssessmentCreate
-from app.services import learner_service
+from app.services import learner_service, report_pages
 from app.services.assessment_status import transition
 from app.services.file_validation import read_and_validate
 from app.services.storage_service import StorageBackend, StorageError
@@ -87,14 +89,7 @@ def list_assessments(
 # --- Documents ---------------------------------------------------------------
 
 
-def upload_document(
-    db: Session,
-    storage: StorageBackend,
-    user: User,
-    assessment: Assessment,
-    stream: BinaryIO,
-    filename: str | None,
-) -> Assessment:
+def _check_can_upload(assessment: Assessment) -> None:
     if assessment.document is not None:
         raise conflict(
             "document_exists",
@@ -103,6 +98,29 @@ def upload_document(
     if assessment.processing_status != ProcessingStatus.DRAFT.value:
         raise conflict("assessment_locked", "Documents cannot be changed at this stage.")
 
+
+def upload_pages(
+    db: Session,
+    storage: StorageBackend,
+    user: User,
+    assessment: Assessment,
+    files: Sequence[tuple[BinaryIO, str | None]],
+) -> Assessment:
+    """Join photos into one PDF and store it like any other upload."""
+    _check_can_upload(assessment)  # before the slow work
+    pdf, filename = report_pages.merge(files, get_settings().max_upload_bytes)
+    return upload_document(db, storage, user, assessment, io.BytesIO(pdf), filename)
+
+
+def upload_document(
+    db: Session,
+    storage: StorageBackend,
+    user: User,
+    assessment: Assessment,
+    stream: BinaryIO,
+    filename: str | None,
+) -> Assessment:
+    _check_can_upload(assessment)
     file = read_and_validate(stream, filename, get_settings().max_upload_bytes)
 
     duplicate = db.scalar(

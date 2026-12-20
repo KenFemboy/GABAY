@@ -172,8 +172,28 @@ def upload_document(
     assessment = assessment_service.upload_document(
         db, storage, user, assessment, file.file, file.filename
     )
+    return _uploaded(db, user, assessment)
+
+
+@router.post("/{assessment_id}/pages", response_model=AssessmentRead)
+def upload_pages(
+    assessment_id: int,
+    files: list[UploadFile] = File(..., description="1-30 JPG or PNG photos, in page order"),
+    db: Session = Depends(get_db),
+    storage: StorageBackend = Depends(get_storage),
+    user: User = Depends(require_report_uploaders),
+) -> Assessment:
+    """Photos of one report. They are joined into one PDF, then stored and read like a single upload."""
+    assessment = assessment_service.get_visible_assessment(db, assessment_id, user)
+    assessment = assessment_service.upload_pages(
+        db, storage, user, assessment, [(f.file, f.filename) for f in files]
+    )
+    return _uploaded(db, user, assessment, photos=len(files))
+
+
+def _uploaded(db: Session, user: User, assessment: Assessment, **details: int) -> Assessment:
     _audit(db, user, assessment, "document.upload", AuditCategory.CHANGE, "Uploaded document",
-           _doc_details(assessment))
+           {**_doc_details(assessment), **details})
     # Stage 16: start reading straight away; the page shows "Reading..." until it is ready.
     if get_settings().auto_process_uploads:
         assessment = ocr_job_service.enqueue(db, user, assessment)

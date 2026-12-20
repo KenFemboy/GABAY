@@ -187,6 +187,6 @@ def next_action(learner: Learner, found: dict, role: str) -> dict | None:
         "continue_iep": f"{base}/ieps/{found['iep_id']}" if found["iep_id"] else f"{base}?tab=iep",
         "start_iep": f"{base}?tab=iep",
         "log_week": f"{base}/log",
-        "add_report": f"{base}?tab=assessments",
+        "add_report": f"{base}/reports/new",
     }[action]
     return {"key": action, "to": to}

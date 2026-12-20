@@ -101,8 +101,57 @@ const fil = {
   'health.ok': 'OK', // TODO translate
   'health.missing': 'Not installed', // TODO translate
 
-  'reports.add': 'Add the report', // TODO translate
+  'reports.add': 'Add a report', // TODO review
   'reports.reading': 'Report uploaded. GABAY is reading it; you can leave this page.', // TODO translate
+  'addReport.title': 'Add a report for {name}', // TODO review
+  'addReport.intro': 'Fill in the details and add the pages. GABAY reads the report for you.', // TODO review
+  'addReport.type': 'What kind of report is it?', // TODO review
+  'addReport.informal': 'Informal', // TODO review
+  'addReport.informalHelp': 'From the section adviser: checklists, observations, work samples', // TODO review
+  'addReport.formal': 'Formal', // TODO review
+  'addReport.formalHelp': 'A psychologist\'s or specialist\'s report', // TODO review
+  'addReport.date': 'Date of the report', // TODO review
+  'addReport.assessor': 'Assessed by', // TODO review
+  'addReport.assessorExample': 'Name of the adviser or psychologist', // TODO review
+  'addReport.notes': 'Notes (optional)', // TODO review
+  'addReport.notesExample': 'Anything the person checking it should know', // TODO review
+  'addReport.needType': 'Choose the kind of report.', // TODO review
+  'addReport.needDate': 'Enter the date of the report.', // TODO review
+  'addReport.needAssessor': 'Enter who did the assessment.', // TODO review
+  'addReport.needPages': 'Add at least one page.', // TODO review
+  'addReport.save': 'Save and start reading', // TODO review
+  'addReport.retry': 'Upload the pages again', // TODO review
+  'addReport.pagesFailed': 'The details are saved, but the pages were not uploaded. {reason}', // TODO review
+  'addReport.next.title': 'What happens next', // TODO review
+  'addReport.next.read': 'GABAY reads the pages.', // TODO review
+  'addReport.next.readHelp': 'You can leave this page.', // TODO review
+  'addReport.next.check': 'You check the findings.', // TODO review
+  'addReport.next.checkHelp': 'They show up on your Home page when ready.', // TODO review
+  'addReport.next.goals': 'GABAY suggests goals.', // TODO review
+  'addReport.next.goalsHelp': 'Only from findings you approved.', // TODO review
+  'addReport.private': 'Files are stored privately. Only the Coordinator, the School Head and the learner\'s own teachers can open them.', // TODO review
+  'pages.title': 'Pages', // TODO review
+  'pages.drop': 'Drag files here', // TODO review
+  'pages.hint': 'PDF, JPG or PNG, up to {max} MB each. Photos are joined into one document.', // TODO review
+  'pages.choose': 'Choose files', // TODO review
+  'pages.camera': 'Take photos', // TODO review
+  'pages.page': 'Page {number}', // TODO review
+  'pages.pdf': 'PDF document', // TODO review
+  'pages.up': 'Move page {number} up', // TODO review
+  'pages.down': 'Move page {number} down', // TODO review
+  'pages.remove': 'Remove page {number}', // TODO review
+  'pages.moved': 'Page {from} is now page {to}.', // TODO review
+  'pages.order': 'Drag the pages, or use the arrows, to put them in the right order.', // TODO review
+  'pages.progress': 'Upload of page {number}', // TODO review
+  'pages.sent': 'Uploaded', // TODO review
+  'pages.saving': 'Checking and saving the pages…', // TODO review
+  'pages.upload': 'Upload and start reading', // TODO review
+  'pages.uploading': 'Uploading…', // TODO review
+  'pages.error.type': '{name} can\'t be used. Choose PDF, JPG or PNG files.', // TODO review
+  'pages.error.empty': '{name} is empty.', // TODO review
+  'pages.error.size': '{name} is larger than the {max} MB limit.', // TODO review
+  'pages.error.pdfAlone': 'Add one PDF, or photos. They can\'t be mixed.', // TODO review
+  'pages.error.tooMany': 'A report can have up to {max} photos.', // TODO review
   'reports.ready': 'A report is ready to check.', // TODO translate
   'reports.tryAgain': 'Try reading again', // TODO translate
   'reports.readAgain': 'Read again', // TODO translate
