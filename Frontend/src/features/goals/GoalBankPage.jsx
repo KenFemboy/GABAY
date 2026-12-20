@@ -1,111 +1,91 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { createGoal, getIndexStatus, getTaxonomy, listGoals, reindexGoals, searchGoals } from '../../api/goalsApi'
+import { createGoal, getIndexStatus, getTaxonomy, listAllGoals, reindexGoals, searchGoals } from '../../api/goalsApi'
 import useAuth from '../../auth/useAuth'
-import useT from '../../shared/i18n/useT'
-import { MATCH_THRESHOLDS } from '../../shared/config'
 import Alert from '../../shared/components/Alert'
-import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
+import { cardClass, inputClass, primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
+import useT from '../../shared/i18n/useT'
 import { getErrorMessage } from '../../shared/utils/apiError'
-import { formatTarget, GOAL_MANAGER_ROLES, GOAL_STATUS, GRADE_BAND_LABELS, GRADE_BANDS, MEASUREMENT_METHODS, METHOD_LABELS } from './constants'
-import GoalDetail, { GoalStatusBadge } from './GoalDetail'
+import { GOAL_MANAGER_ROLES, GRADE_BANDS, MEASUREMENT_METHODS } from './constants'
+import { filterGoals, STATUSES } from './filterGoals'
+import GoalCard from './GoalCard'
+import GoalDetail from './GoalDetail'
 import GoalForm from './GoalForm'
 import TaxonomyPanel from './TaxonomyPanel'
 
 const PAGE_SIZE = 25
-const EMPTY_FILTERS = { q: '', domain: '', skill: '', status: '', grade_band: '', method: '' }
+const EMPTY_FILTERS = { q: '', status: 'active', domain: null, skill: '', grade_band: '', method: '' }
+const NO_SEARCH = { query: '', results: null, busy: false, error: null }
 
-function GoalRow({ goal, onOpen, score }) {
-  const { t } = useT()
-  const v = goal.current_version
-  return (
-    <li>
-      <button className="w-full rounded-lg border border-line bg-white p-3 text-left hover:border-primary/40 hover:bg-primary-wash" onClick={() => onOpen(goal.id)} type="button">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-mono font-semibold text-body2">{goal.code}</span>
-          <GoalStatusBadge status={goal.status} />
-          <span className="rounded-full bg-line-soft px-2 py-0.5 text-muted">{v.domain.name} → {v.skill.name}</span>
-          <span className="text-muted">{METHOD_LABELS[v.measurement_method]} · target {formatTarget(v)} · {GRADE_BAND_LABELS[v.grade_band]}</span>
-          {v.version_number > 1 && <span className="text-muted">v{v.version_number}</span>}
-          {goal.in_use && <span className="rounded-full bg-primary-tint px-2 py-0.5 text-primary-dark">In use</span>}
-          {score != null && score >= MATCH_THRESHOLDS.verySimilarGoal && <span className="ml-auto rounded-full bg-amber-tint px-2 py-0.5 font-medium text-amber-text">{t('goals.verySimilar')}</span>}
-        </div>
-        <p className="mt-1 text-sm text-ink">{v.statement}</p>
-      </button>
-    </li>
-  )
-}
+const pillClass = (selected) => `inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${selected ? 'border-primary bg-primary text-white' : 'border-line-strong bg-surface text-ink hover:bg-ground'}`
 
 export default function GoalBankPage() {
   const { user } = useAuth()
   const { t } = useT()
   const canManage = GOAL_MANAGER_ROLES.includes(user.role)
 
-  const [tab, setTab] = useState('goals')
+  const [view, setView] = useState('goals') // goals | taxonomy
   const [taxonomy, setTaxonomy] = useState([])
   const [taxonomyKey, setTaxonomyKey] = useState(0)
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
-  const [offset, setOffset] = useState(0)
-  const [data, setData] = useState({ items: [], total: 0 })
-  const [loadState, setLoadState] = useState({ loading: true, error: null })
+  const [all, setAll] = useState(null)
+  const [loadError, setLoadError] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
-  const [openId, setOpenId] = useState(null)
-  const [creating, setCreating] = useState(false)
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [shown, setShown] = useState(PAGE_SIZE)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [opened, setOpened] = useState(null) // null | { id, edit }
+  const [writing, setWriting] = useState(false)
   const [message, setMessage] = useState(null)
   const [indexStatus, setIndexStatus] = useState(null)
   const [indexBusy, setIndexBusy] = useState(false)
   const [indexError, setIndexError] = useState(null)
-  const [similar, setSimilar] = useState({ query: '', results: null, busy: false, error: null })
+  const [similar, setSimilar] = useState(NO_SEARCH)
+  const writeButton = useRef(null)
 
   useEffect(() => {
     let active = true
     getTaxonomy()
-      .then(({ data: t }) => { if (active) setTaxonomy(t.domains) })
+      .then(({ data }) => { if (active) setTaxonomy(data.domains) })
       .catch(() => {})
     return () => { active = false }
   }, [taxonomyKey])
 
   useEffect(() => {
     let active = true
-    const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => String(v).trim()))
-    const timer = setTimeout(() => {
-      listGoals({ ...params, offset, limit: PAGE_SIZE })
-        .then(({ data: result }) => {
-          if (!active) return
-          setData(result)
-          setLoadState({ loading: false, error: null })
-        })
-        .catch((err) => { if (active) setLoadState({ loading: false, error: getErrorMessage(err) }) })
-    }, 250)
-    return () => { active = false; clearTimeout(timer) }
-  }, [filters, offset, reloadKey])
-
-  const loadIndexStatus = useCallback(() => {
-    if (!canManage) return
-    getIndexStatus().then(({ data: s }) => setIndexStatus(s)).catch(() => {})
-  }, [canManage])
+    listAllGoals()
+      .then((goals) => { if (active) { setAll(goals); setLoadError(null) } })
+      .catch((err) => { if (active) setLoadError(getErrorMessage(err)) })
+    return () => { active = false }
+  }, [reloadKey])
 
   useEffect(() => {
     if (!canManage) return undefined
     let active = true
-    getIndexStatus().then(({ data: s }) => { if (active) setIndexStatus(s) }).catch(() => {})
+    getIndexStatus().then(({ data }) => { if (active) setIndexStatus(data) }).catch(() => {})
     return () => { active = false }
   }, [canManage, reloadKey])
 
   const refresh = useCallback(() => setReloadKey((k) => k + 1), [])
+  const found = useMemo(() => filterGoals(all ?? [], filters), [all, filters])
+  const areas = useMemo(() => {
+    const used = new Set((all ?? []).map((g) => g.current_version.domain.id))
+    return taxonomy.filter((d) => used.has(d.id))
+  }, [all, taxonomy])
+  const inEveryArea = [...found.areas.values()].reduce((sum, n) => sum + n, 0)
+  const area = taxonomy.find((d) => d.id === filters.domain)
 
-  const setFilter = (key) => (e) => {
-    const value = e.target.value
-    setOffset(0)
-    setFilters((f) => ({ ...f, [key]: value, ...(key === 'domain' ? { skill: '' } : {}) }))
-  }
+  const filter = (changes) => { setFilters((f) => ({ ...f, ...changes })); setShown(PAGE_SIZE) }
+  const setField = (key) => (e) => filter({ [key]: e.target.value })
+
+  const closeForm = () => { setWriting(false); writeButton.current?.focus() }
 
   const handleCreate = async (payload) => {
     const { data: goal } = await createGoal(payload)
-    setCreating(false)
-    setMessage(`Draft goal ${goal.code} created. Activate it when it has been reviewed.`)
+    closeForm()
+    setMessage(t('goals.sent', { code: goal.code }))
+    setSimilar(NO_SEARCH)
+    filter({ ...EMPTY_FILTERS, status: 'draft' })
     refresh()
-    setOpenId(goal.id)
   }
 
   const handleReindex = async () => {
@@ -114,7 +94,7 @@ export default function GoalBankPage() {
     try {
       const { data: r } = await reindexGoals()
       setIndexStatus(r.status)
-      setMessage(`Index updated: ${r.created} added, ${r.updated} refreshed, ${r.unchanged} unchanged, ${r.removed} removed.`)
+      setMessage(t('goals.prepared', { count: r.status.indexed }))
     } catch (err) {
       setIndexError(getErrorMessage(err))
     } finally {
@@ -133,155 +113,178 @@ export default function GoalBankPage() {
     }
   }
 
-  const domain = taxonomy.find((d) => String(d.id) === filters.domain)
-  const pageEnd = Math.min(offset + PAGE_SIZE, data.total)
+  /** Arrow keys move between the status tabs, as screen reader users expect of tabs. */
+  const onTabKey = (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+    if (!step) return
+    e.preventDefault()
+    const next = STATUSES[(STATUSES.indexOf(filters.status) + step + STATUSES.length) % STATUSES.length]
+    filter({ status: next })
+    document.getElementById(`goals-tab-${next}`)?.focus()
+  }
+
+  const card = (goal, score) => (
+    <GoalCard canManage={canManage} goal={goal} key={goal.id} onEdit={(id) => setOpened({ id, edit: true })} onOpen={(id) => setOpened({ id, edit: false })} score={score} />
+  )
+
+  const list = (
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <input aria-label={t('goals.search')} className={`${inputClass} mt-0! min-w-0 flex-[1_1_14rem]`} onChange={setField('q')} placeholder={t('goals.searchHint')} type="search" value={filters.q} />
+        <button aria-controls="goals-more" aria-expanded={moreOpen} className={quietButtonClass} onClick={() => setMoreOpen((o) => !o)} type="button">{t('goals.more')}</button>
+      </div>
+      {moreOpen && (
+        <div className="grid gap-3 sm:grid-cols-3" id="goals-more">
+          <select aria-label={t('goals.skill')} className={`${inputClass} mt-0!`} disabled={!area} onChange={setField('skill')} value={filters.skill}>
+            <option value="">{t(area ? 'goals.allSkills' : 'goals.pickArea')}</option>
+            {(area?.skills ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <select aria-label={t('goals.gradeBand')} className={`${inputClass} mt-0!`} onChange={setField('grade_band')} value={filters.grade_band}>
+            <option value="">{t('goals.allGrades')}</option>
+            {GRADE_BANDS.filter((g) => g.value !== 'any').map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+          </select>
+          <select aria-label={t('goals.measuredBy')} className={`${inputClass} mt-0!`} onChange={setField('method')} value={filters.method}>
+            <option value="">{t('goals.allMethods')}</option>
+            {MEASUREMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+          </select>
+        </div>
+      )}
+
+      {canManage && filters.status === 'active' && indexStatus && indexStatus.active_goals > 0 && (
+        <div className={`${cardClass} flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm`}>
+          <span>
+            {t('goals.ready', { ready: indexStatus.indexed, count: indexStatus.active_goals })}
+            {indexStatus.missing_or_stale > 0 && <span className="text-amber-text"> · {t('goals.notReady', { count: indexStatus.missing_or_stale })}</span>}
+          </span>
+          <button className={`${secondaryButtonClass} text-sm`} disabled={indexBusy} onClick={handleReindex} type="button">
+            {indexBusy ? t('goals.preparing') : t('goals.prepare')}
+          </button>
+          {indexError && <div className="w-full"><Alert>{indexError}</Alert></div>}
+        </div>
+      )}
+
+      {loadError && <Alert>{loadError}</Alert>}
+      {!all && !loadError && <p className="text-muted">{t('goals.loading')}</p>}
+      {all && found.goals.length === 0 && (
+        <p className={`${cardClass} px-4 py-8 text-center text-muted`}>{t(all.length === 0 ? 'goals.emptyBank' : 'goals.none')}</p>
+      )}
+      <ul className="space-y-3">{found.goals.slice(0, shown).map((g) => card(g))}</ul>
+      {found.goals.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+          <p aria-live="polite">{t('goals.showing', { shown: Math.min(shown, found.goals.length), total: found.goals.length })}</p>
+          {found.goals.length > shown && (
+            <button className={secondaryButtonClass} onClick={() => setShown((n) => n + PAGE_SIZE)} type="button">
+              {t('goals.showMore', { count: Math.min(PAGE_SIZE, found.goals.length - shown) })}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-ink">{t('nav.goals')}</h1>
-          <p className="text-sm text-muted">Measurable goals by domain and skill, used to suggest IEP goals from approved assessment findings.</p>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-[1_1_20rem]">
+          <h1 className="text-3xl font-bold text-ink">{t(view === 'taxonomy' ? 'goals.areasAndSkills' : 'nav.goals')}</h1>
+          <p className="mt-1 text-muted">{t('goals.intro')}</p>
         </div>
-        {canManage && tab === 'goals' && !creating && (
-          <button className={primaryButtonClass} onClick={() => { setMessage(null); setCreating(true) }} type="button">{t('goals.new')}</button>
-        )}
+        {canManage && (view === 'taxonomy' ? (
+          <button className={secondaryButtonClass} onClick={() => setView('goals')} type="button">{t('goals.back')}</button>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            <button className={secondaryButtonClass} onClick={() => { setWriting(false); setView('taxonomy') }} type="button">{t('goals.areasAndSkills')}</button>
+            <button className={writing ? secondaryButtonClass : primaryButtonClass} onClick={() => { setMessage(null); setWriting(true) }} ref={writeButton} type="button">{t('goals.new')}</button>
+          </div>
+        ))}
       </div>
 
-      {canManage && (
-        <div className="flex gap-1 border-b border-line" role="tablist">
-          {[['goals', 'Goals'], ['taxonomy', 'Domains & skills']].map(([key, label]) => (
-            <button
-              aria-selected={tab === key}
-              className={`border-b-2 px-4 py-2 text-sm font-medium ${tab === key ? 'border-primary text-primary-dark' : 'border-transparent text-muted hover:text-body2'}`}
-              key={key}
-              onClick={() => setTab(key)}
-              role="tab"
-              type="button"
-            >
-              {label}
-            </button>
-          ))}
+      <div aria-live="polite">{message && <Alert tone="success">{message}</Alert>}</div>
+
+      {view === 'taxonomy' && canManage ? (
+        <TaxonomyPanel onChanged={() => { setTaxonomyKey((k) => k + 1); refresh() }} taxonomy={taxonomy} />
+      ) : (
+        <div className={`grid items-start gap-6 ${writing ? 'lg:grid-cols-[minmax(0,1fr)_23rem]' : ''}`}>
+          {writing && <WritePanel onCancel={closeForm} onSubmit={handleCreate} taxonomy={taxonomy} />}
+          <div className="min-w-0 space-y-4 lg:order-1">
+            <form className="flex flex-wrap gap-2 rounded-card border border-line bg-primary-wash p-3" onSubmit={handleSimilar}>
+              <input
+                aria-label={t('goals.similarLabel')}
+                className={`${inputClass} mt-0! min-w-0 flex-[1_1_14rem]`}
+                onChange={(e) => setSimilar((s) => ({ ...s, query: e.target.value }))}
+                placeholder={t('goals.similarHint')}
+                value={similar.query}
+              />
+              <button className={secondaryButtonClass} disabled={similar.busy || similar.query.trim().length < 3} type="submit">
+                {t(similar.busy ? 'goals.searching' : 'goals.findSimilar')}
+              </button>
+              {similar.results && <button className={quietButtonClass} onClick={() => setSimilar(NO_SEARCH)} type="button">{t('goals.clear')}</button>}
+            </form>
+            {similar.error && <Alert>{similar.error}</Alert>}
+
+            {similar.results ? (
+              <section className="space-y-3">
+                <h2 className="font-semibold text-ink">{t('goals.similarTitle')}</h2>
+                {similar.results.length === 0 && <p className="text-muted">{t('goals.similarNone')}</p>}
+                <ul className="space-y-3">{similar.results.map((h) => card(h.goal, h.score))}</ul>
+              </section>
+            ) : (
+              <>
+                <div aria-label={t('goals.area')} className="flex flex-wrap gap-2" role="group">
+                  <button aria-pressed={filters.domain === null} className={pillClass(filters.domain === null)} onClick={() => filter({ domain: null, skill: '' })} type="button">
+                    {t('goals.allAreas')} <span className="font-normal">{inEveryArea}</span>
+                  </button>
+                  {areas.map((d) => (
+                    <button aria-pressed={filters.domain === d.id} className={pillClass(filters.domain === d.id)} key={d.id} onClick={() => filter({ domain: d.id, skill: '' })} type="button">
+                      {d.name} <span className="font-normal">{found.areas.get(d.id) ?? 0}</span>
+                    </button>
+                  ))}
+                </div>
+                {canManage ? (
+                  <>
+                    <div aria-label={t('goals.statusLabel')} className="flex flex-wrap gap-x-1 border-b border-line" onKeyDown={onTabKey} role="tablist">
+                      {STATUSES.map((s) => (
+                        <button
+                          aria-controls="goals-panel"
+                          aria-selected={filters.status === s}
+                          className={`-mb-px min-h-11 border-b-2 px-3 text-sm font-semibold sm:px-4 ${filters.status === s ? 'border-primary text-primary-dark' : 'border-transparent text-muted hover:text-ink'}`}
+                          id={`goals-tab-${s}`}
+                          key={s}
+                          onClick={() => filter({ status: s })}
+                          role="tab"
+                          tabIndex={filters.status === s ? 0 : -1}
+                          type="button"
+                        >
+                          {t(`goals.status.${s}`)} <span className="font-normal">{found.statuses.get(s) ?? 0}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div aria-labelledby={`goals-tab-${filters.status}`} className="space-y-4" id="goals-panel" role="tabpanel">{list}</div>
+                  </>
+                ) : <div className="space-y-4">{list}</div>}
+              </>
+            )}
+          </div>
         </div>
       )}
 
-      {message && <Alert tone="success">{message}</Alert>}
-
-      {tab === 'taxonomy' && canManage ? (
-        <TaxonomyPanel onChanged={() => { setTaxonomyKey((k) => k + 1); refresh() }} taxonomy={taxonomy} />
-      ) : (
-        <>
-          {canManage && indexStatus && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-ground px-4 py-2 text-sm">
-              <span>
-                {t('goals.ready', { ready: indexStatus.indexed, count: indexStatus.active_goals })}
-                {indexStatus.missing_or_stale > 0 && <span className="text-amber-text"> · {t('goals.notReady', { count: indexStatus.missing_or_stale })}</span>}
-              </span>
-              <button className={`${secondaryButtonClass} ml-auto px-3 py-1 text-sm`} disabled={indexBusy} onClick={handleReindex} type="button">
-                {indexBusy ? t('goals.preparing') : t('goals.prepare')}
-              </button>
-              {indexError && <div className="w-full"><Alert>{indexError}</Alert></div>}
-            </div>
-          )}
-
-          {creating && (
-            <div className="rounded-lg border border-line p-4">
-              <h2 className="mb-3 font-semibold text-ink">New goal (saved as draft)</h2>
-              <GoalForm onCancel={() => setCreating(false)} onSubmit={handleCreate} taxonomy={taxonomy} />
-            </div>
-          )}
-
-          <form className="flex flex-wrap gap-2 rounded-lg border border-primary/20 bg-primary-wash p-3" onSubmit={handleSimilar}>
-            <label className="sr-only" htmlFor="similar">Find similar goals</label>
-            <input
-              className={`${inputClass} mt-0 min-w-64 flex-1`}
-              id="similar"
-              onChange={(e) => setSimilar((s) => ({ ...s, query: e.target.value }))}
-              placeholder="Find similar goals, e.g. “has difficulty with subtraction”"
-              value={similar.query}
-            />
-            <button className={`${primaryButtonClass} px-3 py-1 text-sm`} disabled={similar.busy || similar.query.trim().length < 3} type="submit">
-              {similar.busy ? 'Searching…' : 'Find similar'}
-            </button>
-            {similar.results && (
-              <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} onClick={() => setSimilar({ query: '', results: null, busy: false, error: null })} type="button">Clear</button>
-            )}
-          </form>
-          {similar.error && <Alert>{similar.error}</Alert>}
-
-          {similar.results ? (
-            <section className="space-y-2">
-              <h2 className="text-sm font-semibold text-body2">{t('goals.similarTitle')}</h2>
-              {similar.results.length === 0 && <p className="text-sm text-muted">{t('goals.similarNone')}</p>}
-              <ul className="space-y-2">
-                {similar.results.map((h) => <GoalRow goal={h.goal} key={h.goal.id} onOpen={setOpenId} score={h.score} />)}
-              </ul>
-            </section>
-          ) : (
-            <>
-              <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
-                <input aria-label="Search goals" className={`${inputClass} mt-0 lg:col-span-2`} onChange={setFilter('q')} placeholder="Search text or code" value={filters.q} />
-                <select aria-label="Domain" className={`${inputClass} mt-0`} onChange={setFilter('domain')} value={filters.domain}>
-                  <option value="">All domains</option>
-                  {taxonomy.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                </select>
-                <select aria-label="Skill" className={`${inputClass} mt-0`} disabled={!domain} onChange={setFilter('skill')} value={filters.skill}>
-                  <option value="">All skills</option>
-                  {(domain?.skills ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                </select>
-                <select aria-label="Grade band" className={`${inputClass} mt-0`} onChange={setFilter('grade_band')} value={filters.grade_band}>
-                  <option value="">All grades</option>
-                  {GRADE_BANDS.filter((g) => g.value !== 'any').map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
-                </select>
-                <select aria-label="Measurement method" className={`${inputClass} mt-0`} onChange={setFilter('method')} value={filters.method}>
-                  <option value="">All methods</option>
-                  {MEASUREMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-                </select>
-                {canManage && (
-                  <select aria-label="Status" className={`${inputClass} mt-0`} onChange={setFilter('status')} value={filters.status}>
-                    <option value="">All statuses</option>
-                    {Object.entries(GOAL_STATUS).map(([value, info]) => <option key={value} value={value}>{info.label}</option>)}
-                  </select>
-                )}
-              </div>
-
-              {loadState.error && <Alert>{loadState.error}</Alert>}
-              {loadState.loading ? (
-                <p className="text-muted">Loading goals…</p>
-              ) : data.items.length === 0 ? (
-                <p className="py-10 text-center text-muted">
-                  {canManage ? 'No goals match. Load the starter set with python -m app.scripts.seed_goal_bank, or create one.' : 'No active goals match.'}
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {data.items.map((g) => <GoalRow goal={g} key={g.id} onOpen={setOpenId} />)}
-                </ul>
-              )}
-
-              {data.total > PAGE_SIZE && (
-                <div className="flex items-center justify-between text-sm text-muted">
-                  <span>{offset + 1}–{pageEnd} of {data.total}</span>
-                  <div className="flex gap-2">
-                    <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))} type="button">Previous</button>
-                    <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={pageEnd >= data.total} onClick={() => setOffset((o) => o + PAGE_SIZE)} type="button">Next</button>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </>
-      )}
-
-      {openId != null && (
-        <GoalDetail
-          canManage={canManage}
-          goalId={openId}
-          key={openId}
-          onChanged={() => { refresh(); loadIndexStatus() }}
-          onClose={() => setOpenId(null)}
-          taxonomy={taxonomy}
-        />
+      {opened && (
+        <GoalDetail canManage={canManage} goalId={opened.id} key={opened.id} onChanged={refresh} onClose={() => setOpened(null)} startEditing={opened.edit} taxonomy={taxonomy} />
       )}
     </div>
+  )
+}
+
+/** Beside the list on wide screens, above it on small ones. Focus moves here when it opens. */
+function WritePanel({ taxonomy, onCancel, onSubmit }) {
+  const { t } = useT()
+  const heading = useRef(null)
+  useEffect(() => { heading.current?.focus() }, [])
+  return (
+    <section aria-labelledby="write-goal-title" className={`${cardClass} p-5 lg:order-2`}>
+      <h2 className="text-lg font-semibold text-ink focus:outline-none" id="write-goal-title" ref={heading} tabIndex={-1}>{t('goals.new')}</h2>
+      <p className="mb-4 mt-1 text-sm text-muted">{t('goals.writeIntro')}</p>
+      <GoalForm onCancel={onCancel} onSubmit={onSubmit} taxonomy={taxonomy} />
+    </section>
   )
 }

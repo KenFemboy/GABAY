@@ -436,7 +436,76 @@ const fil = {
   'health.learners.other': '{count} active learners', // TODO translate
   'health.backup': 'Backups are not checked here: follow docs/BACKUP_PROCEDURE.md.', // TODO translate
 
-  'goals.new': 'New goal', // TODO translate
+  'goals.new': 'Write a goal', // TODO review
+  'goals.intro': 'Measurable goals GABAY can suggest. Only Active goals are ever suggested.', // TODO review
+  'goals.areasAndSkills': 'Areas and skills', // TODO review
+  'goals.back': 'Back to the goals', // TODO review
+  'goals.status.active': 'Active', // TODO review
+  'goals.status.draft': 'Waiting for review', // TODO review
+  'goals.status.archived': 'Archived', // TODO review
+  'goals.statusLabel': 'Goal status', // TODO review
+  'goals.area': 'Area', // TODO review
+  'goals.allAreas': 'All areas', // TODO review
+  'goals.search': 'Search goals', // TODO review
+  'goals.searchHint': 'Search goals or codes', // TODO review
+  'goals.more': 'More filters', // TODO review
+  'goals.skill': 'Skill', // TODO review
+  'goals.allSkills': 'All skills', // TODO review
+  'goals.pickArea': 'Choose an area first', // TODO review
+  'goals.gradeBand': 'Grades', // TODO review
+  'goals.allGrades': 'All grades', // TODO review
+  'goals.measuredBy': 'Measured by', // TODO review
+  'goals.allMethods': 'All ways of measuring', // TODO review
+  'goals.measuredByLine': 'Measured by: {method}', // TODO review
+  'goals.grades': 'Grades {band}', // TODO review
+  'goals.anyGrade': 'Any grade', // TODO review
+  'goals.used.one': 'used 1 time', // TODO review
+  'goals.used.other': 'used {count} times', // TODO review
+  'goals.notUsed': 'not used yet', // TODO review
+  'goals.edit': 'Edit', // TODO review
+  'goals.editOf': 'Edit goal {code}', // TODO review
+  'goals.details': 'Details', // TODO review
+  'goals.detailsOf': 'Details of goal {code}', // TODO review
+  'goals.loading': 'Loading goals…', // TODO review
+  'goals.none': 'No goals match these filters.', // TODO review
+  'goals.emptyBank': 'The goal bank is empty. Write the first goal, or ask whoever installed GABAY to load the starter goals.', // TODO review
+  'goals.showing': 'Showing {shown} of {total}', // TODO review
+  'goals.showMore': 'Show {count} more', // TODO review
+  'goals.similarLabel': 'Find goals like this', // TODO review
+  'goals.similarHint': 'Describe a need, e.g. “has difficulty with subtraction”', // TODO review
+  'goals.findSimilar': 'Find similar goals', // TODO review
+  'goals.searching': 'Searching…', // TODO review
+  'goals.clear': 'Clear', // TODO review
+  'goals.prepared.one': 'Done. 1 goal is ready for matching.', // TODO review
+  'goals.prepared.other': 'Done. {count} goals are ready for matching.', // TODO review
+  'goals.sent': 'Goal {code} is waiting for review. GABAY can suggest it once it is Active.', // TODO review
+  'goals.writeIntro': 'Fill the four parts. GABAY joins them into one sentence.', // TODO review
+  'goals.part.condition': '1 · When or with what? (condition)', // TODO review
+  'goals.part.behavior': '2 · The learner will… (what they do)', // TODO review
+  'goals.part.criterion': '3 · How well? (criterion)', // TODO review
+  'goals.part.timeframe': '4 · For how long? (time frame)', // TODO review
+  'goals.partHint.condition': 'e.g. Given 10 picture cards', // TODO review
+  'goals.partHint.behavior': 'e.g. name the object in each card', // TODO review
+  'goals.partHint.criterion': 'e.g. 8 of 10 correctly', // TODO review
+  'goals.partHint.timeframe': 'e.g. in 3 sessions in a row', // TODO review
+  'goals.gap.condition': 'condition', // TODO review
+  'goals.gap.behavior': 'what they do', // TODO review
+  'goals.gap.criterion': 'how well', // TODO review
+  'goals.gap.timeframe': 'time frame', // TODO review
+  'goals.partMissing': 'Fill in this part.', // TODO review
+  'goals.preview': 'Preview', // TODO review
+  'goals.chooseArea': 'Choose an area', // TODO review
+  'goals.chooseSkill': 'Choose a skill', // TODO review
+  'goals.target': 'Target number', // TODO review
+  'goals.targetHint': 'The aim shown in progress charts.', // TODO review
+  'goals.unit': 'Unit', // TODO review
+  'goals.targetNote': 'Words after the target (optional)', // TODO review
+  'goals.targetNoteHint': 'Shown after the target in the IEP, e.g. “across 3 sessions”.', // TODO review
+  'goals.send': 'Send for review', // TODO review
+  'goals.sendNote': 'A second person checks new goals before GABAY can suggest them.', // TODO review
+  'goals.saving': 'Saving…', // TODO review
+  'goals.saveChanges': 'Save changes', // TODO review
+  'goals.cancel': 'Cancel', // TODO review
   'goals.ready.one': '{ready} of 1 active goal is ready for matching', // TODO translate
   'goals.ready.other': '{ready} of {count} active goals are ready for matching', // TODO translate
   'goals.notReady.one': '1 is being prepared', // TODO translate

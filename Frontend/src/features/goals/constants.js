@@ -4,12 +4,6 @@ import { ROLES } from '../../auth/roles'
 export const GOAL_MANAGER_ROLES = [ROLES.SNED_COORDINATOR]
 export const GOAL_READER_ROLES = [ROLES.SNED_COORDINATOR, ROLES.SCHOOL_HEAD, ROLES.TEACHER]
 
-export const GOAL_STATUS = {
-  draft: { label: 'Draft', className: 'bg-amber-tint text-amber-text' },
-  active: { label: 'Active', className: 'bg-primary-tint text-primary-dark' },
-  archived: { label: 'Archived', className: 'bg-line text-muted' },
-}
-
 export const MEASUREMENT_METHODS = [
   { value: 'percent_accuracy', label: 'Percent accuracy' },
   { value: 'trials', label: 'Trials (e.g. 4 of 5)' },
@@ -46,10 +40,11 @@ export function formatTarget(version) {
   return version.target_unit === 'percent' ? `${value}%` : `${value} ${unit}`
 }
 
-/** Rough check used as a hint only: a measurable goal names a number and a condition. */
-export function measurabilityHints(statement) {
+/** Rough check used as a hint only: a measurable goal names a number and a condition. The four-part form asks for the rest itself. */
+export function measurabilityHints(statement, { numberOnly = false } = {}) {
   const hints = []
   if (statement && !/\d/.test(statement)) hints.push('The statement has no number (e.g. 80%, 4 of 5 trials).')
+  if (numberOnly) return hints
   if (statement && !/\b(given|when|during|after|using|in|with)\b/i.test(statement)) {
     hints.push('Consider stating the condition (e.g. "Given…", "During…").')
   }

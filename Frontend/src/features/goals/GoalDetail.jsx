@@ -6,13 +6,9 @@ import useT from '../../shared/i18n/useT'
 import HistoryPanel from '../../shared/components/HistoryPanel'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
-import { formatTarget, GOAL_STATUS, GRADE_BAND_LABELS, METHOD_LABELS } from './constants'
+import { formatTarget, GRADE_BAND_LABELS, METHOD_LABELS } from './constants'
+import { GoalStatusPill } from './GoalCard'
 import GoalForm from './GoalForm'
-
-export function GoalStatusBadge({ status }) {
-  const info = GOAL_STATUS[status] ?? { label: status, className: 'bg-line text-body2' }
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${info.className}`}>{info.label}</span>
-}
 
 function VersionBlock({ version, current }) {
   return (
@@ -31,12 +27,12 @@ function VersionBlock({ version, current }) {
   )
 }
 
-/** Modal with the goal's details, history and (for the Coordinator) actions. */
-export default function GoalDetail({ goalId, taxonomy, canManage, onClose, onChanged }) {
+/** Modal with the goal's details, history and (for the Coordinator) actions. `startEditing` opens it on the form. */
+export default function GoalDetail({ goalId, taxonomy, canManage, startEditing = false, onClose, onChanged }) {
   const { t } = useT()
   const [goal, setGoal] = useState(null)
   const [error, setError] = useState(null)
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(startEditing)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(null)
 
@@ -91,11 +87,11 @@ export default function GoalDetail({ goalId, taxonomy, canManage, onClose, onCha
   }
 
   return (
-    <div aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4" onClick={onClose} role="dialog">
+    <div aria-labelledby="goal-detail-title" aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4" onClick={onClose} role="dialog">
       <div className="my-8 w-full max-w-3xl rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-line px-5 py-3">
-          <h2 className="font-semibold text-ink">
-            {goal ? <>{goal.code} <GoalStatusBadge status={goal.status} /></> : 'Goal'}
+          <h2 className="flex flex-wrap items-center gap-2 font-semibold text-ink" id="goal-detail-title">
+            {goal ? <>{goal.code} <GoalStatusPill status={goal.status} /></> : 'Goal'}
           </h2>
           <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} onClick={onClose} type="button">Close</button>
         </div>
