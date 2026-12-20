@@ -38,10 +38,10 @@ function toPayload(form) {
 
 function Field({ label, children, issue, className = '' }) {
   return (
-    <label className={`block text-xs font-medium text-slate-600 ${className}`}>
+    <label className={`block text-xs font-medium text-muted ${className}`}>
       {label}
       {children}
-      {issue && <span className="mt-0.5 block font-normal text-red-600">{issue}</span>}
+      {issue && <span className="mt-0.5 block font-normal text-danger-text">{issue}</span>}
     </label>
   )
 }
@@ -63,34 +63,34 @@ export default function IepGoalCard({ goal, number, needs, period, readOnly, iss
 
   const row = (label, value) => (
     <div className="grid grid-cols-[9rem_1fr] gap-2 py-1 text-sm">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="text-slate-900">{value || <span className="text-slate-400">—</span>}</dd>
+      <dt className="text-muted">{label}</dt>
+      <dd className="text-ink">{value || <span className="text-muted">—</span>}</dd>
     </div>
   )
 
   return (
-    <li className={`rounded-xl border p-4 ${hasIssues && !readOnly ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white'}`} id={`goal-${goal.id}`}>
+    <li className={`rounded-xl border p-4 ${hasIssues && !readOnly ? 'border-amber-border bg-amber-wash' : 'border-line bg-white'}`} id={`goal-${goal.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-sm font-semibold text-slate-900">Goal {number}</span>
-          {goal.goal_code && <span className="font-mono text-slate-600">{goal.goal_code}</span>}
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">{GOAL_SOURCE_LABELS[goal.source]}</span>
-          {goal.domain && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-indigo-700">{DOMAIN_LABELS[goal.domain]}{goal.skill_name ? ` – ${goal.skill_name}` : ''}</span>}
+          <span className="text-sm font-semibold text-ink">Goal {number}</span>
+          {goal.goal_code && <span className="font-mono text-muted">{goal.goal_code}</span>}
+          <span className="rounded-full bg-line-soft px-2 py-0.5 text-muted">{GOAL_SOURCE_LABELS[goal.source]}</span>
+          {goal.domain && <span className="rounded-full bg-primary-tint px-2 py-0.5 text-primary-dark">{DOMAIN_LABELS[goal.domain]}{goal.skill_name ? ` – ${goal.skill_name}` : ''}</span>}
         </div>
         {!readOnly && !editing && (
           <div className="flex gap-1">
             <button aria-label="Move up" className={`${secondaryButtonClass} px-2 py-0.5 text-xs`} disabled={isFirst} onClick={() => onMove(goal.id, -1)} type="button">↑</button>
             <button aria-label="Move down" className={`${secondaryButtonClass} px-2 py-0.5 text-xs`} disabled={isLast} onClick={() => onMove(goal.id, 1)} type="button">↓</button>
             <button className={`${secondaryButtonClass} px-2 py-0.5 text-xs`} onClick={() => { setForm(toForm(goal)); setEditing(true) }} type="button">Edit</button>
-            <button className="px-2 text-xs font-medium text-red-600 hover:underline" onClick={() => onDelete(goal.id)} type="button">Remove</button>
+            <button className="px-2 text-xs font-medium text-danger-text hover:underline" onClick={() => onDelete(goal.id)} type="button">Remove</button>
           </div>
         )}
       </div>
 
       {!editing ? (
         <>
-          <p className="mt-2 text-sm text-slate-900">{goal.statement}</p>
-          <dl className="mt-2 divide-y divide-slate-100">
+          <p className="mt-2 text-sm text-ink">{goal.statement}</p>
+          <dl className="mt-2 divide-y divide-line-soft">
             {row('Need addressed', need?.text)}
             {row('Baseline', goal.baseline)}
             {row('Target', goal.target_value != null ? `${goal.target_value} ${TARGET_UNITS.find((u) => u.value === goal.target_unit)?.label ?? ''}${goal.criterion ? ` ${goal.criterion}` : ''}` : null)}
@@ -100,7 +100,7 @@ export default function IepGoalCard({ goal, number, needs, period, readOnly, iss
             {row('Review dates', goal.review_dates.join(', '))}
           </dl>
           {hasIssues && !readOnly && (
-            <ul className="mt-2 list-disc pl-5 text-xs text-amber-800">
+            <ul className="mt-2 list-disc pl-5 text-xs text-amber-text">
               {Object.values(issues).map((m) => <li key={m}>{m}</li>)}
             </ul>
           )}
@@ -156,13 +156,13 @@ export default function IepGoalCard({ goal, number, needs, period, readOnly, iss
             </Field>
           </div>
           <div>
-            <span className="text-xs font-medium text-slate-600">Progress review dates</span>
-            {issues.review_dates && <span className="block text-xs text-red-600">{issues.review_dates}</span>}
+            <span className="text-xs font-medium text-muted">Progress review dates</span>
+            {issues.review_dates && <span className="block text-xs text-danger-text">{issues.review_dates}</span>}
             <div className="mt-1 flex flex-wrap gap-2">
               {form.review_dates.map((d, i) => (
                 <span className="inline-flex items-center gap-1" key={i}>
                   <input aria-label={`Review date ${i + 1}`} className={`${inputClass} mt-0! w-40! py-1 text-sm`} onChange={(e) => setForm((f) => ({ ...f, review_dates: f.review_dates.map((x, j) => (j === i ? e.target.value : x)) }))} type="date" value={d} />
-                  <button aria-label={`Remove review date ${i + 1}`} className="text-xs text-red-600" onClick={() => setForm((f) => ({ ...f, review_dates: f.review_dates.filter((_, j) => j !== i) }))} type="button">×</button>
+                  <button aria-label={`Remove review date ${i + 1}`} className="text-xs text-danger-text" onClick={() => setForm((f) => ({ ...f, review_dates: f.review_dates.filter((_, j) => j !== i) }))} type="button">×</button>
                 </span>
               ))}
               {form.review_dates.length < 12 && (

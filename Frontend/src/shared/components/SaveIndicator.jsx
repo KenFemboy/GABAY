@@ -8,14 +8,14 @@ export default function SaveIndicator({ status, savedAt, error, pending, onRetry
   if (status === 'saving') content = <span className="text-muted">{t('autosave.saving')}</span>
   else if (status === 'error') {
     content = (
-      <span className="text-error-fg">
+      <span className="text-danger-text">
         {t('autosave.failed')} {getErrorMessage(error, '')}{' '}
         <button className="font-semibold underline" onClick={onRetry} type="button">{t('autosave.retry')}</button>
       </span>
     )
   } else if (pending) content = <span className="text-muted">{t('autosave.pending')}</span>
   else if (status === 'saved' && savedAt) {
-    content = <span className="text-status-done-fg">✓ {t('autosave.saved', { time: savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}</span>
+    content = <span className="text-primary">✓ {t('autosave.saved', { time: savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}</span>
   }
   return <p aria-live="polite" className="min-h-6 text-sm">{content}</p>
 }

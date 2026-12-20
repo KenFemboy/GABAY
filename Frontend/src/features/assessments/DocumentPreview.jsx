@@ -32,20 +32,20 @@ export default function DocumentPreview({ assessmentId, document, onClose }) {
     <div
       aria-label={`Preview of ${document.original_filename}`}
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"
       onClick={onClose}
       role="dialog"
     >
       <div className="flex h-[90vh] w-full max-w-5xl flex-col rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-          <h2 className="truncate font-semibold text-slate-900">{document.original_filename}</h2>
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <h2 className="truncate font-semibold text-ink">{document.original_filename}</h2>
           <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} onClick={onClose} type="button">
             Close
           </button>
         </div>
-        <div className="flex flex-1 items-center justify-center overflow-auto bg-slate-100">
+        <div className="flex flex-1 items-center justify-center overflow-auto bg-line-soft">
           {state.error && <div className="p-4"><Alert>{state.error}</Alert></div>}
-          {!state.error && !state.url && <p className="text-slate-500">Loading preview…</p>}
+          {!state.error && !state.url && <p className="text-muted">Loading preview…</p>}
           {state.url && isPdf && (
             <iframe className="h-full w-full" src={state.url} title={document.original_filename} />
           )}

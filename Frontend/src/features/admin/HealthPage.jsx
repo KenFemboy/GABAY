@@ -9,9 +9,9 @@ import { secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage } from '../../shared/utils/apiError'
 
 const LOOK = {
-  ok: { icon: '✓', className: 'bg-status-done-bg text-status-done-fg' },
-  warn: { icon: '!', className: 'bg-status-check-bg text-status-check-fg' },
-  error: { icon: '▼', className: 'bg-error-bg text-error-fg' },
+  ok: { icon: '✓', className: 'bg-primary-tint text-primary' },
+  warn: { icon: '!', className: 'bg-amber-tint text-amber-text' },
+  error: { icon: '▼', className: 'bg-danger-tint text-danger-text' },
 }
 // Where the Administrator can fix a check (goal bank fixes are the SNED Coordinator's, so no link).
 const FIX = { school_year: '/admin/school-year', signins: '/admin/audit?category=auth' }

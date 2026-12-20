@@ -29,8 +29,8 @@ export default function DashboardSummary() {
   return (
     <section className="space-y-2">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-slate-900">At a glance · {year}</h2>
-        <Link className="text-sm text-indigo-600 hover:underline" to={to}>Open Analytics</Link>
+        <h2 className="text-lg font-semibold text-ink">At a glance · {year}</h2>
+        <Link className="text-sm text-primary hover:underline" to={to}>Open Analytics</Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile label="Active learners" to={to} value={c.active_learners} />

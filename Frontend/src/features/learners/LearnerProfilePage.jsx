@@ -23,19 +23,19 @@ function ModuleTab({ label, module }) {
   if (!module?.available) {
     return (
       <div className="py-10 text-center">
-        <p className="font-medium text-slate-700">{label} is not available yet</p>
-        <p className="mt-1 text-sm text-slate-500">This module will be available in a later stage.</p>
+        <p className="font-medium text-body2">{label} is not available yet</p>
+        <p className="mt-1 text-sm text-muted">This module will be available in a later stage.</p>
       </div>
     )
   }
   if (module.count === 0) {
-    return <p className="py-10 text-center text-slate-500">No {label} records for this learner yet.</p>
+    return <p className="py-10 text-center text-muted">No {label} records for this learner yet.</p>
   }
   return (
     <dl className="grid gap-4 py-4 sm:grid-cols-3">
-      <div><dt className="text-xs text-slate-500">Records</dt><dd className="text-lg font-semibold">{module.count}</dd></div>
-      <div><dt className="text-xs text-slate-500">Latest status</dt><dd className="text-lg font-semibold">{module.latest_status ?? '—'}</dd></div>
-      <div><dt className="text-xs text-slate-500">Last updated</dt><dd className="text-lg font-semibold">{module.latest_at ? new Date(module.latest_at).toLocaleDateString() : '—'}</dd></div>
+      <div><dt className="text-xs text-muted">Records</dt><dd className="text-lg font-semibold">{module.count}</dd></div>
+      <div><dt className="text-xs text-muted">Latest status</dt><dd className="text-lg font-semibold">{module.latest_status ?? '—'}</dd></div>
+      <div><dt className="text-xs text-muted">Last updated</dt><dd className="text-lg font-semibold">{module.latest_at ? new Date(module.latest_at).toLocaleDateString() : '—'}</dd></div>
     </dl>
   )
 }
@@ -84,17 +84,17 @@ function LearnerProfile({ learnerId }) {
     : PROFILE_TABS[0].key
 
   if (state.loading) {
-    return <p className="text-slate-500">Loading learner…</p>
+    return <p className="text-muted">Loading learner…</p>
   }
 
   if (state.notFound) {
     return (
       <section className="mx-auto max-w-lg rounded-xl bg-white p-8 text-center shadow">
-        <h1 className="text-2xl font-bold text-slate-900">{t('learner.notFound')}</h1>
-        <p className="mt-2 text-slate-600">
+        <h1 className="text-2xl font-bold text-ink">{t('learner.notFound')}</h1>
+        <p className="mt-2 text-muted">
           This learner does not exist or you do not have access to their record.
         </p>
-        <Link className="mt-6 inline-block font-medium text-indigo-600 hover:underline" to="/learners">
+        <Link className="mt-6 inline-block font-medium text-primary hover:underline" to="/learners">
           Back to learners
         </Link>
       </section>
@@ -124,7 +124,7 @@ function LearnerProfile({ learnerId }) {
 
   return (
     <div className="space-y-6">
-      <Link className="text-sm font-medium text-indigo-600 hover:underline" to="/learners">
+      <Link className="text-sm font-medium text-primary hover:underline" to="/learners">
         ← All learners
       </Link>
 
@@ -134,14 +134,14 @@ function LearnerProfile({ learnerId }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-bold text-slate-900">{learner.full_name}</h1>
+              <h1 className="text-3xl font-bold text-ink">{learner.full_name}</h1>
               <StatusBadge status={learner.status} />
             </div>
             <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-sm">
               {details.map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-xs text-slate-500">{label}</dt>
-                  <dd className="text-slate-800">{value}</dd>
+                  <dt className="text-xs text-muted">{label}</dt>
+                  <dd className="text-ink">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -156,7 +156,7 @@ function LearnerProfile({ learnerId }) {
           </div>
         </div>
         {editing && (
-          <div className="mt-6 border-t border-slate-200 pt-6">
+          <div className="mt-6 border-t border-line pt-6">
             <LearnerForm learner={learner} onCancel={() => setEditing(false)} onSubmit={handleUpdate} />
           </div>
         )}
@@ -167,14 +167,14 @@ function LearnerProfile({ learnerId }) {
       <AssignmentsPanel canEdit={canEdit} learner={learner} />
 
       <section className="rounded-xl bg-white shadow">
-        <div className="flex gap-1 overflow-x-auto border-b border-slate-200 px-4" role="tablist">
+        <div className="flex gap-1 overflow-x-auto border-b border-line px-4" role="tablist">
           {PROFILE_TABS.map((tab) => {
             const module = modules[tab.key]
             const selected = tab.key === activeTab
             return (
               <button
                 aria-selected={selected}
-                className={`-mb-px border-b-2 px-4 py-3 text-sm font-medium ${selected ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'}`}
+                className={`-mb-px border-b-2 px-4 py-3 text-sm font-medium ${selected ? 'border-primary text-primary-dark' : 'border-transparent text-muted hover:text-ink'}`}
                 key={tab.key}
                 onClick={() => setSearchParams({ tab: tab.key }, { replace: true })}
                 role="tab"
@@ -182,7 +182,7 @@ function LearnerProfile({ learnerId }) {
               >
                 {t(`tab.${tab.key}`)}
                 {module?.available && (
-                  <span className="ml-2 rounded-full bg-slate-100 px-2 text-xs text-slate-600">{module.count}</span>
+                  <span className="ml-2 rounded-full bg-line-soft px-2 text-xs text-muted">{module.count}</span>
                 )}
               </button>
             )
@@ -201,7 +201,7 @@ function LearnerProfile({ learnerId }) {
             <EvaluationsTab learner={learner} onChanged={reloadSummary} />
           ) : activeTab === 'history' ? (
             <div className="space-y-2 py-4">
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-muted">
                 Who opened, changed or approved this learner&apos;s records, across all modules. Record text is never stored here.
               </p>
               <HistoryPanel defaultOpen entityId={learner.id} entityType="learner" showEntity title="Learner history" />

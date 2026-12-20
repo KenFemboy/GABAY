@@ -18,7 +18,7 @@ export default function Term({ termKey, children }) {
         aria-describedby={open ? id : undefined}
         aria-expanded={open}
         aria-label={t('term.open', { term: label })}
-        className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-control-border text-xs text-muted hover:bg-canvas"
+        className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-line-strong text-xs text-muted hover:bg-ground"
         onBlur={() => setOpen(false)}
         onClick={() => setOpen((o) => !o)}
         onFocus={() => setOpen(true)}

@@ -113,7 +113,7 @@ export default function GoalForm({ goal, taxonomy, onCancel, onSubmit }) {
         <textarea className={`${inputClass} min-h-24`} id="g-statement" maxLength={2000} onChange={set('statement')} required value={form.statement} />
       </FormField>
       {hints.length > 0 && (
-        <ul className="list-disc space-y-0.5 pl-5 text-xs text-amber-700">
+        <ul className="list-disc space-y-0.5 pl-5 text-xs text-amber-text">
           {hints.map((h) => <li key={h}>{h}</li>)}
         </ul>
       )}

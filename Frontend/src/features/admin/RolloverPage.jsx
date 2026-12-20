@@ -74,7 +74,7 @@ export default function RolloverPage() {
     return (
       <div className="mx-auto max-w-xl space-y-4">
         <h1 className="text-3xl font-bold text-ink">{t('roll.doneTitle', { year: result.to_year })}</h1>
-        <p className="rounded-xl bg-status-done-bg p-4 text-status-done-fg" role="status">
+        <p className="rounded-xl bg-primary-tint p-4 text-primary" role="status">
           ✓ {t('roll.done', { moved: result.moved, graduated: result.graduated, skipped: result.skipped, copied: result.assignments_copied })}
         </p>
         <p className="text-muted">{t('roll.nextSteps')}</p>
@@ -106,7 +106,7 @@ export default function RolloverPage() {
           <p className="font-medium text-ink">{t('roll.from', { from: data.from_year, to: data.to_year, count: rows.length })}</p>
           <div className="overflow-x-auto rounded-xl bg-surface shadow">
             <table className="min-w-full text-left text-sm">
-              <thead className="bg-canvas text-muted">
+              <thead className="bg-ground text-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">{t('roll.include')}</th>
                   <th className="px-3 py-2 font-medium">{t('roll.learner')}</th>
@@ -145,7 +145,7 @@ export default function RolloverPage() {
             <input checked={copyAssignments} className="h-5 w-5" onChange={(e) => setCopyAssignments(e.target.checked)} type="checkbox" />
             {t('roll.copyTeachers')}
           </label>
-          <div className="flex flex-wrap items-center gap-3 rounded-xl bg-canvas p-4">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl bg-ground p-4">
             <p className="flex-1">{t('roll.summary', { move: counts.move, graduate: counts.graduate, skip: counts.skip })}</p>
             <Link className={secondaryButtonClass} to="/admin/school-year">{t('common.cancel')}</Link>
             <button className={primaryButtonClass} disabled={busy || rows.length === 0} onClick={submit} type="button">

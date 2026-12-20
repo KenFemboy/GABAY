@@ -38,8 +38,8 @@ export default function LoginPage() {
 
   return (
     <section className="w-full max-w-md rounded-xl bg-white p-8 shadow">
-      <h1 className="text-2xl font-bold text-slate-900">{t('login.title')}</h1>
-      <p className="mt-1 text-sm text-slate-600">{t('login.intro')}</p>
+      <h1 className="text-2xl font-bold text-ink">{t('login.title')}</h1>
+      <p className="mt-1 text-sm text-muted">{t('login.intro')}</p>
 
       <form className="mt-6 space-y-4" noValidate onSubmit={handleSubmit}>
         {notice && !error && <Alert tone="info">{notice}</Alert>}

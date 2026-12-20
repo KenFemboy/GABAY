@@ -96,16 +96,16 @@ export default function ProgressEntryForm({ kind: initialKind, goals, fixedGoalI
   }
 
   const field = (label, name, input, hint) => (
-    <label className="block text-xs font-medium text-slate-600">
+    <label className="block text-xs font-medium text-muted">
       {label}
       {input}
-      {hint && !errors[name] && <span className="mt-0.5 block font-normal text-slate-500">{hint}</span>}
-      {errors[name] && <span className="mt-0.5 block font-normal text-red-600">{errors[name]}</span>}
+      {hint && !errors[name] && <span className="mt-0.5 block font-normal text-muted">{hint}</span>}
+      {errors[name] && <span className="mt-0.5 block font-normal text-danger-text">{errors[name]}</span>}
     </label>
   )
 
   return (
-    <form className="space-y-3 rounded-lg border border-indigo-200 bg-indigo-50/30 p-3" onSubmit={submit}>
+    <form className="space-y-3 rounded-lg border border-primary/30 bg-primary-wash p-3" onSubmit={submit}>
       {!fixedGoalId && kind !== 'grade' && kind !== 'observation' && (
         <div className="flex flex-wrap gap-1">
           {['probe', 'work_sample', 'test'].map((k) => (
@@ -140,7 +140,7 @@ export default function ProgressEntryForm({ kind: initialKind, goals, fixedGoalI
       ) : goal && rule ? (
         <div className="space-y-2">
           {rule.allowCorrectTotal && (
-            <div className="flex gap-3 text-xs text-slate-600">
+            <div className="flex gap-3 text-xs text-muted">
               <label className="flex items-center gap-1"><input checked={form.mode === 'value'} onChange={() => setForm((f) => ({ ...f, mode: 'value' }))} type="radio" />Enter a percent</label>
               <label className="flex items-center gap-1"><input checked={form.mode === 'ct'} onChange={() => setForm((f) => ({ ...f, mode: 'ct' }))} type="radio" />Correct / total</label>
             </div>
@@ -160,7 +160,7 @@ export default function ProgressEntryForm({ kind: initialKind, goals, fixedGoalI
           )}
         </div>
       ) : measured ? (
-        <p className="text-xs text-slate-500">Choose a goal to enter its measured value.</p>
+        <p className="text-xs text-muted">Choose a goal to enter its measured value.</p>
       ) : null}
 
       {ilawEntries.length > 0 && kind !== 'grade' && field('From an ILAW activity (optional)', 'ilaw_entry_id',

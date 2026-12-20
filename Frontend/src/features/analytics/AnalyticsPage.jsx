@@ -17,10 +17,10 @@ const isoDay = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toIS
 function InfoTip({ def }) {
   if (!def) return null
   return (
-    <span className="group relative ml-1 inline-block cursor-help align-middle text-xs text-slate-400" tabIndex={0}>
+    <span className="group relative ml-1 inline-block cursor-help align-middle text-xs text-muted" tabIndex={0}>
       ⓘ
-      <span className="pointer-events-none absolute left-1/2 top-5 z-20 hidden w-64 -translate-x-1/2 rounded-md border border-slate-200 bg-white p-2 text-left text-xs font-normal text-slate-700 shadow-lg group-focus:block group-hover:block">
-        <strong className="block text-slate-900">{def.label}</strong>{def.definition}
+      <span className="pointer-events-none absolute left-1/2 top-5 z-20 hidden w-64 -translate-x-1/2 rounded-md border border-line bg-white p-2 text-left text-xs font-normal text-body2 shadow-lg group-focus:block group-hover:block">
+        <strong className="block text-ink">{def.label}</strong>{def.definition}
       </span>
     </span>
   )
@@ -28,10 +28,10 @@ function InfoTip({ def }) {
 
 export function StatTile({ label, value, sub, to, def }) {
   const body = (
-    <div className="h-full rounded-xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300">
-      <div className="text-sm text-slate-600">{label}<InfoTip def={def} /></div>
-      <div className="mt-1 text-3xl font-semibold text-slate-900">{value}</div>
-      {sub && <div className="mt-0.5 text-xs text-slate-500">{sub}</div>}
+    <div className="h-full rounded-xl border border-line bg-white p-4 transition hover:border-primary/40">
+      <div className="text-sm text-muted">{label}<InfoTip def={def} /></div>
+      <div className="mt-1 text-3xl font-semibold text-ink">{value}</div>
+      {sub && <div className="mt-0.5 text-xs text-muted">{sub}</div>}
     </div>
   )
   return to ? <Link aria-label={`${label}: ${value}. Show the list`} className="block" to={to}>{body}</Link> : body
@@ -39,15 +39,15 @@ export function StatTile({ label, value, sub, to, def }) {
 
 function Card({ title, def, children, empty }) {
   return (
-    <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-      <h2 className="font-semibold text-slate-900">{title}<InfoTip def={def} /></h2>
+    <section className="space-y-3 rounded-xl border border-line bg-white p-4">
+      <h2 className="font-semibold text-ink">{title}<InfoTip def={def} /></h2>
       {empty || children}
     </section>
   )
 }
 
 function Empty({ children }) {
-  return <div className="rounded-lg bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">{children}</div>
+  return <div className="rounded-lg bg-ground px-4 py-6 text-center text-sm text-muted">{children}</div>
 }
 
 export default function AnalyticsPage() {
@@ -126,7 +126,7 @@ export default function AnalyticsPage() {
   }
 
   if (error) return <Alert>{error}</Alert>
-  if (!options || !overview) return <p className="text-slate-500">Loading analytics…</p>
+  if (!options || !overview) return <p className="text-muted">Loading analytics…</p>
 
   const c = overview.caseload
   const g = overview.goals
@@ -136,40 +136,40 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t('nav.analytics')}</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-2xl font-semibold text-ink">{t('nav.analytics')}</h1>
+        <p className="text-sm text-muted">
           {isTeacher ? 'Your assigned learners' : 'All learners'} · active learners in {filterParams.school_year}
           {filterParams.grade && ` · ${GRADE_LABEL(filterParams.grade)}`}{filterParams.section && ` · ${filterParams.section}`}.
-          {' '}<a className="text-indigo-600 hover:underline" href="#definitions">How are these counted?</a>
+          {' '}<a className="text-primary hover:underline" href="#definitions">How are these counted?</a>
         </p>
       </div>
 
       {/* One filter row scopes everything below. */}
-      <div className="flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
-        <label className="text-xs text-slate-600">School year
+      <div className="flex flex-wrap items-end gap-2 rounded-lg border border-line bg-ground p-3">
+        <label className="text-xs text-muted">School year
           <select className={`${inputClass} mt-0 py-1 text-sm`} onChange={(e) => setParam('school_year', e.target.value)} value={schoolYear}>
             {[...new Set([options.current_school_year, ...options.school_years])].map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
         </label>
-        <label className="text-xs text-slate-600">Grade
+        <label className="text-xs text-muted">Grade
           <select className={`${inputClass} mt-0 py-1 text-sm`} onChange={(e) => setParam('grade', e.target.value)} value={params.get('grade') ?? ''}>
             <option value="">All grades</option>
             {options.grades.map((gr) => <option key={gr} value={gr}>{GRADE_LABEL(gr)}</option>)}
           </select>
         </label>
-        <label className="text-xs text-slate-600">Section
+        <label className="text-xs text-muted">Section
           <select className={`${inputClass} mt-0 py-1 text-sm`} onChange={(e) => setParam('section', e.target.value)} value={params.get('section') ?? ''}>
             <option value="">All sections</option>
             {options.sections.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
-        <span className="mx-1 hidden h-8 border-l border-slate-300 sm:block" />
-        <div className="text-xs text-slate-600">
+        <span className="mx-1 hidden h-8 border-l border-line-strong sm:block" />
+        <div className="text-xs text-muted">
           Activity period
           <div className="mt-0.5 flex flex-wrap gap-1">
             {[['School year', null], ['Last 30 days', 30], ['Last 90 days', 90]].map(([label, days]) => {
               const on = days ? params.get('from') && Math.round((new Date(params.get('to')) - new Date(params.get('from'))) / 86400000) === days : !params.get('from')
-              return <button className={`${secondaryButtonClass} px-2 py-1 text-xs ${on ? 'ring-2 ring-indigo-400' : ''}`} key={label} onClick={() => preset(days)} type="button">{label}</button>
+              return <button className={`${secondaryButtonClass} px-2 py-1 text-xs ${on ? 'ring-2 ring-primary' : ''}`} key={label} onClick={() => preset(days)} type="button">{label}</button>
             })}
             <input aria-label="From" className={`${inputClass} mt-0! w-36! py-1 text-xs`} onChange={(e) => setParam('from', e.target.value)} type="date" value={params.get('from') ?? ''} />
             <input aria-label="To" className={`${inputClass} mt-0! w-36! py-1 text-xs`} onChange={(e) => setParam('to', e.target.value)} type="date" value={params.get('to') ?? ''} />
@@ -181,7 +181,7 @@ export default function AnalyticsPage() {
         <Empty>
           {isTeacher
             ? <>No active learners are assigned to you for {filterParams.school_year}. Ask the SNED Coordinator to assign learners.</>
-            : <>No active learners match these filters. <Link className="text-indigo-600 hover:underline" to="/learners">Go to Learners</Link> or change the filters.</>}
+            : <>No active learners match these filters. <Link className="text-primary hover:underline" to="/learners">Go to Learners</Link> or change the filters.</>}
         </Empty>
       ) : (
         <>
@@ -255,7 +255,7 @@ export default function AnalyticsPage() {
                   <div>
                     <StatTile def={defs.ilaw_linked_pct} label="ILAW linked to a goal" sub={`${activity.ilaw_linked} of ${activity.ilaw_total} activities`} value={activity.ilaw_linked_pct == null ? '—' : `${activity.ilaw_linked_pct}%`} />
                   </div>
-                  <p className="text-xs text-slate-500">{activity.date_from} to {activity.date_to}</p>
+                  <p className="text-xs text-muted">{activity.date_from} to {activity.date_to}</p>
                 </div>
               </div>
             )}
@@ -263,11 +263,11 @@ export default function AnalyticsPage() {
         </>
       )}
 
-      <details className="rounded-lg border border-slate-200 bg-white p-4 text-sm" id="definitions">
-        <summary className="cursor-pointer font-semibold text-slate-900">Metric definitions</summary>
+      <details className="rounded-lg border border-line bg-white p-4 text-sm" id="definitions">
+        <summary className="cursor-pointer font-semibold text-ink">Metric definitions</summary>
         <dl className="mt-3 grid gap-3 md:grid-cols-2">
           {Object.entries(defs).map(([k, d]) => (
-            <div key={k}><dt className="font-medium text-slate-800">{d.label}</dt><dd className="text-slate-600">{d.definition}</dd></div>
+            <div key={k}><dt className="font-medium text-ink">{d.label}</dt><dd className="text-muted">{d.definition}</dd></div>
           ))}
         </dl>
       </details>

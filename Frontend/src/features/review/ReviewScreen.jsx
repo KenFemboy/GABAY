@@ -188,7 +188,7 @@ function ReviewScreen({ learnerId, assessmentId }) {
                 <button
                   aria-current={p.page_number === pageNumber ? 'page' : undefined}
                   aria-label={t(hard.has(p.page_number) ? 'review.pageHard' : 'review.pageN', { page: p.page_number })}
-                  className={`min-h-11 min-w-11 rounded-lg border px-2 text-sm font-medium ${p.page_number === pageNumber ? 'border-primary ring-2 ring-primary' : 'border-control-border'} ${hard.has(p.page_number) ? 'bg-status-check-bg text-status-check-fg' : 'bg-surface text-ink'}`}
+                  className={`min-h-11 min-w-11 rounded-lg border px-2 text-sm font-medium ${p.page_number === pageNumber ? 'border-primary ring-2 ring-primary' : 'border-line-strong'} ${hard.has(p.page_number) ? 'bg-amber-tint text-amber-text' : 'bg-surface text-ink'}`}
                   key={p.page_number}
                   onClick={() => setPageNumber(p.page_number)}
                   type="button"
@@ -201,7 +201,7 @@ function ReviewScreen({ learnerId, assessmentId }) {
           {assessment.document && <DocumentPane assessmentId={assessmentId} document={assessment.document} pageNumber={pageNumber} />}
           {page && (
             <div className="rounded-lg border border-line bg-surface p-3">
-              {hard.has(page.page_number) && <p className="mb-2 text-sm text-status-check-fg">! {t('review.hardPageHelp')}</p>}
+              {hard.has(page.page_number) && <p className="mb-2 text-sm text-amber-text">! {t('review.hardPageHelp')}</p>}
               <button aria-expanded={showText || hard.has(page.page_number)} className="text-sm font-medium text-primary hover:underline"
                 onClick={() => setShowText((v) => !v)} type="button">
                 {t('review.fixText')}
@@ -219,11 +219,11 @@ function ReviewScreen({ learnerId, assessmentId }) {
         <section aria-labelledby="found-title" className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-semibold text-ink" id="found-title">{t('review.found')}</h2>
-            {version && toCheck > 0 && <span className="font-medium text-status-check-fg">! {t('review.toCheck', { count: toCheck })}</span>}
+            {version && toCheck > 0 && <span className="font-medium text-amber-text">! {t('review.toCheck', { count: toCheck })}</span>}
           </div>
 
           {!version && READ.includes(assessment.processing_status) && (
-            <div className="space-y-3 rounded-lg bg-canvas p-4">
+            <div className="space-y-3 rounded-lg bg-ground p-4">
               <p className="text-muted">{t('review.finding')}</p>
               {canWrite && <button className={secondaryButtonClass} disabled={busy} onClick={handleFind} type="button">{t('review.findNow')}</button>}
             </div>
@@ -255,7 +255,7 @@ function ReviewScreen({ learnerId, assessmentId }) {
           })}
 
           {version && (
-            <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-line bg-canvas py-3">
+            <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-line bg-ground py-3">
               {editable && canApprove && (
                 <button className={primaryButtonClass} disabled={busy || version.is_stale || version.findings.length === 0} onClick={handleApprove} type="button">
                   {t('review.approve')}

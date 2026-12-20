@@ -60,8 +60,8 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">{t('nav.users')}</h1>
-          <p className="mt-1 text-slate-600">{t('users.intro')}</p>
+          <h1 className="text-3xl font-bold text-ink">{t('nav.users')}</h1>
+          <p className="mt-1 text-muted">{t('users.intro')}</p>
         </div>
         {editing === null && (
           <button className={primaryButtonClass} onClick={() => { setMessage(null); setEditing('new') }} type="button">
@@ -74,7 +74,7 @@ export default function UsersPage() {
 
       {editing !== null && (
         <section className="rounded-xl bg-white p-6 shadow">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">
+          <h2 className="mb-4 text-lg font-semibold text-ink">
             {editing === 'new' ? t('users.new') : t('users.edit', { name: editing.name })}
           </h2>
           <UserForm
@@ -88,7 +88,7 @@ export default function UsersPage() {
       )}
 
       <section className="rounded-xl bg-white shadow">
-        <div className="grid gap-3 border-b border-slate-200 p-4 sm:grid-cols-3">
+        <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-3">
           <input aria-label="Search users" className={inputClass} onChange={setFilter('search')} placeholder="Search name or email" value={filters.search} />
           <select aria-label="Filter by role" className={inputClass} onChange={setFilter('role')} value={filters.role}>
             <option value="">All roles</option>
@@ -107,7 +107,7 @@ export default function UsersPage() {
 
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-ground text-muted">
               <tr>
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Email</th>
@@ -117,27 +117,27 @@ export default function UsersPage() {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line-soft">
               {loadState.loading && data.items.length === 0 && (
-                <tr><td className="px-4 py-6 text-center text-slate-500" colSpan={6}>Loading users…</td></tr>
+                <tr><td className="px-4 py-6 text-center text-muted" colSpan={6}>Loading users…</td></tr>
               )}
               {!loadState.loading && !loadState.error && data.items.length === 0 && (
-                <tr><td className="px-4 py-6 text-center text-slate-500" colSpan={6}>No users match these filters.</td></tr>
+                <tr><td className="px-4 py-6 text-center text-muted" colSpan={6}>No users match these filters.</td></tr>
               )}
               {data.items.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-4 py-3 font-medium text-slate-900">
+                  <td className="px-4 py-3 font-medium text-ink">
                     {u.name}
-                    {u.id === currentUser.id && <span className="ml-2 text-xs text-slate-500">(you)</span>}
+                    {u.id === currentUser.id && <span className="ml-2 text-xs text-muted">(you)</span>}
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{u.email}</td>
-                  <td className="px-4 py-3 text-slate-600">{ROLE_LABELS[u.role] ?? u.role}</td>
+                  <td className="px-4 py-3 text-muted">{u.email}</td>
+                  <td className="px-4 py-3 text-muted">{ROLE_LABELS[u.role] ?? u.role}</td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${u.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${u.status === 'active' ? 'bg-primary-tint text-primary-dark' : 'bg-line text-muted'}`}>
                       {u.status === 'active' ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">
+                  <td className="px-4 py-3 text-muted">
                     {u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'Never'}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -150,7 +150,7 @@ export default function UsersPage() {
             </tbody>
           </table>
         </div>
-        <div className="border-t border-slate-200 px-4 py-3 text-sm text-slate-500">
+        <div className="border-t border-line px-4 py-3 text-sm text-muted">
           {data.total} user{data.total === 1 ? '' : 's'}
         </div>
       </section>

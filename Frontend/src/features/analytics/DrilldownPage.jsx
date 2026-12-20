@@ -48,25 +48,25 @@ export default function DrilldownPage() {
   return (
     <div className="space-y-4">
       <div>
-        <Link className="text-sm text-indigo-600 hover:underline" to={`/analytics?${back.toString()}`}>← Back to Analytics</Link>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900">{title}</h1>
-        <p className="text-sm text-slate-600">
+        <Link className="text-sm text-primary hover:underline" to={`/analytics?${back.toString()}`}>← Back to Analytics</Link>
+        <h1 className="mt-1 text-2xl font-semibold text-ink">{title}</h1>
+        <p className="text-sm text-muted">
           {params.get('school_year')}{params.get('grade') && ` · ${GRADE_LABEL(params.get('grade'))}`}{params.get('section') && ` · ${params.get('section')}`}
           {data && ` · ${data.total} ${data.kind === 'goals' ? 'goal' : 'learner'}${data.total === 1 ? '' : 's'}`}
         </p>
       </div>
       {error && <Alert>{error}</Alert>}
-      {!data && !error && <p className="text-slate-500">Loading…</p>}
-      {data && data.total === 0 && <p className="rounded-lg bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">Nothing to list for this number.</p>}
+      {!data && !error && <p className="text-muted">Loading…</p>}
+      {data && data.total === 0 && <p className="rounded-lg bg-ground px-4 py-6 text-center text-sm text-muted">Nothing to list for this number.</p>}
       {data?.kind === 'learners' && data.total > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-white">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs text-slate-600"><tr><th className="px-3 py-2">Learner</th><th className="px-3 py-2">Code</th><th className="px-3 py-2">Grade</th><th className="px-3 py-2">Section</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">
+            <thead className="bg-ground text-xs text-muted"><tr><th className="px-3 py-2">Learner</th><th className="px-3 py-2">Code</th><th className="px-3 py-2">Grade</th><th className="px-3 py-2">Section</th></tr></thead>
+            <tbody className="divide-y divide-line-soft">
               {data.learners.map((l) => (
                 <tr key={l.id}>
-                  <td className="px-3 py-2"><Link className="font-medium text-indigo-700 hover:underline" to={`/learners/${l.id}?tab=iep`}>{l.full_name}</Link></td>
-                  <td className="px-3 py-2 text-slate-600">{l.learner_code}</td>
+                  <td className="px-3 py-2"><Link className="font-medium text-primary-dark hover:underline" to={`/learners/${l.id}?tab=iep`}>{l.full_name}</Link></td>
+                  <td className="px-3 py-2 text-muted">{l.learner_code}</td>
                   <td className="px-3 py-2">{GRADE_LABEL(l.grade_level)}</td>
                   <td className="px-3 py-2">{l.section}</td>
                 </tr>
@@ -76,14 +76,14 @@ export default function DrilldownPage() {
         </div>
       )}
       {data?.kind === 'goals' && data.total > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-white">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs text-slate-600"><tr><th className="px-3 py-2">Learner</th><th className="px-3 py-2">Goal</th><th className="px-3 py-2">Status</th><th className="px-3 py-2 text-right">Latest</th><th className="px-3 py-2 text-right">Target</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">
+            <thead className="bg-ground text-xs text-muted"><tr><th className="px-3 py-2">Learner</th><th className="px-3 py-2">Goal</th><th className="px-3 py-2">Status</th><th className="px-3 py-2 text-right">Latest</th><th className="px-3 py-2 text-right">Target</th></tr></thead>
+            <tbody className="divide-y divide-line-soft">
               {data.goals.map((r) => (
                 <tr key={r.goal_id}>
-                  <td className="px-3 py-2"><Link className="font-medium text-indigo-700 hover:underline" to={`/learners/${r.learner_id}?tab=progress`}>{r.learner_name}</Link><div className="text-xs text-slate-500">{r.learner_code}</div></td>
-                  <td className="max-w-md px-3 py-2"><span className="font-medium">Goal {r.goal_number}</span>{r.domain && <span className="text-xs text-slate-500"> · {DOMAIN_LABELS[r.domain] ?? r.domain}</span>}<div className="text-slate-700">{r.statement.slice(0, 120)}{r.statement.length > 120 ? '…' : ''}</div></td>
+                  <td className="px-3 py-2"><Link className="font-medium text-primary-dark hover:underline" to={`/learners/${r.learner_id}?tab=progress`}>{r.learner_name}</Link><div className="text-xs text-muted">{r.learner_code}</div></td>
+                  <td className="max-w-md px-3 py-2"><span className="font-medium">Goal {r.goal_number}</span>{r.domain && <span className="text-xs text-muted"> · {DOMAIN_LABELS[r.domain] ?? r.domain}</span>}<div className="text-body2">{r.statement.slice(0, 120)}{r.statement.length > 120 ? '…' : ''}</div></td>
                   <td className="px-3 py-2 text-xs"><span aria-hidden="true">{GOAL_STATUS[r.status]?.icon}</span> {GOAL_STATUS[r.status]?.label ?? r.status}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{r.latest == null ? '—' : `${r.latest}${UNIT[r.unit] ?? ''}`}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{r.target == null ? '—' : `${r.target}${UNIT[r.unit] ?? ''}`}</td>

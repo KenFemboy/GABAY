@@ -4,9 +4,9 @@ export const IEP_EDITOR_ROLES = [ROLES.SNED_COORDINATOR, ROLES.TEACHER]
 export const IEP_FINALIZER_ROLES = [ROLES.SNED_COORDINATOR]
 
 export const IEP_STATUS = {
-  draft: { label: 'Draft', className: 'bg-amber-100 text-amber-800' },
-  finalized: { label: 'Finalized', className: 'bg-emerald-100 text-emerald-700' },
-  superseded: { label: 'Superseded', className: 'bg-slate-200 text-slate-600' },
+  draft: { label: 'Draft', className: 'bg-amber-tint text-amber-text' },
+  finalized: { label: 'Finalized', className: 'bg-primary-tint text-primary-dark' },
+  superseded: { label: 'Superseded', className: 'bg-line text-muted' },
 }
 
 export const GOAL_SOURCE_LABELS = {

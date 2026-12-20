@@ -64,15 +64,15 @@ function PlanDetails({ iep, readOnly, onSave, issues }) {
   }
   const autosave = useAutosave(payload, onSave, { enabled: !readOnly })
 
-  const label = 'block text-xs font-medium text-slate-600'
+  const label = 'block text-xs font-medium text-muted'
   return (
-    <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-      <h2 className="font-semibold text-slate-900">Plan details</h2>
+    <section className="space-y-3 rounded-xl border border-line bg-white p-4">
+      <h2 className="font-semibold text-ink">Plan details</h2>
       {iep.version_number > 1 && (
         <label className={label}>
           Reason for this amendment
           <textarea className={`${inputClass} min-h-14 text-sm`} disabled={readOnly} maxLength={2000} onChange={set('amendment_reason')} value={form.amendment_reason} />
-          {issue('amendment_reason') && <span className="text-red-600">{issue('amendment_reason')}</span>}
+          {issue('amendment_reason') && <span className="text-danger-text">{issue('amendment_reason')}</span>}
         </label>
       )}
       <div className="grid gap-3 sm:grid-cols-3">
@@ -80,7 +80,7 @@ function PlanDetails({ iep, readOnly, onSave, issues }) {
           <label className={label} key={key}>
             {text}
             <input className={`${inputClass} text-sm`} disabled={readOnly} onChange={set(key)} type="date" value={form[key]} />
-            {issue(key) && <span className="text-red-600">{issue(key)}</span>}
+            {issue(key) && <span className="text-danger-text">{issue(key)}</span>}
           </label>
         ))}
       </div>
@@ -92,7 +92,7 @@ function PlanDetails({ iep, readOnly, onSave, issues }) {
       ))}
       <div>
         <span className={label}>IEP team (printed with signature lines)</span>
-        {issue('team_members') && <span className="block text-xs text-red-600">{issue('team_members')}</span>}
+        {issue('team_members') && <span className="block text-xs text-danger-text">{issue('team_members')}</span>}
         <div className="mt-1">
           <TeamEditor disabled={readOnly} onChange={(team_members) => setForm((f) => ({ ...f, team_members }))} value={form.team_members} />
         </div>
@@ -119,13 +119,13 @@ function FindingRow({ finding, readOnly, onSave, onDelete }) {
   return (
     <li className="group flex gap-2 text-sm">
       <span className="flex-1">
-        {finding.domain && <span className="mr-1 text-xs text-indigo-700">[{DOMAIN_LABELS[finding.domain]}]</span>}
+        {finding.domain && <span className="mr-1 text-xs text-primary-dark">[{DOMAIN_LABELS[finding.domain]}]</span>}
         {finding.text}
       </span>
       {!readOnly && (
         <span className="shrink-0 space-x-2 text-xs opacity-60 group-hover:opacity-100">
-          <button className="text-indigo-600 hover:underline" onClick={() => { setText(finding.text); setEditing(true) }} type="button">Edit</button>
-          <button className="text-red-600 hover:underline" onClick={() => onDelete(finding.id)} type="button">Remove</button>
+          <button className="text-primary hover:underline" onClick={() => { setText(finding.text); setEditing(true) }} type="button">Edit</button>
+          <button className="text-danger-text hover:underline" onClick={() => onDelete(finding.id)} type="button">Remove</button>
         </span>
       )}
     </li>
@@ -136,7 +136,7 @@ function AddFindingForm({ onAdd, onCancel }) {
   const [form, setForm] = useState({ category: 'present_level', domain: '', text: '' })
   const [error, setError] = useState(null)
   return (
-    <div className="space-y-2 rounded-lg border border-dashed border-slate-300 p-3">
+    <div className="space-y-2 rounded-lg border border-dashed border-line-strong p-3">
       <div className="grid gap-2 sm:grid-cols-2">
         <select aria-label="Category" className={`${inputClass} mt-0 py-1 text-sm`} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} value={form.category}>
           {FINDING_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
@@ -189,7 +189,7 @@ function AddGoalPanel({ onAdd, onClose }) {
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
+    <div className="space-y-3 rounded-xl border border-primary/30 bg-primary-wash p-4">
       <div className="flex items-center justify-between">
         <div className="flex gap-1">
           {[['bank', 'From goal bank'], ['custom', 'Custom goal']].map(([key, text]) => (
@@ -204,12 +204,12 @@ function AddGoalPanel({ onAdd, onClose }) {
             <input aria-label="Search goal bank" className={`${inputClass} mt-0 flex-1 text-sm`} onChange={(e) => setQuery(e.target.value)} placeholder="Describe the need or type a goal code" value={query} />
             <button className={`${primaryButtonClass} px-3 py-1 text-sm`} type="submit">Search</button>
           </form>
-          {results && results.length === 0 && <p className="text-sm text-slate-500">No active goals found.</p>}
+          {results && results.length === 0 && <p className="text-sm text-muted">No active goals found.</p>}
           <ul className="max-h-80 space-y-2 overflow-y-auto">
             {results?.map((g) => (
-              <li className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-2" key={g.id}>
+              <li className="flex items-start gap-2 rounded-lg border border-line bg-white p-2" key={g.id}>
                 <div className="min-w-0 flex-1 text-sm">
-                  <span className="font-mono text-xs font-semibold text-slate-700">{g.code}</span> {g.current_version.statement}
+                  <span className="font-mono text-xs font-semibold text-body2">{g.code}</span> {g.current_version.statement}
                 </div>
                 <button className={`${primaryButtonClass} px-2 py-1 text-xs`} onClick={() => add({ goal_id: g.id })} type="button">Add</button>
               </li>
@@ -288,7 +288,7 @@ function IepBuilder({ learnerId, iepId }) {
     }
   }
 
-  if (load.loading) return <p className="text-slate-500">Loading…</p>
+  if (load.loading) return <p className="text-muted">Loading…</p>
   if (load.error) return <Alert>{load.error}</Alert>
 
   const readOnly = iep.read_only || !canEdit
@@ -377,11 +377,11 @@ function IepBuilder({ learnerId, iepId }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link className="text-sm text-indigo-600 hover:underline" to={`/learners/${learnerId}?tab=iep`}>← Back to {learner.full_name}</Link>
-          <h1 className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-semibold text-slate-900">
+          <Link className="text-sm text-primary hover:underline" to={`/learners/${learnerId}?tab=iep`}>← Back to {learner.full_name}</Link>
+          <h1 className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-semibold text-ink">
             IEP {iep.school_year} · v{iep.version_number} <IepStatusBadge status={iep.status} />
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Period {formatDate(iep.start_date)} – {formatDate(iep.end_date)} · created by {iep.created_by_name}
             {iep.finalized_at && <> · finalized {new Date(iep.finalized_at).toLocaleDateString()} by {iep.finalized_by_name}</>}
           </p>
@@ -416,9 +416,9 @@ function IepBuilder({ learnerId, iepId }) {
         <div className="space-y-6">
           <PlanDetails issues={issues} iep={iep} key={`${iep.id}-${detailsKey}`} onSave={saveDetails} readOnly={readOnly} />
 
-          <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <section className="space-y-3 rounded-xl border border-line bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-semibold text-slate-900">Present levels and findings</h2>
+              <h2 className="font-semibold text-ink">Present levels and findings</h2>
               {!readOnly && (
                 <div className="flex gap-2">
                   <button
@@ -437,13 +437,13 @@ function IepBuilder({ learnerId, iepId }) {
                 </div>
               )}
             </div>
-            {issues.some((i) => i.field === 'findings') && <p className="text-xs text-red-600">{issues.find((i) => i.field === 'findings').message}</p>}
+            {issues.some((i) => i.field === 'findings') && <p className="text-xs text-danger-text">{issues.find((i) => i.field === 'findings').message}</p>}
             {addingFinding && (
               <AddFindingForm onAdd={async (data) => { await addIepFinding(iep.id, data); await reload(); setAddingFinding(false) }} onCancel={() => setAddingFinding(false)} />
             )}
             {byCategory.filter((c) => c.items.length).map((c) => (
               <div key={c.value}>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">{c.label}</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{c.label}</h3>
                 <ul className="mt-1 space-y-1">
                   {c.items.map((f) => (
                     <FindingRow
@@ -461,13 +461,13 @@ function IepBuilder({ learnerId, iepId }) {
 
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-slate-900">Annual goals ({iep.goals.length})</h2>
+              <h2 className="font-semibold text-ink">Annual goals ({iep.goals.length})</h2>
               {!readOnly && !addingGoal && <button className={small} onClick={() => setAddingGoal(true)} type="button">+ Add goal</button>}
             </div>
             {addingGoal && <AddGoalPanel onAdd={async (data) => { await addIepGoal(iep.id, data); await reload() }} onClose={() => setAddingGoal(false)} />}
             {iep.goals.length === 0 && (
-              <p className="text-sm text-slate-500">
-                No goals yet. Accept goals on the <Link className="text-indigo-600 hover:underline" to={`/learners/${learnerId}/goals`}>Goal suggestions</Link> page and re-import, or add one here.
+              <p className="text-sm text-muted">
+                No goals yet. Accept goals on the <Link className="text-primary hover:underline" to={`/learners/${learnerId}/goals`}>Goal suggestions</Link> page and re-import, or add one here.
               </p>
             )}
             <ol className="space-y-3">
@@ -491,20 +491,20 @@ function IepBuilder({ learnerId, iepId }) {
           </section>
         </div>
 
-        <aside className="h-fit space-y-2 rounded-xl border border-slate-200 bg-white p-4 lg:sticky lg:top-4">
-          <h2 className="font-semibold text-slate-900">Ready to finalize?</h2>
+        <aside className="h-fit space-y-2 rounded-xl border border-line bg-white p-4 lg:sticky lg:top-4">
+          <h2 className="font-semibold text-ink">Ready to finalize?</h2>
           {issues.length === 0 ? (
-            <p className="text-sm text-emerald-700">✓ All required information is complete.</p>
+            <p className="text-sm text-primary-dark">✓ All required information is complete.</p>
           ) : (
             <>
-              <p className="text-sm text-slate-600">{issues.length} item{issues.length === 1 ? '' : 's'} to complete:</p>
+              <p className="text-sm text-muted">{issues.length} item{issues.length === 1 ? '' : 's'} to complete:</p>
               <ul className="space-y-1 text-sm">
                 {issues.map((i) => (
                   <li key={`${i.field}-${i.message}`}>
                     {i.goal_id ? (
-                      <a className="text-amber-800 hover:underline" href={`#goal-${i.goal_id}`}>{i.message}</a>
+                      <a className="text-amber-text hover:underline" href={`#goal-${i.goal_id}`}>{i.message}</a>
                     ) : (
-                      <span className="text-amber-800">{i.message}</span>
+                      <span className="text-amber-text">{i.message}</span>
                     )}
                   </li>
                 ))}

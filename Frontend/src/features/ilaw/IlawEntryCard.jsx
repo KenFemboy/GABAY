@@ -20,17 +20,17 @@ function LinkRow({ link, goals, canWrite, onAction }) {
   const status = link.status
   const others = goals.filter((g) => g.id !== link.iep_goal_id)
   return (
-    <li className={`rounded-lg border p-2 text-sm ${status === 'confirmed' ? 'border-emerald-300 bg-emerald-50/60' : status === 'rejected' ? 'border-slate-200 bg-slate-50 opacity-70' : 'border-slate-200 bg-white'}`}>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-        {status === 'confirmed' && <span className="font-semibold text-emerald-700">✓ Linked</span>}
-        {status === 'rejected' && <span className="font-semibold text-slate-500">Not linked</span>}
-        {status === 'suggested' && <span className="font-semibold text-indigo-700">Suggested{link.rank ? ` #${link.rank}` : ''}</span>}
-        <span className="font-medium text-slate-800">{goalLabel(link.goal, goals)}</span>
+    <li className={`rounded-lg border p-2 text-sm ${status === 'confirmed' ? 'border-primary/40 bg-primary-wash' : status === 'rejected' ? 'border-line bg-ground opacity-70' : 'border-line bg-white'}`}>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+        {status === 'confirmed' && <span className="font-semibold text-primary-dark">✓ Linked</span>}
+        {status === 'rejected' && <span className="font-semibold text-muted">Not linked</span>}
+        {status === 'suggested' && <span className="font-semibold text-primary-dark">Suggested{link.rank ? ` #${link.rank}` : ''}</span>}
+        <span className="font-medium text-ink">{goalLabel(link.goal, goals)}</span>
         {link.goal.domain && <span>{DOMAIN_LABELS[link.goal.domain]}</span>}
-        {link.source === 'manual' && <span className="rounded bg-slate-100 px-1">added by hand</span>}
+        {link.source === 'manual' && <span className="rounded bg-line-soft px-1">added by hand</span>}
         {link.decided_by_name && <span>· {link.decided_by_name}</span>}
       </div>
-      <p className={`mt-1 ${status === 'rejected' ? 'line-through text-slate-500' : 'text-slate-900'}`}>{link.goal.statement}</p>
+      <p className={`mt-1 ${status === 'rejected' ? 'line-through text-muted' : 'text-ink'}`}>{link.goal.statement}</p>
       {canWrite && !changing && (
         <div className="mt-1 flex flex-wrap gap-1">
           {status === 'suggested' && (
@@ -52,7 +52,7 @@ function LinkRow({ link, goals, canWrite, onAction }) {
             {others.map((g) => <option key={g.id} value={g.id}>{goalLabel(g, goals)}: {g.statement.slice(0, 80)}</option>)}
           </select>
           <button className={small} disabled={!target} onClick={() => onAction(() => changeLink(link.id, Number(target))).then(() => setChanging(false))} type="button">Change</button>
-          <button className="px-1 text-xs text-slate-500" onClick={() => setChanging(false)} type="button">Cancel</button>
+          <button className="px-1 text-xs text-muted" onClick={() => setChanging(false)} type="button">Cancel</button>
         </div>
       )}
     </li>
@@ -84,7 +84,7 @@ export default function IlawEntryCard({ entry, goals, period, canWrite, onChange
 
   if (editing) {
     return (
-      <li className="rounded-xl border border-indigo-200 bg-white p-4">
+      <li className="rounded-xl border border-primary/30 bg-white p-4">
         <IlawEntryForm
           entry={entry}
           onCancel={() => setEditing(false)}
@@ -96,35 +96,35 @@ export default function IlawEntryCard({ entry, goals, period, canWrite, onChange
   }
 
   return (
-    <li className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+    <li className="space-y-3 rounded-xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             {new Date(`${entry.activity_date}T00:00:00`).toLocaleDateString()}
             {entry.duration_minutes && ` · ${entry.duration_minutes} min`} · {entry.created_by_name}
           </p>
-          <h3 className="font-semibold text-slate-900">{entry.title}</h3>
+          <h3 className="font-semibold text-ink">{entry.title}</h3>
         </div>
         {canWrite && (
           <div className="flex gap-1">
             <button className={small} disabled={busy} onClick={() => act(() => resuggest(entry.id))} type="button">Re-suggest</button>
             <button className={small} onClick={() => setEditing(true)} type="button">Edit</button>
-            <button className="px-2 text-xs font-medium text-red-600 hover:underline" onClick={() => { if (window.confirm('Delete this activity entry?')) act(async () => { await deleteEntry(entry.id); onDeleted?.() }) }} type="button">Delete</button>
+            <button className="px-2 text-xs font-medium text-danger-text hover:underline" onClick={() => { if (window.confirm('Delete this activity entry?')) act(async () => { await deleteEntry(entry.id); onDeleted?.() }) }} type="button">Delete</button>
           </div>
         )}
       </div>
-      <p className="whitespace-pre-wrap text-sm text-slate-800">{entry.description}</p>
+      <p className="whitespace-pre-wrap text-sm text-ink">{entry.description}</p>
       {(entry.learner_response || entry.materials || entry.notes) && (
         <dl className="grid gap-2 text-sm sm:grid-cols-3">
-          {entry.learner_response && <div><dt className="text-xs text-slate-500">Learner's response</dt><dd className="whitespace-pre-wrap">{entry.learner_response}</dd></div>}
-          {entry.materials && <div><dt className="text-xs text-slate-500">Materials</dt><dd className="whitespace-pre-wrap">{entry.materials}</dd></div>}
-          {entry.notes && <div><dt className="text-xs text-slate-500">Notes</dt><dd className="whitespace-pre-wrap">{entry.notes}</dd></div>}
+          {entry.learner_response && <div><dt className="text-xs text-muted">Learner's response</dt><dd className="whitespace-pre-wrap">{entry.learner_response}</dd></div>}
+          {entry.materials && <div><dt className="text-xs text-muted">Materials</dt><dd className="whitespace-pre-wrap">{entry.materials}</dd></div>}
+          {entry.notes && <div><dt className="text-xs text-muted">Notes</dt><dd className="whitespace-pre-wrap">{entry.notes}</dd></div>}
         </dl>
       )}
       <div className="space-y-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Aligned IEP goals</h4>
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">Aligned IEP goals</h4>
         {error && <Alert tone="info">{error}</Alert>}
-        {entry.alignments.length === 0 && !error && <p className="text-sm text-slate-500">No goal was similar enough. Link one by hand below.</p>}
+        {entry.alignments.length === 0 && !error && <p className="text-sm text-muted">No goal was similar enough. Link one by hand below.</p>}
         <ul className="space-y-2">
           {entry.alignments.map((l) => <LinkRow canWrite={canWrite} goals={goals} key={l.id} link={l} onAction={act} />)}
         </ul>

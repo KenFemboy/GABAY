@@ -10,23 +10,23 @@ import { formatTarget, GOAL_STATUS, GRADE_BAND_LABELS, METHOD_LABELS } from './c
 import GoalForm from './GoalForm'
 
 export function GoalStatusBadge({ status }) {
-  const info = GOAL_STATUS[status] ?? { label: status, className: 'bg-slate-200 text-slate-700' }
+  const info = GOAL_STATUS[status] ?? { label: status, className: 'bg-line text-body2' }
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${info.className}`}>{info.label}</span>
 }
 
 function VersionBlock({ version, current }) {
   return (
-    <div className={`rounded-lg border p-3 ${current ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200'}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <span className="font-medium text-slate-700">Version {version.version_number}{current ? ' (current)' : ''}</span>
+    <div className={`rounded-lg border p-3 ${current ? 'border-primary/30 bg-primary-wash' : 'border-line'}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <span className="font-medium text-body2">Version {version.version_number}{current ? ' (current)' : ''}</span>
         <span>{version.created_by_name} · {new Date(version.created_at).toLocaleDateString()}{version.usage_count > 0 && ` · used ${version.usage_count}×`}</span>
       </div>
-      <p className="mt-1 text-sm text-slate-900">{version.statement}</p>
-      <p className="mt-1 text-xs text-slate-600">
+      <p className="mt-1 text-sm text-ink">{version.statement}</p>
+      <p className="mt-1 text-xs text-muted">
         {version.domain.name} → {version.skill.name} · {METHOD_LABELS[version.measurement_method]} · target {formatTarget(version)}
         {version.criterion && <> · {version.criterion}</>} · {GRADE_BAND_LABELS[version.grade_band]}
       </p>
-      {version.change_note && <p className="mt-1 text-xs italic text-slate-500">“{version.change_note}”</p>}
+      {version.change_note && <p className="mt-1 text-xs italic text-muted">“{version.change_note}”</p>}
     </div>
   )
 }
@@ -91,10 +91,10 @@ export default function GoalDetail({ goalId, taxonomy, canManage, onClose, onCha
   }
 
   return (
-    <div aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4" onClick={onClose} role="dialog">
+    <div aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4" onClick={onClose} role="dialog">
       <div className="my-8 w-full max-w-3xl rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-          <h2 className="font-semibold text-slate-900">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+          <h2 className="font-semibold text-ink">
             {goal ? <>{goal.code} <GoalStatusBadge status={goal.status} /></> : 'Goal'}
           </h2>
           <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} onClick={onClose} type="button">Close</button>
@@ -102,17 +102,17 @@ export default function GoalDetail({ goalId, taxonomy, canManage, onClose, onCha
         <div className="space-y-4 p-5">
           {error && <Alert>{error}</Alert>}
           {message && <Alert tone="success">{message}</Alert>}
-          {!goal && !error && <p className="text-slate-500">Loading…</p>}
+          {!goal && !error && <p className="text-muted">Loading…</p>}
           {goal && editing && (
             <GoalForm goal={goal} onCancel={() => setEditing(false)} onSubmit={save} taxonomy={taxonomy} />
           )}
           {goal && !editing && (
             <>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 <span>Created by {goal.created_by_name}</span>
-                {goal.in_use && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-indigo-700">In use</span>}
+                {goal.in_use && <span className="rounded-full bg-primary-tint px-2 py-0.5 text-primary-dark">In use</span>}
                 {goal.status === 'active' && (
-                  <span className={`rounded-full px-2 py-0.5 ${goal.indexed ? 'bg-status-done-bg text-status-done-fg' : 'bg-status-check-bg text-status-check-fg'}`}>
+                  <span className={`rounded-full px-2 py-0.5 ${goal.indexed ? 'bg-primary-tint text-primary' : 'bg-amber-tint text-amber-text'}`}>
                     {goal.indexed ? t('goals.readyOne') : t('goals.notReadyOne')}
                   </span>
                 )}
@@ -129,7 +129,7 @@ export default function GoalDetail({ goalId, taxonomy, canManage, onClose, onCha
                     <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={busy} onClick={() => act(() => archiveGoal(goalId), 'Goal archived.')} type="button">Archive</button>
                   )}
                   {goal.status === 'draft' && !goal.in_use && (
-                    <button className="px-3 py-1 text-sm font-medium text-red-600 hover:underline" disabled={busy} onClick={remove} type="button">Delete draft</button>
+                    <button className="px-3 py-1 text-sm font-medium text-danger-text hover:underline" disabled={busy} onClick={remove} type="button">Delete draft</button>
                   )}
                 </div>
               )}

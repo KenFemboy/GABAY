@@ -4,11 +4,11 @@ import useT from '../i18n/useT'
 import { primaryButtonClass, secondaryButtonClass } from '../forms/styles'
 
 const TONE = {
-  alert: { icon: '▼', className: 'bg-error-bg text-error-fg' },
-  check: { icon: '!', className: 'bg-status-check-bg text-status-check-fg' },
-  reading: { icon: '◔', className: 'bg-status-reading-bg text-status-reading-fg' },
-  info: { icon: 'i', className: 'bg-canvas text-muted' },
-  done: { icon: '✓', className: 'bg-status-done-bg text-status-done-fg' },
+  alert: { icon: '▼', className: 'bg-danger-tint text-danger-text' },
+  check: { icon: '!', className: 'bg-amber-tint text-amber-text' },
+  reading: { icon: '◔', className: 'bg-info-tint text-info' },
+  info: { icon: 'i', className: 'bg-ground text-muted' },
+  done: { icon: '✓', className: 'bg-primary-tint text-primary' },
 }
 
 /** One to-do item on a role home: what, for whom, one action. Strings come from home.card.<key>. */
@@ -32,7 +32,7 @@ export default function TodoCard({ card, title, children }) {
           {card.items.map((item, i) => (
             <li key={`${item.label}-${i}`}>
               {item.to ? (
-                <Link className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 hover:bg-canvas" to={item.to}>
+                <Link className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 hover:bg-ground" to={item.to}>
                   <span className="font-medium text-primary">{item.label}</span>
                   {item.sublabel && <span className="text-muted">{item.sublabel}</span>}
                 </Link>

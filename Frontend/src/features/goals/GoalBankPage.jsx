@@ -20,17 +20,17 @@ function GoalRow({ goal, onOpen, score }) {
   const v = goal.current_version
   return (
     <li>
-      <button className="w-full rounded-lg border border-slate-200 bg-white p-3 text-left hover:border-indigo-300 hover:bg-indigo-50/30" onClick={() => onOpen(goal.id)} type="button">
+      <button className="w-full rounded-lg border border-line bg-white p-3 text-left hover:border-primary/40 hover:bg-primary-wash" onClick={() => onOpen(goal.id)} type="button">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-mono font-semibold text-slate-700">{goal.code}</span>
+          <span className="font-mono font-semibold text-body2">{goal.code}</span>
           <GoalStatusBadge status={goal.status} />
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">{v.domain.name} → {v.skill.name}</span>
-          <span className="text-slate-500">{METHOD_LABELS[v.measurement_method]} · target {formatTarget(v)} · {GRADE_BAND_LABELS[v.grade_band]}</span>
-          {v.version_number > 1 && <span className="text-slate-500">v{v.version_number}</span>}
-          {goal.in_use && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-indigo-700">In use</span>}
-          {score != null && score >= MATCH_THRESHOLDS.verySimilarGoal && <span className="ml-auto rounded-full bg-status-check-bg px-2 py-0.5 font-medium text-status-check-fg">{t('goals.verySimilar')}</span>}
+          <span className="rounded-full bg-line-soft px-2 py-0.5 text-muted">{v.domain.name} → {v.skill.name}</span>
+          <span className="text-muted">{METHOD_LABELS[v.measurement_method]} · target {formatTarget(v)} · {GRADE_BAND_LABELS[v.grade_band]}</span>
+          {v.version_number > 1 && <span className="text-muted">v{v.version_number}</span>}
+          {goal.in_use && <span className="rounded-full bg-primary-tint px-2 py-0.5 text-primary-dark">In use</span>}
+          {score != null && score >= MATCH_THRESHOLDS.verySimilarGoal && <span className="ml-auto rounded-full bg-amber-tint px-2 py-0.5 font-medium text-amber-text">{t('goals.verySimilar')}</span>}
         </div>
-        <p className="mt-1 text-sm text-slate-900">{v.statement}</p>
+        <p className="mt-1 text-sm text-ink">{v.statement}</p>
       </button>
     </li>
   )
@@ -140,8 +140,8 @@ export default function GoalBankPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">{t('nav.goals')}</h1>
-          <p className="text-sm text-slate-600">Measurable goals by domain and skill, used to suggest IEP goals from approved assessment findings.</p>
+          <h1 className="text-2xl font-semibold text-ink">{t('nav.goals')}</h1>
+          <p className="text-sm text-muted">Measurable goals by domain and skill, used to suggest IEP goals from approved assessment findings.</p>
         </div>
         {canManage && tab === 'goals' && !creating && (
           <button className={primaryButtonClass} onClick={() => { setMessage(null); setCreating(true) }} type="button">{t('goals.new')}</button>
@@ -149,11 +149,11 @@ export default function GoalBankPage() {
       </div>
 
       {canManage && (
-        <div className="flex gap-1 border-b border-slate-200" role="tablist">
+        <div className="flex gap-1 border-b border-line" role="tablist">
           {[['goals', 'Goals'], ['taxonomy', 'Domains & skills']].map(([key, label]) => (
             <button
               aria-selected={tab === key}
-              className={`border-b-2 px-4 py-2 text-sm font-medium ${tab === key ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+              className={`border-b-2 px-4 py-2 text-sm font-medium ${tab === key ? 'border-primary text-primary-dark' : 'border-transparent text-muted hover:text-body2'}`}
               key={key}
               onClick={() => setTab(key)}
               role="tab"
@@ -172,10 +172,10 @@ export default function GoalBankPage() {
       ) : (
         <>
           {canManage && indexStatus && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-ground px-4 py-2 text-sm">
               <span>
                 {t('goals.ready', { ready: indexStatus.indexed, count: indexStatus.active_goals })}
-                {indexStatus.missing_or_stale > 0 && <span className="text-status-check-fg"> · {t('goals.notReady', { count: indexStatus.missing_or_stale })}</span>}
+                {indexStatus.missing_or_stale > 0 && <span className="text-amber-text"> · {t('goals.notReady', { count: indexStatus.missing_or_stale })}</span>}
               </span>
               <button className={`${secondaryButtonClass} ml-auto px-3 py-1 text-sm`} disabled={indexBusy} onClick={handleReindex} type="button">
                 {indexBusy ? t('goals.preparing') : t('goals.prepare')}
@@ -185,13 +185,13 @@ export default function GoalBankPage() {
           )}
 
           {creating && (
-            <div className="rounded-lg border border-slate-200 p-4">
-              <h2 className="mb-3 font-semibold text-slate-900">New goal (saved as draft)</h2>
+            <div className="rounded-lg border border-line p-4">
+              <h2 className="mb-3 font-semibold text-ink">New goal (saved as draft)</h2>
               <GoalForm onCancel={() => setCreating(false)} onSubmit={handleCreate} taxonomy={taxonomy} />
             </div>
           )}
 
-          <form className="flex flex-wrap gap-2 rounded-lg border border-indigo-100 bg-indigo-50/40 p-3" onSubmit={handleSimilar}>
+          <form className="flex flex-wrap gap-2 rounded-lg border border-primary/20 bg-primary-wash p-3" onSubmit={handleSimilar}>
             <label className="sr-only" htmlFor="similar">Find similar goals</label>
             <input
               className={`${inputClass} mt-0 min-w-64 flex-1`}
@@ -211,8 +211,8 @@ export default function GoalBankPage() {
 
           {similar.results ? (
             <section className="space-y-2">
-              <h2 className="text-sm font-semibold text-slate-700">{t('goals.similarTitle')}</h2>
-              {similar.results.length === 0 && <p className="text-sm text-slate-500">{t('goals.similarNone')}</p>}
+              <h2 className="text-sm font-semibold text-body2">{t('goals.similarTitle')}</h2>
+              {similar.results.length === 0 && <p className="text-sm text-muted">{t('goals.similarNone')}</p>}
               <ul className="space-y-2">
                 {similar.results.map((h) => <GoalRow goal={h.goal} key={h.goal.id} onOpen={setOpenId} score={h.score} />)}
               </ul>
@@ -247,9 +247,9 @@ export default function GoalBankPage() {
 
               {loadState.error && <Alert>{loadState.error}</Alert>}
               {loadState.loading ? (
-                <p className="text-slate-500">Loading goals…</p>
+                <p className="text-muted">Loading goals…</p>
               ) : data.items.length === 0 ? (
-                <p className="py-10 text-center text-slate-500">
+                <p className="py-10 text-center text-muted">
                   {canManage ? 'No goals match. Load the starter set with python -m app.scripts.seed_goal_bank, or create one.' : 'No active goals match.'}
                 </p>
               ) : (
@@ -259,7 +259,7 @@ export default function GoalBankPage() {
               )}
 
               {data.total > PAGE_SIZE && (
-                <div className="flex items-center justify-between text-sm text-slate-600">
+                <div className="flex items-center justify-between text-sm text-muted">
                   <span>{offset + 1}–{pageEnd} of {data.total}</span>
                   <div className="flex gap-2">
                     <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))} type="button">Previous</button>

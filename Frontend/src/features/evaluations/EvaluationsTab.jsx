@@ -53,7 +53,7 @@ export default function EvaluationsTab({ learner, onChanged }) {
   return (
     <div className="space-y-4 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-slate-600">Year-end evaluation of progress on each goal of the active IEP.</p>
+        <p className="text-sm text-muted">Year-end evaluation of progress on each goal of the active IEP.</p>
         {canCreate && (
           <div className="flex gap-2">
             <button className={secondaryButtonClass} disabled={busy} onClick={manual} type="button">Write manually</button>
@@ -62,22 +62,22 @@ export default function EvaluationsTab({ learner, onChanged }) {
         )}
       </div>
       {canCreate && !aiReady && ai && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted">
           AI drafting is {ai.enabled ? 'enabled but not configured (OPENAI_API_KEY and OPENAI_MODEL)' : 'turned off (EVALUATION_AI_ENABLED)'}. You can write the evaluation manually; it starts from the year’s evidence.
         </p>
       )}
       {error && <Alert>{error}</Alert>}
-      {items && items.length === 0 && <p className="py-6 text-center text-slate-500">No evaluations yet.</p>}
+      {items && items.length === 0 && <p className="py-6 text-center text-muted">No evaluations yet.</p>}
       {items && items.length > 0 && (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+        <ul className="divide-y divide-line-soft rounded-lg border border-line">
           {items.map((e) => (
             <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm" key={e.id}>
               <div>
-                <span className="font-medium text-slate-900">{e.school_year}</span>{' '}
-                <span className={`ml-1 rounded-full px-2 py-0.5 text-xs ${e.status === 'finalized' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}>
+                <span className="font-medium text-ink">{e.school_year}</span>{' '}
+                <span className={`ml-1 rounded-full px-2 py-0.5 text-xs ${e.status === 'finalized' ? 'bg-primary-tint text-primary-dark' : 'bg-amber-tint text-amber-text'}`}>
                   {e.status === 'finalized' ? 'Finalized' : 'Draft'}
                 </span>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-muted">
                   {e.source === 'ai' ? `AI draft · ${e.model} · prompt ${e.prompt_version}` : 'Written manually'}
                   {e.generation_error && ' (AI failed; manual fallback)'} · {e.created_by_name}
                   {e.finalized_at && ` · finalized ${new Date(e.finalized_at).toLocaleDateString()} by ${e.finalized_by_name}`}

@@ -75,7 +75,7 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
     : 'No data points yet.'
 
   if (!model) {
-    return <p className="text-sm text-slate-500">Set the goal's start and target dates in the IEP to show a chart.</p>
+    return <p className="text-sm text-muted">Set the goal's start and target dates in the IEP to show a chart.</p>
   }
   const { x, y, ticks, monthTicks } = model
   const linePath = points.map((p, i) => `${i ? 'L' : 'M'}${x(p.recorded_on).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
@@ -92,7 +92,7 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
 
   return (
     <figure className="space-y-2">
-      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span className="flex flex-wrap items-center gap-4" aria-hidden="true">
           <span className="inline-flex items-center gap-1.5">
             <svg height="10" width="22"><line stroke={COLORS.series} strokeLinecap="round" strokeWidth="2" x1="1" x2="21" y1="5" y2="5" /><circle cx="11" cy="5" fill={COLORS.series} r="4" /></svg>
@@ -107,27 +107,27 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
             Target
           </span>
         </span>
-        <button className="text-indigo-600 hover:underline" onClick={() => setShowTable((v) => !v)} type="button">
+        <button className="text-primary hover:underline" onClick={() => setShowTable((v) => !v)} type="button">
           {showTable ? 'Show chart' : 'Show table'}
         </button>
       </figcaption>
 
       {showTable ? (
-        <div className="overflow-x-auto rounded border border-slate-200">
+        <div className="overflow-x-auto rounded border border-line">
           <table className="min-w-full text-left text-sm tabular-nums">
             <caption className="sr-only">{summary}</caption>
-            <thead className="bg-slate-50 text-xs text-slate-600">
+            <thead className="bg-ground text-xs text-muted">
               <tr><th className="px-3 py-1.5">Date</th><th className="px-3 py-1.5">Value</th><th className="px-3 py-1.5">Evidence</th><th className="px-3 py-1.5">Note</th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line-soft">
               {data.baseline_value != null && (
-                <tr className="text-slate-500"><td className="px-3 py-1">{fmtDate(start)}</td><td className="px-3 py-1">{fmtValue(data.baseline_value, unit)}</td><td className="px-3 py-1">Baseline</td><td className="px-3 py-1" /></tr>
+                <tr className="text-muted"><td className="px-3 py-1">{fmtDate(start)}</td><td className="px-3 py-1">{fmtValue(data.baseline_value, unit)}</td><td className="px-3 py-1">Baseline</td><td className="px-3 py-1" /></tr>
               )}
               {points.map((p) => (
-                <tr key={p.id}><td className="px-3 py-1">{fmtDate(p.recorded_on)}</td><td className="px-3 py-1">{fmtValue(p.value, unit)}{p.out_of ? ` of ${p.out_of}` : ''}</td><td className="px-3 py-1">{evidenceLabels[p.evidence_type] ?? p.evidence_type}</td><td className="px-3 py-1 text-slate-600">{p.note}</td></tr>
+                <tr key={p.id}><td className="px-3 py-1">{fmtDate(p.recorded_on)}</td><td className="px-3 py-1">{fmtValue(p.value, unit)}{p.out_of ? ` of ${p.out_of}` : ''}</td><td className="px-3 py-1">{evidenceLabels[p.evidence_type] ?? p.evidence_type}</td><td className="px-3 py-1 text-muted">{p.note}</td></tr>
               ))}
               {data.target_value != null && (
-                <tr className="text-slate-500"><td className="px-3 py-1">{fmtDate(end)}</td><td className="px-3 py-1">{fmtValue(data.target_value, unit)}</td><td className="px-3 py-1">Target</td><td className="px-3 py-1" /></tr>
+                <tr className="text-muted"><td className="px-3 py-1">{fmtDate(end)}</td><td className="px-3 py-1">{fmtValue(data.target_value, unit)}</td><td className="px-3 py-1">Target</td><td className="px-3 py-1" /></tr>
               )}
             </tbody>
           </table>
@@ -206,18 +206,18 @@ export default function ProgressChart({ data, evidenceLabels = {} }) {
           </svg>
           {hovered && (
             <div
-              className="pointer-events-none absolute z-10 min-w-36 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg"
+              className="pointer-events-none absolute z-10 min-w-36 rounded-md border border-line bg-white px-3 py-2 text-xs shadow-lg"
               style={{
                 left: `${(x(hovered.recorded_on) / W) * 100}%`,
                 top: `${(y(hovered.value) / H) * 100}%`,
                 transform: `translate(${x(hovered.recorded_on) > W * 0.6 ? 'calc(-100% - 12px)' : '12px'}, -50%)`,
               }}
             >
-              <div className="text-sm font-semibold tabular-nums text-slate-900">
+              <div className="text-sm font-semibold tabular-nums text-ink">
                 {fmtValue(hovered.value, unit)}{hovered.out_of ? ` of ${hovered.out_of}` : ''}
               </div>
-              <div className="text-slate-600">{fmtDate(hovered.recorded_on)} · {evidenceLabels[hovered.evidence_type] ?? hovered.evidence_type}</div>
-              {hovered.note && <div className="mt-1 max-w-52 text-slate-600">{hovered.note}</div>}
+              <div className="text-muted">{fmtDate(hovered.recorded_on)} · {evidenceLabels[hovered.evidence_type] ?? hovered.evidence_type}</div>
+              {hovered.note && <div className="mt-1 max-w-52 text-muted">{hovered.note}</div>}
             </div>
           )}
           <p className="sr-only" id={`${id}-summary`}>{summary}</p>

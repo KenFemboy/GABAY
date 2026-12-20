@@ -51,8 +51,8 @@ export default function ChangePasswordPage() {
 
   return (
     <section className="max-w-lg rounded-xl bg-white p-8 shadow">
-      <h1 className="text-2xl font-bold text-slate-900">{t('header.changePassword')}</h1>
-      <p className="mt-1 text-sm text-slate-600">{t('password.intro')}</p>
+      <h1 className="text-2xl font-bold text-ink">{t('header.changePassword')}</h1>
+      <p className="mt-1 text-sm text-muted">{t('password.intro')}</p>
 
       <form className="mt-6 space-y-4" noValidate onSubmit={handleSubmit}>
         {formError && <Alert>{formError}</Alert>}

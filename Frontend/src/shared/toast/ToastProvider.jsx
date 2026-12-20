@@ -45,11 +45,11 @@ export function ToastProvider({ children }) {
           >
             <span>{toast.message}</span>
             {toast.actionLabel && (
-              <button className="min-h-11 rounded-lg px-3 font-semibold text-sky-200 hover:underline" onClick={() => runAction(toast)} type="button">
+              <button className="min-h-11 rounded-lg px-3 font-semibold text-primary-tint hover:underline" onClick={() => runAction(toast)} type="button">
                 {toast.actionLabel}
               </button>
             )}
-            <button aria-label={t('common.close')} className="min-h-11 min-w-11 rounded-lg text-slate-300 hover:text-white" onClick={dismiss} type="button">✕</button>
+            <button aria-label={t('common.close')} className="min-h-11 min-w-11 rounded-lg text-line-strong hover:text-white" onClick={dismiss} type="button">✕</button>
           </div>
         )}
       </div>

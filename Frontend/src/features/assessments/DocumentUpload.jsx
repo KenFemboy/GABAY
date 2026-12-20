@@ -50,16 +50,16 @@ export default function DocumentUpload({ assessmentId, onUploaded }) {
   const uploading = progress !== null
 
   return (
-    <div className="space-y-3 rounded-lg border border-dashed border-slate-300 p-4">
+    <div className="space-y-3 rounded-lg border border-dashed border-line-strong p-4">
       <div>
-        <label className="block text-sm font-medium text-slate-700" htmlFor={`upload-${assessmentId}`}>
+        <label className="block text-sm font-medium text-body2" htmlFor={`upload-${assessmentId}`}>
           Upload assessment document
         </label>
-        <p className="text-xs text-slate-500">PDF, JPG or PNG, up to {MAX_UPLOAD_MB} MB.</p>
+        <p className="text-xs text-muted">PDF, JPG or PNG, up to {MAX_UPLOAD_MB} MB.</p>
       </div>
       <input
         accept={ACCEPT_ATTRIBUTE}
-        className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-medium file:text-indigo-700 hover:file:bg-indigo-100"
+        className="block w-full text-sm text-body2 file:mr-3 file:rounded-lg file:border-0 file:bg-primary-tint file:px-3 file:py-2 file:font-medium file:text-primary-dark hover:file:bg-primary-tint"
         disabled={uploading}
         id={`upload-${assessmentId}`}
         onChange={choose}
@@ -67,15 +67,15 @@ export default function DocumentUpload({ assessmentId, onUploaded }) {
         type="file"
       />
       {file && !error && !uploading && (
-        <p className="text-sm text-slate-600">{file.name} · {formatFileSize(file.size)}</p>
+        <p className="text-sm text-muted">{file.name} · {formatFileSize(file.size)}</p>
       )}
       {error && <Alert>{error}</Alert>}
       {uploading && (
         <div aria-label="Upload progress" aria-valuemax={100} aria-valuemin={0} aria-valuenow={progress} role="progressbar">
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-            <div className="h-full bg-indigo-600 transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-2 w-full overflow-hidden rounded-full bg-line">
+            <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted">
             {progress < 100 ? `Uploading… ${progress}%` : 'Checking and saving the file…'}
           </p>
         </div>

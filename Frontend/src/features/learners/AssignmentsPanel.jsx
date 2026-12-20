@@ -61,20 +61,20 @@ export default function AssignmentsPanel({ learner, canEdit }) {
 
   return (
     <section className="rounded-xl bg-white p-6 shadow">
-      <h2 className="text-lg font-semibold text-slate-900">Assigned teachers</h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <h2 className="text-lg font-semibold text-ink">Assigned teachers</h2>
+      <p className="mt-1 text-sm text-muted">
         Teachers see this learner only while assigned for school year {learner.school_year}.
       </p>
       {error && <div className="mt-3"><Alert>{error}</Alert></div>}
 
-      <ul className="mt-4 divide-y divide-slate-100">
-        {current.length === 0 && <li className="py-2 text-sm text-slate-500">No teachers assigned.</li>}
+      <ul className="mt-4 divide-y divide-line-soft">
+        {current.length === 0 && <li className="py-2 text-sm text-muted">No teachers assigned.</li>}
         {current.map((a) => (
           <li className="flex items-center justify-between py-2 text-sm" key={a.id}>
-            <span className="text-slate-800">{a.user_name}</span>
+            <span className="text-ink">{a.user_name}</span>
             {canEdit && (
               <button
-                className="text-sm font-medium text-red-600 hover:underline disabled:opacity-60"
+                className="text-sm font-medium text-danger-text hover:underline disabled:opacity-60"
                 disabled={busy}
                 onClick={() => run(() => removeAssignment(learner.id, a.id))}
                 type="button"
@@ -87,7 +87,7 @@ export default function AssignmentsPanel({ learner, canEdit }) {
       </ul>
 
       {past.length > 0 && (
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-muted">
           Earlier years: {past.map((a) => `${a.user_name} (${a.school_year})`).join(', ')}
         </p>
       )}

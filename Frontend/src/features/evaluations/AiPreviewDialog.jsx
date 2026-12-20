@@ -9,8 +9,8 @@ function Section({ title, items, render }) {
   if (!items?.length) return null
   return (
     <div>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">{title} ({items.length})</h3>
-      <ul className="mt-1 space-y-1 text-sm text-slate-800">{items.map((i) => <li key={i.id}><span className="font-mono text-xs text-slate-500">{i.id}</span> {render(i)}</li>)}</ul>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{title} ({items.length})</h3>
+      <ul className="mt-1 space-y-1 text-sm text-ink">{items.map((i) => <li key={i.id}><span className="font-mono text-xs text-muted">{i.id}</span> {render(i)}</li>)}</ul>
     </div>
   )
 }
@@ -47,10 +47,10 @@ export default function AiPreviewDialog({ learnerId, onClose, onCreated }) {
 
   const pkg = data?.package
   return (
-    <div aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4" onClick={onClose} role="dialog">
+    <div aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4" onClick={onClose} role="dialog">
       <div className="my-8 w-full max-w-3xl rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-          <h2 className="font-semibold text-slate-900">Generate a draft with AI</h2>
+        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+          <h2 className="font-semibold text-ink">Generate a draft with AI</h2>
           <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} onClick={onClose} type="button">Close</button>
         </div>
         <div className="space-y-4 p-5">
@@ -60,19 +60,19 @@ export default function AiPreviewDialog({ learnerId, onClose, onCreated }) {
             Check it before sending. The draft must be reviewed and edited before it is finalized.
           </Alert>
           {error && <Alert>{error}</Alert>}
-          {!data && !error && <p className="text-slate-500">Building the evidence package…</p>}
+          {!data && !error && <p className="text-muted">Building the evidence package…</p>}
           {pkg && (
             <>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-muted">
                 {data.evidence_count} evidence items · {pkg.learner.grade}, age {pkg.learner.age_years} · IEP {pkg.iep.school_year} v{pkg.iep.version}
-                <button className="ml-3 text-indigo-600 hover:underline" onClick={() => setRaw((v) => !v)} type="button">{raw ? 'Readable view' : 'Raw JSON'}</button>
+                <button className="ml-3 text-primary hover:underline" onClick={() => setRaw((v) => !v)} type="button">{raw ? 'Readable view' : 'Raw JSON'}</button>
               </p>
               {raw ? (
-                <pre className="max-h-[50vh] overflow-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">{JSON.stringify(pkg, null, 2)}</pre>
+                <pre className="max-h-[50vh] overflow-auto rounded-lg bg-ink p-3 text-xs text-line-soft">{JSON.stringify(pkg, null, 2)}</pre>
               ) : (
-                <div className="max-h-[50vh] space-y-3 overflow-y-auto rounded-lg border border-slate-200 p-3">
-                  <Section items={pkg.goals} render={(g) => <>{g.statement} <span className="text-xs text-slate-500">({g.computed_status.replace('_', ' ')}, {g.data_points} points)</span></>} title="Goals" />
-                  <Section items={pkg.findings} render={(f) => <><span className="text-xs text-slate-500">{f.category}</span> {f.text}</>} title="Findings" />
+                <div className="max-h-[50vh] space-y-3 overflow-y-auto rounded-lg border border-line p-3">
+                  <Section items={pkg.goals} render={(g) => <>{g.statement} <span className="text-xs text-muted">({g.computed_status.replace('_', ' ')}, {g.data_points} points)</span></>} title="Goals" />
+                  <Section items={pkg.findings} render={(f) => <><span className="text-xs text-muted">{f.category}</span> {f.text}</>} title="Findings" />
                   <Section items={pkg.progress} render={(p) => `${p.goal} · week ${p.week} · ${p.value}${p.unit === 'percent' ? '%' : ` ${p.unit}`}${p.note ? ` · ${p.note}` : ''}`} title="Progress data" />
                   <Section items={pkg.activities} render={(a) => `week ${a.week} · ${a.title} – ${a.summary}`} title="Activities" />
                   <Section items={pkg.observations} render={(o) => `week ${o.week} · ${o.note}`} title="Observations" />

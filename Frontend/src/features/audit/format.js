@@ -4,12 +4,12 @@ import { ROLES } from '../../auth/roles'
 export const AUDIT_ROLES = [ROLES.SYSTEM_ADMIN, ROLES.SNED_COORDINATOR]
 
 export const CATEGORY = {
-  auth: { label: 'Sign-in', className: 'bg-slate-100 text-slate-700' },
-  admin: { label: 'Accounts', className: 'bg-slate-100 text-slate-700' },
-  access: { label: 'Viewed', className: 'bg-sky-50 text-sky-800' },
-  change: { label: 'Changed', className: 'bg-indigo-50 text-indigo-800' },
-  approval: { label: 'Approval', className: 'bg-emerald-50 text-emerald-800' },
-  ai: { label: 'AI / model', className: 'bg-amber-50 text-amber-900' },
+  auth: { label: 'Sign-in', className: 'bg-line-soft text-body2' },
+  admin: { label: 'Accounts', className: 'bg-line-soft text-body2' },
+  access: { label: 'Viewed', className: 'bg-info-tint text-info' },
+  change: { label: 'Changed', className: 'bg-primary-wash text-primary-dark' },
+  approval: { label: 'Approval', className: 'bg-primary-tint text-primary-dark' },
+  ai: { label: 'AI / model', className: 'bg-amber-wash text-amber-text' },
 }
 
 export const ENTITY_LABEL = {

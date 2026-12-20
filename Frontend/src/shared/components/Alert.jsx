@@ -1,7 +1,7 @@
 const TONES = {
-  error: 'border-red-200 bg-red-50 text-red-700',
-  info: 'border-amber-200 bg-amber-50 text-amber-800',
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  error: 'border-danger/30 bg-danger-tint text-danger-text',
+  info: 'border-amber-border bg-amber-wash text-amber-text',
+  success: 'border-primary/30 bg-primary-tint text-primary-dark',
 }
 
 export default function Alert({ tone = 'error', children }) {

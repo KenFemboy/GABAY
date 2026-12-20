@@ -5,9 +5,9 @@ export const GOAL_MANAGER_ROLES = [ROLES.SNED_COORDINATOR]
 export const GOAL_READER_ROLES = [ROLES.SNED_COORDINATOR, ROLES.SCHOOL_HEAD, ROLES.TEACHER]
 
 export const GOAL_STATUS = {
-  draft: { label: 'Draft', className: 'bg-amber-100 text-amber-800' },
-  active: { label: 'Active', className: 'bg-emerald-100 text-emerald-700' },
-  archived: { label: 'Archived', className: 'bg-slate-200 text-slate-600' },
+  draft: { label: 'Draft', className: 'bg-amber-tint text-amber-text' },
+  active: { label: 'Active', className: 'bg-primary-tint text-primary-dark' },
+  archived: { label: 'Archived', className: 'bg-line text-muted' },
 }
 
 export const MEASUREMENT_METHODS = [

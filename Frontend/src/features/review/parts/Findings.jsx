@@ -41,7 +41,7 @@ export function FindingCard({ finding, editable, reasons = [], onSave, onDelete,
   }
 
   return (
-    <li className={`rounded-lg border p-3 ${uncertain ? 'border-status-check-fg bg-status-check-bg' : 'border-line bg-surface'}`}>
+    <li className={`rounded-lg border p-3 ${uncertain ? 'border-amber-text bg-amber-tint' : 'border-line bg-surface'}`}>
       {editing ? (
         <div className="space-y-2">
           <label className="sr-only" htmlFor={`f-${finding.id}`}>{t('review.findingText')}</label>
@@ -63,15 +63,15 @@ export function FindingCard({ finding, editable, reasons = [], onSave, onDelete,
       ) : (
         <div className="space-y-2">
           {uncertain && (
-            <p className="flex items-center gap-1 text-sm font-medium text-status-check-fg">
+            <p className="flex items-center gap-1 text-sm font-medium text-amber-text">
               <span aria-hidden="true">!</span>
               {reasons.map((r) => t(`review.reason.${r}`)).join(' ')}
             </p>
           )}
           <p className="text-ink">{finding.text}</p>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-            {finding.domain && <span className="rounded-full bg-canvas px-2 py-0.5">{DOMAIN_LABELS[finding.domain] ?? finding.domain}</span>}
-            {finding.origin === 'manual' && <span className="rounded-full bg-canvas px-2 py-0.5">{t('review.addedByHand')}</span>}
+            {finding.domain && <span className="rounded-full bg-ground px-2 py-0.5">{DOMAIN_LABELS[finding.domain] ?? finding.domain}</span>}
+            {finding.origin === 'manual' && <span className="rounded-full bg-ground px-2 py-0.5">{t('review.addedByHand')}</span>}
             {finding.source_page != null && (
               <button className={`${quietButtonClass} text-sm`} onClick={() => onShowPage(finding.source_page)} type="button">
                 {t('review.seePage', { page: finding.source_page })}
@@ -83,7 +83,7 @@ export function FindingCard({ finding, editable, reasons = [], onSave, onDelete,
               <button className={`${secondaryButtonClass} text-sm`} onClick={() => { setForm({ text: finding.text, category: finding.category, domain: finding.domain }); setEditing(true) }} type="button">
                 {t('common.edit')}
               </button>
-              <button className={`${quietButtonClass} text-sm text-error-fg`} onClick={() => onDelete(finding)} type="button">{t('common.remove')}</button>
+              <button className={`${quietButtonClass} text-sm text-danger-text`} onClick={() => onDelete(finding)} type="button">{t('common.remove')}</button>
             </div>
           )}
         </div>
@@ -120,7 +120,7 @@ export function AddFinding({ category, onAdd }) {
   }
 
   return (
-    <div className="space-y-2 rounded-lg border border-dashed border-control-border p-3">
+    <div className="space-y-2 rounded-lg border border-dashed border-line-strong p-3">
       <label className="sr-only" htmlFor={`add-${category}`}>{t('review.addMissing')}</label>
       <textarea className={`${inputClass} mt-0 min-h-16 text-sm`} id={`add-${category}`} maxLength={2000} onChange={(e) => setText(e.target.value)} value={text} />
       <DomainSelect id={`add-d-${category}`} label={t('review.area')} onChange={setDomain} value={domain} />

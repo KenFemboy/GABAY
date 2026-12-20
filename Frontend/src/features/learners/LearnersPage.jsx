@@ -64,8 +64,8 @@ export default function LearnersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">{t('nav.learners')}</h1>
-          <p className="mt-1 text-slate-600">
+          <h1 className="text-3xl font-bold text-ink">{t('nav.learners')}</h1>
+          <p className="mt-1 text-muted">
             {canEdit ? t('learners.introEdit') : t('learners.introRead')}
           </p>
         </div>
@@ -78,13 +78,13 @@ export default function LearnersPage() {
 
       {creating && (
         <section className="rounded-xl bg-white p-6 shadow">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">{t('learners.new')}</h2>
+          <h2 className="mb-4 text-lg font-semibold text-ink">{t('learners.new')}</h2>
           <LearnerForm onCancel={() => setCreating(false)} onSubmit={handleCreate} />
         </section>
       )}
 
       <section className="rounded-xl bg-white shadow">
-        <div className="grid gap-3 border-b border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-2 lg:grid-cols-5">
           <input aria-label="Search learners" className={`${inputClass} lg:col-span-2`} onChange={setFilter('search')} placeholder="Search name or learner code" value={filters.search} />
           <select aria-label="Filter by grade" className={inputClass} onChange={setFilter('grade_level')} value={filters.grade_level}>
             <option value="">All grades</option>
@@ -111,7 +111,7 @@ export default function LearnersPage() {
 
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-ground text-muted">
               <tr>
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Learner code</th>
@@ -121,37 +121,37 @@ export default function LearnersPage() {
                 <th className="px-4 py-3 font-medium">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line-soft">
               {loadState.loading && data.items.length === 0 && (
-                <tr><td className="px-4 py-6 text-center text-slate-500" colSpan={6}>Loading learners…</td></tr>
+                <tr><td className="px-4 py-6 text-center text-muted" colSpan={6}>Loading learners…</td></tr>
               )}
               {!loadState.loading && !loadState.error && data.items.length === 0 && (
                 <tr>
-                  <td className="px-4 py-6 text-center text-slate-500" colSpan={6}>
+                  <td className="px-4 py-6 text-center text-muted" colSpan={6}>
                     {hasFilters ? 'No learners match these filters.' : canEdit ? 'No learners yet. Add the first one.' : 'No learners are assigned to you yet.'}
                   </td>
                 </tr>
               )}
               {data.items.map((l) => (
                 <tr
-                  className="cursor-pointer hover:bg-slate-50"
+                  className="cursor-pointer hover:bg-ground"
                   key={l.id}
                   onClick={() => navigate(`/learners/${l.id}`)}
                   onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/learners/${l.id}`) }}
                   tabIndex={0}
                 >
-                  <td className="px-4 py-3 font-medium text-indigo-700">{l.last_name}, {l.first_name}{l.middle_name ? ` ${l.middle_name}` : ''}</td>
-                  <td className="px-4 py-3 font-mono text-slate-600">{l.learner_code}</td>
-                  <td className="px-4 py-3 text-slate-600">{GRADE_LABELS[l.grade_level] ?? l.grade_level}</td>
-                  <td className="px-4 py-3 text-slate-600">{l.section}</td>
-                  <td className="px-4 py-3 text-slate-600">{l.school_year}</td>
+                  <td className="px-4 py-3 font-medium text-primary-dark">{l.last_name}, {l.first_name}{l.middle_name ? ` ${l.middle_name}` : ''}</td>
+                  <td className="px-4 py-3 font-mono text-muted">{l.learner_code}</td>
+                  <td className="px-4 py-3 text-muted">{GRADE_LABELS[l.grade_level] ?? l.grade_level}</td>
+                  <td className="px-4 py-3 text-muted">{l.section}</td>
+                  <td className="px-4 py-3 text-muted">{l.school_year}</td>
                   <td className="px-4 py-3"><StatusBadge status={l.status} /></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-500">
+        <div className="flex items-center justify-between border-t border-line px-4 py-3 text-sm text-muted">
           <span>
             {data.total === 0 ? '0 learners' : `${offset + 1}–${pageEnd} of ${data.total} learner${data.total === 1 ? '' : 's'}`}
           </span>

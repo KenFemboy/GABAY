@@ -43,7 +43,7 @@ export default function HomePage() {
       {state.error && <Alert>{state.error}</Alert>}
 
       {state.data && cards.length === 0 && (
-        <p className="rounded-xl bg-status-done-bg px-4 py-6 text-center text-status-done-fg">✓ {t('home.allClear')}</p>
+        <p className="rounded-xl bg-primary-tint px-4 py-6 text-center text-primary">✓ {t('home.allClear')}</p>
       )}
 
       {isTeacher && cards.some((c) => c.key === 'log_week' || c.key === 'logged_week') && (
@@ -69,7 +69,7 @@ export default function HomePage() {
                   {card.items.map((item) => (
                     <li className="flex min-h-11 items-center justify-between px-2" key={item.label}>
                       <span>{t(`health.${item.label}`)}</span>
-                      <span className={item.sublabel === 'missing' ? 'font-medium text-error-fg' : 'text-muted'}>
+                      <span className={item.sublabel === 'missing' ? 'font-medium text-danger-text' : 'text-muted'}>
                         {HEALTH_VALUE[item.sublabel] ? t(HEALTH_VALUE[item.sublabel]) : item.sublabel}
                       </span>
                     </li>

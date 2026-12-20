@@ -64,7 +64,7 @@ export default function IlawTab({ learner, onChanged }) {
   return (
     <div className="space-y-4 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted">
           Daily learning activities with this learner, linked to the goals of the active IEP
           {iep && <> (v{iep.version_number}, {iep.school_year})</>}.
         </p>
@@ -86,17 +86,17 @@ export default function IlawTab({ learner, onChanged }) {
       {error && <Alert>{error}</Alert>}
 
       {creating && (
-        <div className="rounded-xl border border-slate-200 p-4">
+        <div className="rounded-xl border border-line p-4">
           <IlawEntryForm onCancel={() => setCreating(false)} onSubmit={handleCreate} period={period} />
         </div>
       )}
 
       {(data.total > 0 || Object.values(filters).some(Boolean)) && (
         <div className="flex flex-wrap items-end gap-2 text-sm">
-          <label className="text-xs text-slate-600">From<input className={`${inputClass} mt-0 py-1`} onChange={setFilter('from')} type="date" value={filters.from} /></label>
-          <label className="text-xs text-slate-600">To<input className={`${inputClass} mt-0 py-1`} onChange={setFilter('to')} type="date" value={filters.to} /></label>
+          <label className="text-xs text-muted">From<input className={`${inputClass} mt-0 py-1`} onChange={setFilter('from')} type="date" value={filters.from} /></label>
+          <label className="text-xs text-muted">To<input className={`${inputClass} mt-0 py-1`} onChange={setFilter('to')} type="date" value={filters.to} /></label>
           {goals.length > 0 && (
-            <label className="text-xs text-slate-600">
+            <label className="text-xs text-muted">
               Linked goal
               <select className={`${inputClass} mt-0 py-1`} onChange={setFilter('goal')} value={filters.goal}>
                 <option value="">Any</option>
@@ -111,7 +111,7 @@ export default function IlawTab({ learner, onChanged }) {
       )}
 
       {data.items.length === 0 ? (
-        iep && <p className="py-8 text-center text-slate-500">No activities logged{Object.values(filters).some(Boolean) ? ' for these filters' : ' yet'}.</p>
+        iep && <p className="py-8 text-center text-muted">No activities logged{Object.values(filters).some(Boolean) ? ' for these filters' : ' yet'}.</p>
       ) : (
         <ul className="space-y-3">
           {data.items.map((entry) => (
@@ -129,7 +129,7 @@ export default function IlawTab({ learner, onChanged }) {
       )}
 
       {data.total > PAGE_SIZE && (
-        <div className="flex items-center justify-between text-sm text-slate-600">
+        <div className="flex items-center justify-between text-sm text-muted">
           <span>{offset + 1}–{Math.min(offset + PAGE_SIZE, data.total)} of {data.total}</span>
           <div className="flex gap-2">
             <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))} type="button">Previous</button>

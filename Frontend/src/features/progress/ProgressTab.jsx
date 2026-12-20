@@ -17,7 +17,7 @@ const UNIT = { percent: '%', trials: ' trials', count: '', minutes: ' min', wpm:
 const fmt = (v, unit) => (v == null ? '—' : `${Number.isInteger(v) ? v : v.toFixed(1)}${UNIT[unit] ?? ''}`)
 
 export function StatusBadge({ status }) {
-  const info = STATUS[status] ?? { label: status, icon: '·', className: 'bg-slate-100 text-slate-700 border-slate-300' }
+  const info = STATUS[status] ?? { label: status, icon: '·', className: 'bg-line-soft text-body2 border-line-strong' }
   return (
     <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${info.className}`}>
       <span aria-hidden="true">{info.icon}</span>{info.label}
@@ -30,29 +30,29 @@ function GoalCard({ gp, period, canWrite, ilawEntries, onSaved, onDelete }) {
   const s = gp.status
   const unit = gp.goal.target_unit
   return (
-    <li className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+    <li className="space-y-3 rounded-xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span className="text-sm font-semibold text-slate-900">Goal {gp.goal.number}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span className="text-sm font-semibold text-ink">Goal {gp.goal.number}</span>
             {gp.goal.goal_code && <span className="font-mono">{gp.goal.goal_code}</span>}
             {gp.goal.domain && <span>{DOMAIN_LABELS[gp.goal.domain]}</span>}
             <StatusBadge status={s.status} />
           </div>
-          <p className="mt-1 text-sm text-slate-800">{gp.goal.statement}</p>
+          <p className="mt-1 text-sm text-ink">{gp.goal.statement}</p>
         </div>
         <dl className="grid grid-cols-3 gap-4 text-right text-xs">
-          <div><dt className="text-slate-500">Latest</dt><dd className="text-base font-semibold text-slate-900">{fmt(s.latest, unit)}</dd></div>
-          <div><dt className="text-slate-500">Aim now</dt><dd className="text-base font-semibold text-slate-900">{fmt(s.expected, unit)}</dd></div>
-          <div><dt className="text-slate-500">Target</dt><dd className="text-base font-semibold text-slate-900">{fmt(gp.target_value, unit)}</dd></div>
+          <div><dt className="text-muted">Latest</dt><dd className="text-base font-semibold text-ink">{fmt(s.latest, unit)}</dd></div>
+          <div><dt className="text-muted">Aim now</dt><dd className="text-base font-semibold text-ink">{fmt(s.expected, unit)}</dd></div>
+          <div><dt className="text-muted">Target</dt><dd className="text-base font-semibold text-ink">{fmt(gp.target_value, unit)}</dd></div>
         </dl>
       </div>
       {s.status === 'no_baseline' && (
-        <p className="text-xs text-slate-500">This goal has no numeric baseline value in the IEP, so the aim line can't be drawn. Data points are still charted.</p>
+        <p className="text-xs text-muted">This goal has no numeric baseline value in the IEP, so the aim line can't be drawn. Data points are still charted.</p>
       )}
       <ProgressChart data={gp} evidenceLabels={EVIDENCE_LABELS} />
       {gp.other.length > 0 && (
-        <ul className="space-y-1 text-xs text-slate-600">
+        <ul className="space-y-1 text-xs text-muted">
           {gp.other.map((r) => (
             <li key={r.id}>
               {r.recorded_on} · {EVIDENCE_LABELS[r.evidence_type]}
@@ -118,7 +118,7 @@ export default function ProgressTab({ learner, onChanged }) {
   }
 
   if (error) return <div className="py-4"><Alert>{error}</Alert></div>
-  if (!data) return <p className="py-4 text-slate-500">Loading…</p>
+  if (!data) return <p className="py-4 text-muted">Loading…</p>
 
   if (!data.iep_id) {
     return (
@@ -138,9 +138,9 @@ export default function ProgressTab({ learner, onChanged }) {
   return (
     <div className="space-y-6 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted">
           Goals of the active IEP (v{data.iep_version}). The dashed line runs from the baseline to the target; a goal is flagged when the median of its last 3 points falls behind it.
-          {behind > 0 && <strong className="ml-1 text-slate-900">{behind} goal{behind === 1 ? '' : 's'} need attention.</strong>}
+          {behind > 0 && <strong className="ml-1 text-ink">{behind} goal{behind === 1 ? '' : 's'} need attention.</strong>}
         </p>
         {canWrite && !form && (
           <div className="flex flex-wrap gap-2">

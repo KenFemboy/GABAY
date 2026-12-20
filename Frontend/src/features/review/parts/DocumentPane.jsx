@@ -28,7 +28,7 @@ export default function DocumentPane({ assessmentId, document, pageNumber }) {
 
   const isPdf = document.mime_type === 'application/pdf'
   return (
-    <div className="flex h-[60vh] items-center justify-center overflow-auto rounded-lg border border-line bg-canvas lg:h-[70vh]">
+    <div className="flex h-[60vh] items-center justify-center overflow-auto rounded-lg border border-line bg-ground lg:h-[70vh]">
       {state.error && <div className="p-4"><Alert>{state.error}</Alert></div>}
       {!state.error && !state.url && <p className="text-muted">{t('review.loadingReport')}</p>}
       {state.url && isPdf && (

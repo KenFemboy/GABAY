@@ -9,12 +9,12 @@ export const ASSESSMENT_TYPES = [
 export const TYPE_LABELS = { informal: 'Informal', formal: 'Formal' }
 
 export const PROCESSING_STATUS = {
-  draft: { label: 'Draft', className: 'bg-slate-200 text-slate-700' },
-  uploaded: { label: 'Uploaded', className: 'bg-sky-100 text-sky-700' },
-  processing: { label: 'Processing', className: 'bg-amber-100 text-amber-800' },
-  processed: { label: 'Processed', className: 'bg-indigo-100 text-indigo-700' },
-  needs_review: { label: 'Needs review', className: 'bg-orange-100 text-orange-800' },
-  finalized: { label: 'Finalized', className: 'bg-emerald-100 text-emerald-700' },
+  draft: { label: 'Draft', className: 'bg-line-soft text-muted' },
+  uploaded: { label: 'Uploaded', className: 'bg-info-tint text-info' },
+  processing: { label: 'Processing', className: 'bg-info-tint text-info' },
+  processed: { label: 'Processed', className: 'bg-amber-tint text-amber-text' },
+  needs_review: { label: 'Needs review', className: 'bg-amber-tint text-amber-text' },
+  finalized: { label: 'Finalized', className: 'bg-primary-tint text-primary-dark' },
 }
 
 export const ASSESSMENT_WRITER_ROLES = [ROLES.SNED_COORDINATOR, ROLES.TEACHER]
@@ -52,10 +52,10 @@ export const EDITABLE_OCR_STATUSES = ['processed', 'needs_review']
 export const PROCESSING_POLL_MS = 3000
 
 export function confidenceTone(page, threshold = DEFAULT_REVIEW_CONFIDENCE) {
-  if (page.status === 'failed') return 'bg-red-100 text-red-700 border-red-200'
-  if (page.source === 'text_layer') return 'bg-slate-100 text-slate-700 border-slate-200'
-  if (page.confidence == null || page.confidence < threshold) return 'bg-amber-100 text-amber-800 border-amber-200'
-  return 'bg-emerald-100 text-emerald-700 border-emerald-200'
+  if (page.status === 'failed') return 'bg-danger-tint text-danger-text border-danger/30'
+  if (page.source === 'text_layer') return 'bg-line-soft text-body2 border-line'
+  if (page.confidence == null || page.confidence < threshold) return 'bg-amber-tint text-amber-text border-amber-border'
+  return 'bg-primary-tint text-primary-dark border-primary/30'
 }
 
 export function pageSourceLabel(page) {
@@ -88,9 +88,9 @@ export const FINDING_DOMAINS = [
 export const DOMAIN_LABELS = Object.fromEntries(FINDING_DOMAINS.map((d) => [d.value, d.label]))
 
 export const EXTRACTION_STATUS = {
-  draft: { label: 'Draft', className: 'bg-amber-100 text-amber-800' },
-  approved: { label: 'Approved', className: 'bg-emerald-100 text-emerald-700' },
-  superseded: { label: 'Superseded', className: 'bg-slate-200 text-slate-600' },
+  draft: { label: 'Draft', className: 'bg-amber-tint text-amber-text' },
+  approved: { label: 'Approved', className: 'bg-primary-tint text-primary-dark' },
+  superseded: { label: 'Superseded', className: 'bg-line text-muted' },
 }
 
 export const EXTRACTION_METHOD_LABELS = { rule: 'Rule-based', ai: 'AI', manual: 'Edited copy' }

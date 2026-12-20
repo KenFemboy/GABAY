@@ -65,7 +65,7 @@ export default function SchoolYearPage() {
 
       <section className="rounded-xl bg-surface shadow">
         <table className="min-w-full text-left">
-          <thead className="bg-canvas text-sm text-muted">
+          <thead className="bg-ground text-sm text-muted">
             <tr>
               <th className="px-4 py-3 font-medium">{t('sy.year')}</th>
               <th className="px-4 py-3 font-medium">{t('sy.dates')}</th>
@@ -116,15 +116,15 @@ export default function SchoolYearPage() {
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="text-sm font-medium">{t('sy.year')}
               <input className={inputClass} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="2027-2028" value={form.name} />
-              {fieldErrors.name && <span className="text-sm text-error-fg">{fieldErrors.name}</span>}
+              {fieldErrors.name && <span className="text-sm text-danger-text">{fieldErrors.name}</span>}
             </label>
             <label className="text-sm font-medium">{t('sy.start')}
               <input className={inputClass} onChange={(e) => setForm((f) => ({ ...f, start_date: e.target.value }))} type="date" value={form.start_date} />
-              {fieldErrors.start_date && <span className="text-sm text-error-fg">{fieldErrors.start_date}</span>}
+              {fieldErrors.start_date && <span className="text-sm text-danger-text">{fieldErrors.start_date}</span>}
             </label>
             <label className="text-sm font-medium">{t('sy.end')}
               <input className={inputClass} onChange={(e) => setForm((f) => ({ ...f, end_date: e.target.value }))} type="date" value={form.end_date} />
-              {fieldErrors.end_date && <span className="text-sm text-error-fg">{fieldErrors.end_date}</span>}
+              {fieldErrors.end_date && <span className="text-sm text-danger-text">{fieldErrors.end_date}</span>}
             </label>
           </div>
           <div className="flex gap-2">

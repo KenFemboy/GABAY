@@ -5,7 +5,7 @@
 @import "@fontsource/plus-jakarta-sans/700.css";
 
 /*
- * Design tokens (Stage 17, approved design /design/*.dc.html).
+ * Design tokens (Stage 17, approved design: design/mockups/*.dc.html).
  * Cards: white, 1px line border, 14px radius, no shadows or gradients.
  * Controls: 10px radius, at least 44px tall (48px on phones).
  */
@@ -41,23 +41,6 @@
 
   --radius-card: 14px;
   --radius-control: 10px;
-
-  /*
-   * Stage 16 names kept as ALIASES so screens not yet rebuilt still render.
-   * Remove each one once no screen uses it (Stage 17, step 8).
-   */
-  --color-on-primary: #ffffff;
-  --color-primary-hover: #0a5246;
-  --color-canvas: #f5f6f3;
-  --color-control-border: #c9d0c7;
-  --color-status-reading-fg: #1f4e8c;
-  --color-status-reading-bg: #eaf0f7;
-  --color-status-check-fg: #8a4f05;
-  --color-status-check-bg: #fdf1de;
-  --color-status-done-fg: #0e6b5c;
-  --color-status-done-bg: #e4f1ee;
-  --color-error-fg: #9b2c1f;
-  --color-error-bg: #fbe7e4;
 }
 
 body {

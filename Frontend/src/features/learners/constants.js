@@ -20,10 +20,10 @@ export const STATUS_OPTIONS = [
 ]
 
 export const STATUS_BADGE_CLASS = {
-  active: 'bg-emerald-100 text-emerald-700',
-  transferred: 'bg-amber-100 text-amber-800',
-  graduated: 'bg-indigo-100 text-indigo-700',
-  inactive: 'bg-slate-200 text-slate-600',
+  active: 'bg-primary-tint text-primary-dark',
+  transferred: 'bg-amber-tint text-amber-text',
+  graduated: 'bg-info-tint text-info',
+  inactive: 'bg-line text-muted',
 }
 
 // Order matches the tabs on the learner profile and the backend summary.

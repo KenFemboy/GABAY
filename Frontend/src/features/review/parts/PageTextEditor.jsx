@@ -36,7 +36,7 @@ export default function PageTextEditor({ assessmentId, page, editable, onSaved }
         {t('review.pageText', { page: page.page_number })}
       </label>
       <textarea
-        className="h-64 w-full resize-y rounded-lg border border-control-border p-3 font-mono text-sm text-ink read-only:bg-canvas"
+        className="h-64 w-full resize-y rounded-lg border border-line-strong p-3 font-mono text-sm text-ink read-only:bg-ground"
         id={`page-text-${page.page_number}`}
         onChange={(e) => setText(e.target.value)}
         readOnly={!editable}

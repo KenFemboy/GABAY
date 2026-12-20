@@ -21,7 +21,7 @@ export default function StepTracker({ steps, current, linkFor }) {
             <li className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2" key={step.key}>
               <Link
                 aria-current={isCurrent ? 'step' : undefined}
-                className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border px-2 py-1.5 hover:bg-canvas ${isCurrent ? 'border-primary ring-1 ring-primary' : 'border-line'}`}
+                className={`flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border px-2 py-1.5 hover:bg-ground ${isCurrent ? 'border-primary ring-1 ring-primary' : 'border-line'}`}
                 title={step.detail}
                 to={linkFor(step.key)}
               >
@@ -50,7 +50,7 @@ export default function StepTracker({ steps, current, linkFor }) {
             </Link>
           </>
         ) : (
-          <p className="text-sm text-status-done-fg">✓ {t('tracker.allDone')}</p>
+          <p className="text-sm text-primary">✓ {t('tracker.allDone')}</p>
         )}
       </div>
     </nav>

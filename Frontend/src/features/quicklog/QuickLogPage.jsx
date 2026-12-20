@@ -101,7 +101,7 @@ function QuickLog({ learnerId }) {
   if (saved) {
     return (
       <div className="mx-auto max-w-md space-y-4">
-        <p className="rounded-xl bg-status-done-bg p-4 text-status-done-fg" role="status">
+        <p className="rounded-xl bg-primary-tint p-4 text-primary" role="status">
           ✓ {t('quicklog.saved', { goal: saved.goal_code ?? saved.statement.slice(0, 40) })}
         </p>
         <div className="flex flex-col gap-2">
@@ -113,7 +113,7 @@ function QuickLog({ learnerId }) {
   }
 
   const label = 'block font-medium text-ink'
-  const fieldError = (name) => fieldErrors[name] && <span className="mt-1 block text-sm text-error-fg">{fieldErrors[name]}</span>
+  const fieldError = (name) => fieldErrors[name] && <span className="mt-1 block text-sm text-danger-text">{fieldErrors[name]}</span>
   return (
     <form className="mx-auto max-w-md space-y-5" noValidate onSubmit={submit}>
       <header>
@@ -133,7 +133,7 @@ function QuickLog({ learnerId }) {
         {recent.length > 0 && (
           <div aria-label={t('quicklog.recent')} className="mt-1 flex flex-wrap gap-2" role="group">
             {recent.map((title) => (
-              <button className="min-h-11 rounded-full border border-control-border bg-surface px-3 text-sm hover:bg-canvas" key={title}
+              <button className="min-h-11 rounded-full border border-line-strong bg-surface px-3 text-sm hover:bg-ground" key={title}
                 onClick={() => setForm((f) => ({ ...f, title }))} type="button">{title}</button>
             ))}
           </div>
@@ -151,7 +151,7 @@ function QuickLog({ learnerId }) {
         <legend className={label}>{t('quicklog.goal')}</legend>
         <div className="mt-2 space-y-2">
           {iep.goals.map((g, i) => (
-            <label className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border p-3 ${g.id === goalId ? 'border-primary ring-2 ring-primary' : 'border-control-border bg-surface'}`} key={g.id}>
+            <label className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border p-3 ${g.id === goalId ? 'border-primary ring-2 ring-primary' : 'border-line-strong bg-surface'}`} key={g.id}>
               <input checked={g.id === goalId} className="mt-1 h-5 w-5" name="goal" onChange={() => setGoalId(g.id)} type="radio" />
               <span><span className="font-semibold">Goal {i + 1}</span> <span className="text-muted">{g.statement}</span></span>
             </label>
@@ -164,8 +164,8 @@ function QuickLog({ learnerId }) {
           <legend className={label}>{t('quicklog.howItWent')}</legend>
           {rule.allowCorrectTotal && (
             <div className="flex gap-2 text-sm" role="group">
-              <button aria-pressed={mode === 'ct'} className={`min-h-11 rounded-lg px-3 ${mode === 'ct' ? 'bg-primary text-on-primary' : 'border border-control-border'}`} onClick={() => setMode('ct')} type="button">{t('quicklog.correct')} / total</button>
-              <button aria-pressed={mode === 'value'} className={`min-h-11 rounded-lg px-3 ${mode === 'value' ? 'bg-primary text-on-primary' : 'border border-control-border'}`} onClick={() => setMode('value')} type="button">{rule.label}</button>
+              <button aria-pressed={mode === 'ct'} className={`min-h-11 rounded-lg px-3 ${mode === 'ct' ? 'bg-primary text-white' : 'border border-line-strong'}`} onClick={() => setMode('ct')} type="button">{t('quicklog.correct')} / total</button>
+              <button aria-pressed={mode === 'value'} className={`min-h-11 rounded-lg px-3 ${mode === 'value' ? 'bg-primary text-white' : 'border border-line-strong'}`} onClick={() => setMode('value')} type="button">{rule.label}</button>
             </div>
           )}
           {useCorrectTotal ? (

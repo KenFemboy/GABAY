@@ -32,51 +32,51 @@ export default function HistoryPanel({ entityType, entityId, title = 'History', 
   const loading = open && result.key !== key
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white">
+    <section className="rounded-xl border border-line bg-white">
       <div className="flex items-center justify-between gap-2 px-4 py-3">
         <button
           aria-expanded={open}
-          className="flex items-center gap-2 text-sm font-semibold text-slate-800"
+          className="flex items-center gap-2 text-sm font-semibold text-ink"
           onClick={() => setOpen((o) => !o)}
           type="button"
         >
-          <span aria-hidden="true" className="text-slate-400">{open ? '▾' : '▸'}</span>
+          <span aria-hidden="true" className="text-muted">{open ? '▾' : '▸'}</span>
           {title}
-          {open && !loading && !result.error && <span className="font-normal text-slate-500">({result.total})</span>}
+          {open && !loading && !result.error && <span className="font-normal text-muted">({result.total})</span>}
         </button>
         {open && (
-          <button className="text-xs font-medium text-indigo-600 hover:underline" onClick={() => setNonce((n) => n + 1)} type="button">
+          <button className="text-xs font-medium text-primary hover:underline" onClick={() => setNonce((n) => n + 1)} type="button">
             Refresh
           </button>
         )}
       </div>
       {open && (
-        <div className="border-t border-slate-100 px-4 py-3">
+        <div className="border-t border-line-soft px-4 py-3">
           {result.error && result.key === key && <Alert>{result.error}</Alert>}
-          {loading && result.items.length === 0 && <p className="text-sm text-slate-500">Loading history…</p>}
+          {loading && result.items.length === 0 && <p className="text-sm text-muted">Loading history…</p>}
           {!loading && !result.error && result.items.length === 0 && (
-            <p className="text-sm text-slate-500">No recorded activity yet.</p>
+            <p className="text-sm text-muted">No recorded activity yet.</p>
           )}
           {result.items.length > 0 && (
             <ol className="space-y-3">
               {result.items.map((item) => {
-                const category = CATEGORY[item.category] ?? { label: item.category, className: 'bg-slate-100 text-slate-700' }
+                const category = CATEGORY[item.category] ?? { label: item.category, className: 'bg-line-soft text-body2' }
                 const details = describeDetails(item.details)
                 return (
                   <li className="text-sm" key={item.id}>
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                       <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${category.className}`}>{category.label}</span>
-                      <span className="font-medium text-slate-900">{item.summary}</span>
+                      <span className="font-medium text-ink">{item.summary}</span>
                       {showEntity && item.entity_type && item.entity_type !== 'learner' && (
-                        <span className="text-xs text-slate-500">· {ENTITY_LABEL[item.entity_type] ?? item.entity_type} #{item.entity_id}</span>
+                        <span className="text-xs text-muted">· {ENTITY_LABEL[item.entity_type] ?? item.entity_type} #{item.entity_id}</span>
                       )}
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-muted">
                       {item.actor_name}{item.actor_role && ` (${ROLE_LABELS[item.actor_role] ?? item.actor_role})`} · <time dateTime={item.occurred_at}>{formatTime(item.occurred_at)}</time>
                     </div>
                     {details.length > 0 && (
-                      <div className="mt-0.5 text-xs text-slate-600">
-                        {details.map((d) => <span className="mr-3 inline-block" key={d.key}><span className="text-slate-400">{d.label}:</span> {d.value}</span>)}
+                      <div className="mt-0.5 text-xs text-muted">
+                        {details.map((d) => <span className="mr-3 inline-block" key={d.key}><span className="text-muted">{d.label}:</span> {d.value}</span>)}
                       </div>
                     )}
                   </li>
@@ -85,7 +85,7 @@ export default function HistoryPanel({ entityType, entityId, title = 'History', 
             </ol>
           )}
           {result.total > result.items.length && !loading && (
-            <button className="mt-3 text-xs font-medium text-indigo-600 hover:underline" onClick={() => setLimit((l) => Math.min(l + PAGE, 200))} type="button">
+            <button className="mt-3 text-xs font-medium text-primary hover:underline" onClick={() => setLimit((l) => Math.min(l + PAGE, 200))} type="button">
               Show older ({result.total - result.items.length} more)
             </button>
           )}

@@ -15,13 +15,13 @@ export const EVIDENCE_LABELS = {
 /* Status colours are the reserved status palette (never series colours) and always
    appear with an icon + label. good #0aac23 · warning #fbb315 · serious #f18a59 · critical #dc3c3d */
 export const STATUS = {
-  met: { label: 'Target met', icon: '✓', className: 'bg-emerald-50 text-emerald-800 border-emerald-300', dot: '#0aac23' },
-  on_track: { label: 'On track', icon: '↗', className: 'bg-emerald-50 text-emerald-800 border-emerald-300', dot: '#0aac23' },
-  below_aim: { label: 'Below aim line', icon: '!', className: 'bg-red-50 text-red-800 border-red-300', dot: '#dc3c3d' },
-  no_recent_data: { label: 'No recent data', icon: '⏱', className: 'bg-amber-50 text-amber-900 border-amber-300', dot: '#fbb315' },
-  no_data: { label: 'No data yet', icon: '○', className: 'bg-orange-50 text-orange-900 border-orange-300', dot: '#f18a59' },
-  no_baseline: { label: 'No numeric baseline', icon: '?', className: 'bg-slate-100 text-slate-700 border-slate-300', dot: '#666666' },
-  not_started: { label: 'Just started', icon: '·', className: 'bg-slate-100 text-slate-700 border-slate-300', dot: '#666666' },
+  met: { label: 'Target met', icon: '✓', className: 'bg-primary-tint text-primary-dark border-primary/40', dot: '#0aac23' },
+  on_track: { label: 'On track', icon: '↗', className: 'bg-primary-tint text-primary-dark border-primary/40', dot: '#0aac23' },
+  below_aim: { label: 'Below aim line', icon: '!', className: 'bg-danger-tint text-danger-text border-danger/40', dot: '#dc3c3d' },
+  no_recent_data: { label: 'No recent data', icon: '⏱', className: 'bg-amber-wash text-amber-text border-amber-border', dot: '#fbb315' },
+  no_data: { label: 'No data yet', icon: '○', className: 'bg-amber-wash text-amber-text border-amber-border', dot: '#f18a59' },
+  no_baseline: { label: 'No numeric baseline', icon: '?', className: 'bg-line-soft text-body2 border-line-strong', dot: '#666666' },
+  not_started: { label: 'Just started', icon: '·', className: 'bg-line-soft text-body2 border-line-strong', dot: '#666666' },
 }
 
 /* Client-side mirror of the server rules (the server still decides). */

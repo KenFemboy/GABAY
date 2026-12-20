@@ -19,7 +19,7 @@ const AXIS = '#c2c2c2'
 
 function TableToggle({ shown, onToggle }) {
   return (
-    <button className="text-xs text-indigo-600 hover:underline" onClick={onToggle} type="button">
+    <button className="text-xs text-primary hover:underline" onClick={onToggle} type="button">
       {shown ? 'Show chart' : 'Show table'}
     </button>
   )
@@ -33,8 +33,8 @@ export function HBarChart({ rows, unitLabel = '' }) {
       {rows.map((r) => {
         const pct = (r.value / max) * 100
         const body = (
-          <div className="group grid grid-cols-[10rem_1fr] items-center gap-3 rounded px-1 py-0.5 hover:bg-slate-50">
-            <span className="flex items-center gap-1.5 truncate text-sm text-slate-700">
+          <div className="group grid grid-cols-[10rem_1fr] items-center gap-3 rounded px-1 py-0.5 hover:bg-ground">
+            <span className="flex items-center gap-1.5 truncate text-sm text-body2">
               {r.icon && <span aria-hidden="true" className="w-4 shrink-0 text-center">{r.icon}</span>}
               {r.label}
             </span>
@@ -45,7 +45,7 @@ export function HBarChart({ rows, unitLabel = '' }) {
                   style={{ width: r.value ? `max(${pct}%, 3px)` : 0, background: r.color, maxHeight: 24 }}
                 />
               </span>
-              <span className="w-12 text-right text-sm font-semibold tabular-nums text-slate-900">{r.value}{unitLabel}</span>
+              <span className="w-12 text-right text-sm font-semibold tabular-nums text-ink">{r.value}{unitLabel}</span>
             </span>
           </div>
         )
@@ -67,7 +67,7 @@ export function SegmentedBar({ parts, totalLabel }) {
     <div className="space-y-2">
       <div aria-label={`${totalLabel}: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`} className="flex h-7 w-full gap-[2px]" role="img">
         {total === 0 ? (
-          <div className="h-full w-full rounded bg-slate-100" />
+          <div className="h-full w-full rounded bg-line-soft" />
         ) : (
           parts.filter((p) => p.value > 0).map((p) => {
             const share = Math.round((p.value / total) * 100)
@@ -92,12 +92,12 @@ export function SegmentedBar({ parts, totalLabel }) {
           })
         )}
       </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         {parts.map((p) => (
           <li className="flex items-center gap-1.5" key={p.key}>
             <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: p.color }} />
             {p.to ? <Link className="hover:underline" to={p.to}>{p.label}</Link> : p.label}
-            <span className="font-semibold tabular-nums text-slate-900">{p.value}</span>
+            <span className="font-semibold tabular-nums text-ink">{p.value}</span>
           </li>
         ))}
       </ul>
@@ -112,7 +112,7 @@ export function StackedHBar({ rows, groups, linkFor }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           {groups.map((g) => (
             <li className="flex items-center gap-1.5" key={g.key}>
               <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: g.color }} />
@@ -124,8 +124,8 @@ export function StackedHBar({ rows, groups, linkFor }) {
       </div>
       {table ? (
         <table className="min-w-full text-left text-sm tabular-nums">
-          <thead className="text-xs text-slate-500"><tr><th className="py-1 pr-3">Domain</th>{groups.map((g) => <th className="py-1 pr-3 text-right" key={g.key}>{g.label}</th>)}<th className="py-1 text-right">Total</th></tr></thead>
-          <tbody className="divide-y divide-slate-100">
+          <thead className="text-xs text-muted"><tr><th className="py-1 pr-3">Domain</th>{groups.map((g) => <th className="py-1 pr-3 text-right" key={g.key}>{g.label}</th>)}<th className="py-1 text-right">Total</th></tr></thead>
+          <tbody className="divide-y divide-line-soft">
             {rows.map((r) => (
               <tr key={r.key}>
                 <td className="py-1 pr-3">{r.label}</td>
@@ -141,7 +141,7 @@ export function StackedHBar({ rows, groups, linkFor }) {
             const total = r.segments.reduce((s, x) => s + x.value, 0)
             return (
               <li className="grid grid-cols-[9rem_1fr] items-center gap-3" key={r.key}>
-                <Link className="truncate text-sm text-slate-700 hover:underline" to={linkFor(r.key)}>{r.label}</Link>
+                <Link className="truncate text-sm text-body2 hover:underline" to={linkFor(r.key)}>{r.label}</Link>
                 <span className="flex items-center gap-2">
                   <span className="flex h-5 gap-[2px]" style={{ width: `${(total / max) * 100}%` }}>
                     {groups.map((g) => {
@@ -159,7 +159,7 @@ export function StackedHBar({ rows, groups, linkFor }) {
                       )
                     })}
                   </span>
-                  <span className="text-sm font-semibold tabular-nums text-slate-900">{total}</span>
+                  <span className="text-sm font-semibold tabular-nums text-ink">{total}</span>
                 </span>
               </li>
             )
@@ -198,7 +198,7 @@ export function LineChart({ labels, series }) {
 
   return (
     <figure className="space-y-2">
-      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+      <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span className="flex flex-wrap gap-4">
           {series.map((s, i) => (
             <span className="inline-flex items-center gap-1.5" key={s.key}>
@@ -210,10 +210,10 @@ export function LineChart({ labels, series }) {
         <TableToggle onToggle={() => setTable((v) => !v)} shown={table} />
       </figcaption>
       {table ? (
-        <div className="max-h-72 overflow-auto rounded border border-slate-200">
+        <div className="max-h-72 overflow-auto rounded border border-line">
           <table className="min-w-full text-left text-sm tabular-nums">
-            <thead className="sticky top-0 bg-slate-50 text-xs text-slate-600"><tr><th className="px-3 py-1.5">Month</th>{series.map((s) => <th className="px-3 py-1.5 text-right" key={s.key}>{s.label}</th>)}</tr></thead>
-            <tbody className="divide-y divide-slate-100">
+            <thead className="sticky top-0 bg-ground text-xs text-muted"><tr><th className="px-3 py-1.5">Month</th>{series.map((s) => <th className="px-3 py-1.5 text-right" key={s.key}>{s.label}</th>)}</tr></thead>
+            <tbody className="divide-y divide-line-soft">
               {labels.map((m, i) => <tr key={m}><td className="px-3 py-1">{m}</td>{series.map((s) => <td className="px-3 py-1 text-right" key={s.key}>{s.values[i]}</td>)}</tr>)}
             </tbody>
           </table>
@@ -244,14 +244,14 @@ export function LineChart({ labels, series }) {
             ))}
           </svg>
           {hover != null && (
-            <div className="pointer-events-none absolute z-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg"
+            <div className="pointer-events-none absolute z-10 rounded-md border border-line bg-white px-3 py-2 text-xs shadow-lg"
               style={{ left: `${(x(hover) / W) * 100}%`, top: 8, transform: x(hover) > W * 0.6 ? 'translateX(calc(-100% - 10px))' : 'translateX(10px)' }}>
-              <div className="mb-1 text-slate-600">{new Date(`${labels[hover]}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' })}</div>
+              <div className="mb-1 text-muted">{new Date(`${labels[hover]}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' })}</div>
               {series.map((s, si) => (
                 <div className="flex items-center gap-2" key={s.key}>
                   <svg aria-hidden="true" height="4" width="14"><line stroke={SERIES[si]} strokeWidth="2" x1="0" x2="14" y1="2" y2="2" /></svg>
-                  <span className="font-semibold tabular-nums text-slate-900">{s.values[hover]}</span>
-                  <span className="text-slate-600">{s.label}</span>
+                  <span className="font-semibold tabular-nums text-ink">{s.values[hover]}</span>
+                  <span className="text-muted">{s.label}</span>
                 </div>
               ))}
             </div>

@@ -74,11 +74,11 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
   }
 
   return (
-    <div className="space-y-4 bg-slate-50 px-4 py-4">
+    <div className="space-y-4 bg-ground px-4 py-4">
       <dl className="grid gap-3 text-sm sm:grid-cols-3">
-        <div><dt className="text-xs text-slate-500">Created by</dt><dd>{assessment.created_by_name}</dd></div>
-        <div><dt className="text-xs text-slate-500">Created</dt><dd>{new Date(assessment.created_at).toLocaleString()}</dd></div>
-        <div className="sm:col-span-3"><dt className="text-xs text-slate-500">Notes</dt><dd className="whitespace-pre-wrap">{assessment.notes || '—'}</dd></div>
+        <div><dt className="text-xs text-muted">Created by</dt><dd>{assessment.created_by_name}</dd></div>
+        <div><dt className="text-xs text-muted">Created</dt><dd>{new Date(assessment.created_at).toLocaleString()}</dd></div>
+        <div className="sm:col-span-3"><dt className="text-xs text-muted">Notes</dt><dd className="whitespace-pre-wrap">{assessment.notes || '—'}</dd></div>
       </dl>
       {error && <Alert>{error}</Alert>}
       {assessment.ocr_error && assessment.processing_status === 'uploaded' && (
@@ -88,10 +88,10 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
         <Alert tone="info">{t('reports.reading')}</Alert>
       )}
       {doc ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-white p-3">
           <div className="text-sm">
-            <div className="font-medium text-slate-900">{doc.original_filename}</div>
-            <div className="text-xs text-slate-500">
+            <div className="font-medium text-ink">{doc.original_filename}</div>
+            <div className="text-xs text-muted">
               {formatFileSize(doc.file_size)} · uploaded by {doc.uploaded_by_name} on {new Date(doc.uploaded_at).toLocaleString()}
             </div>
           </div>
@@ -99,7 +99,7 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
             <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} onClick={() => setPreviewing(true)} type="button">Preview</button>
             <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} onClick={handleDownload} type="button">Download</button>
             {canDelete && !DOCUMENT_LOCKED_STATUSES.includes(assessment.processing_status) && (
-              <button className="px-3 py-1 text-sm font-medium text-red-600 hover:underline disabled:opacity-60" disabled={busy} onClick={handleRemove} type="button">
+              <button className="px-3 py-1 text-sm font-medium text-danger-text hover:underline disabled:opacity-60" disabled={busy} onClick={handleRemove} type="button">
                 Remove
               </button>
             )}
@@ -108,7 +108,7 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
       ) : canWrite ? (
         <DocumentUpload assessmentId={assessment.id} onUploaded={(data) => onChanged(data, t('reports.reading'))} />
       ) : (
-        <p className="text-sm text-slate-500">No document uploaded yet.</p>
+        <p className="text-sm text-muted">No document uploaded yet.</p>
       )}
       {doc && (canWrite || REVIEWABLE_STATUSES.includes(assessment.processing_status)) && (
         <div className="flex flex-wrap gap-2">
@@ -203,7 +203,7 @@ export default function AssessmentsTab({ learner, onChanged }) {
   return (
     <div className="space-y-4 py-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-600">Informal assessments from the section adviser and formal psychologist reports.</p>
+        <p className="text-sm text-muted">Informal assessments from the section adviser and formal psychologist reports.</p>
         {canWrite && !creating && (
           <button className={primaryButtonClass} onClick={() => { setMessage(null); setCreating(true) }} type="button">
             {t('reports.add')}
@@ -214,16 +214,16 @@ export default function AssessmentsTab({ learner, onChanged }) {
       {message && <Alert tone="success">{message}</Alert>}
 
       {creating && (
-        <div className="rounded-lg border border-slate-200 p-4">
+        <div className="rounded-lg border border-line p-4">
           <AssessmentForm learnerId={learner.id} onCancel={() => setCreating(false)} onSubmit={handleCreate} />
         </div>
       )}
 
       {loadState.error && <Alert>{loadState.error}</Alert>}
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200">
+      <div className="overflow-x-auto rounded-lg border border-line">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-slate-50 text-slate-600">
+          <thead className="bg-ground text-muted">
             <tr>
               <th className="px-4 py-3 font-medium">Date</th>
               <th className="px-4 py-3 font-medium">Type</th>
@@ -232,19 +232,19 @@ export default function AssessmentsTab({ learner, onChanged }) {
               <th className="px-4 py-3 font-medium">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line-soft">
             {loadState.loading && (
-              <tr><td className="px-4 py-6 text-center text-slate-500" colSpan={5}>Loading assessments…</td></tr>
+              <tr><td className="px-4 py-6 text-center text-muted" colSpan={5}>Loading assessments…</td></tr>
             )}
             {!loadState.loading && !loadState.error && data.items.length === 0 && (
-              <tr><td className="px-4 py-6 text-center text-slate-500" colSpan={5}>No assessments for this learner yet.</td></tr>
+              <tr><td className="px-4 py-6 text-center text-muted" colSpan={5}>No assessments for this learner yet.</td></tr>
             )}
             {data.items.map((a) => {
               const expanded = expandedId === a.id
               return [
                 <tr
                   aria-expanded={expanded}
-                  className="cursor-pointer hover:bg-slate-50"
+                  className="cursor-pointer hover:bg-ground"
                   key={a.id}
                   onClick={() => setExpandedId(expanded ? null : a.id)}
                   onKeyDown={(e) => { if (e.key === 'Enter') setExpandedId(expanded ? null : a.id) }}
@@ -253,7 +253,7 @@ export default function AssessmentsTab({ learner, onChanged }) {
                   <td className="px-4 py-3">{formatDate(a.assessment_date)}</td>
                   <td className="px-4 py-3">{TYPE_LABELS[a.assessment_type] ?? a.assessment_type}</td>
                   <td className="px-4 py-3">{a.assessor}</td>
-                  <td className="px-4 py-3 text-slate-600">{a.document ? a.document.original_filename : <span className="text-slate-400">None</span>}</td>
+                  <td className="px-4 py-3 text-muted">{a.document ? a.document.original_filename : <span className="text-muted">None</span>}</td>
                   <td className="px-4 py-3"><AssessmentStatusBadge ocrError={a.ocr_error} status={a.processing_status} /></td>
                 </tr>,
                 expanded && (

@@ -51,12 +51,12 @@ export default function Timeline({ learnerId, goals, refreshKey }) {
 
   return (
     <section className="space-y-3">
-      <h2 className="font-semibold text-slate-900">Timeline</h2>
+      <h2 className="font-semibold text-ink">Timeline</h2>
       <div className="flex flex-wrap items-end gap-2">
         {KINDS.map((k) => (
           <button
             aria-pressed={types.has(k)}
-            className={`rounded-full border px-2.5 py-1 text-xs ${types.has(k) ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : 'border-slate-200 text-slate-500'}`}
+            className={`rounded-full border px-2.5 py-1 text-xs ${types.has(k) ? 'border-primary/40 bg-primary-tint text-primary-dark' : 'border-line text-muted'}`}
             key={k}
             onClick={() => toggle(k)}
             type="button"
@@ -64,29 +64,29 @@ export default function Timeline({ learnerId, goals, refreshKey }) {
             <span aria-hidden="true">{ICONS[k]}</span> {EVIDENCE_LABELS[k]}
           </button>
         ))}
-        <label className="text-xs text-slate-600">From<input className={`${inputClass} mt-0 py-1 text-xs`} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} type="date" value={range.from} /></label>
-        <label className="text-xs text-slate-600">To<input className={`${inputClass} mt-0 py-1 text-xs`} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} type="date" value={range.to} /></label>
+        <label className="text-xs text-muted">From<input className={`${inputClass} mt-0 py-1 text-xs`} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} type="date" value={range.from} /></label>
+        <label className="text-xs text-muted">To<input className={`${inputClass} mt-0 py-1 text-xs`} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} type="date" value={range.to} /></label>
       </div>
       {error && <Alert>{error}</Alert>}
-      {items && items.length === 0 && <p className="text-sm text-slate-500">Nothing recorded for these filters.</p>}
+      {items && items.length === 0 && <p className="text-sm text-muted">Nothing recorded for these filters.</p>}
       {byMonth.map((month) => (
         <div key={month.label}>
-          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{month.label}</h3>
-          <ol className="space-y-1 border-l-2 border-slate-200 pl-4">
+          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">{month.label}</h3>
+          <ol className="space-y-1 border-l-2 border-line pl-4">
             {month.items.map((item) => (
               <li className="relative text-sm" key={`${item.kind}-${item.id}`}>
                 <span aria-hidden="true" className="absolute -left-[1.4rem] top-0.5 text-xs">{ICONS[item.kind]}</span>
                 <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-xs tabular-nums text-slate-500">{new Date(`${item.date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
-                  <span className="text-xs font-medium text-slate-600">{EVIDENCE_LABELS[item.kind]}</span>
-                  {item.title && <span className="font-medium text-slate-900">{item.title}{item.grading_period ? ` (${item.grading_period})` : ''}</span>}
-                  {valueText(item) && <span className="font-semibold tabular-nums text-slate-900">{valueText(item)}</span>}
+                  <span className="text-xs tabular-nums text-muted">{new Date(`${item.date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+                  <span className="text-xs font-medium text-muted">{EVIDENCE_LABELS[item.kind]}</span>
+                  {item.title && <span className="font-medium text-ink">{item.title}{item.grading_period ? ` (${item.grading_period})` : ''}</span>}
+                  {valueText(item) && <span className="font-semibold tabular-nums text-ink">{valueText(item)}</span>}
                   {item.goal_ids.length > 0 && (
-                    <span className="text-xs text-indigo-700">{item.goal_ids.map((id) => (goalNumber[id] ? `Goal ${goalNumber[id]}` : 'Earlier goal')).join(', ')}</span>
+                    <span className="text-xs text-primary-dark">{item.goal_ids.map((id) => (goalNumber[id] ? `Goal ${goalNumber[id]}` : 'Earlier goal')).join(', ')}</span>
                   )}
-                  <span className="text-xs text-slate-400">· {item.created_by_name}</span>
+                  <span className="text-xs text-muted">· {item.created_by_name}</span>
                 </div>
-                {item.summary && <p className="text-slate-700">{item.summary}</p>}
+                {item.summary && <p className="text-body2">{item.summary}</p>}
               </li>
             ))}
           </ol>
