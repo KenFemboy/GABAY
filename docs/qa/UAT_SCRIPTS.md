@@ -103,7 +103,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 |---|---|---|---|---|
 | P-01 | Read `docs/PRIVACY_NOTICE.md` and `docs/RETENTION_POLICY.md`. | The DPO agrees with them or lists changes; the **[to confirm]** items are decided. | | |
 | P-02 | Close the browser tab while signed in, then reopen GABAY. | You must sign in again (session ends with the tab). | | |
-| P-03 | Leave GABAY idle past the session length (60 minutes by default) and click something. | A warning appears 5 minutes before the end, with **Stay signed in**. Without an answer: "Your session has expired. Please sign in again." | | |
+| P-03 | Leave GABAY idle past the session length (60 minutes by default) and click something. | A warning appears 2 minutes before the end, with **Stay signed in**. Without an answer: "Your session has expired. Please sign in again." | | |
 
 ---
 

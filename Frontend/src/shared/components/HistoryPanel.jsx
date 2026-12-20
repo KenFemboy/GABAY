@@ -90,7 +90,7 @@ export default function HistoryPanel({ entityType, entityId, title = 'History', 
             </ol>
           )}
           {result.total > result.items.length && !loading && (
-            <button className="mt-3 text-xs font-medium text-primary hover:underline" onClick={() => setLimit((l) => Math.min(l + PAGE, 200))} type="button">
+            <button className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline" onClick={() => setLimit((l) => Math.min(l + PAGE, 200))} type="button">
               Show older ({result.total - result.items.length} more)
             </button>
           )}

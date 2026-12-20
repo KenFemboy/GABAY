@@ -709,7 +709,7 @@ they differ; the brief is [`docs/GABAY-mockup-implementation-prompt.md`](docs/GA
 - **Goal bank**: goals are written in four parts; filters show how many goals match.
 - **Year-end evaluation**: each goal shows its records, and a checklist says what is missing.
 - **Audit log**: plain sentences by day, with before/after where the log stores both values.
-- **Sessions**: a warning 5 minutes before sign-out, with "Stay signed in".
+- **Sessions**: a warning 2 minutes before sign-out, with "Stay signed in".
 - `POST /api/learners/{id}/ilaw/suggest-preview` suggests goals from a typed title and
   description ("strong" or "possible", no scores) and saves nothing.
 - `POST /api/learners/{id}/quick-log` still works but GABAY's own screens no longer use it.
