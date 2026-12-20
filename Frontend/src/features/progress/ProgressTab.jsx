@@ -11,13 +11,11 @@ import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/sty
 import useT from '../../shared/i18n/useT'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { DOMAIN_LABELS } from '../assessments/constants'
-import { EVIDENCE_LABELS, PROGRESS_WRITER_ROLES, STATUS } from './constants'
+import { EVIDENCE_LABELS, formatMeasure as fmt, PROGRESS_WRITER_ROLES, STATUS } from './constants'
 import ProgressEntryForm from './ProgressEntryForm'
+import ProgressTile from './ProgressTile'
 import RecentRecords from './RecentRecords'
 import Timeline from './Timeline'
-
-const UNIT = { percent: '%', trials: ' trials', count: '', minutes: ' min', wpm: ' wpm', level: '' }
-const fmt = (v, unit) => (v == null ? '—' : `${Number.isInteger(v) ? v : v.toFixed(1)}${UNIT[unit] ?? ''}`)
 
 export function StatusBadge({ status }) {
   const info = STATUS[status] ?? { label: status, icon: '·', className: 'bg-line-soft text-body2 border-line-strong' }
@@ -25,15 +23,6 @@ export function StatusBadge({ status }) {
     <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${info.className}`}>
       <span aria-hidden="true">{info.icon}</span>{info.label}
     </span>
-  )
-}
-
-function Tile({ label, value, main }) {
-  return (
-    <div className={`min-w-0 flex-1 rounded-control px-2 py-2.5 whitespace-nowrap sm:min-w-24 ${main ? 'bg-primary-tint text-primary-dark' : 'bg-ground text-ink'}`}>
-      <dt className={`text-sm ${main ? '' : 'text-muted'}`}>{label}</dt>
-      <dd className="text-xl font-semibold tabular-nums">{value}</dd>
-    </div>
   )
 }
 
@@ -55,9 +44,9 @@ function GoalCard({ gp, learnerId, period, canWrite, ilawEntries, onSaved, onDel
           <p className="mt-1.5 text-ink">{gp.goal.statement}</p>
         </div>
         <dl className="flex w-full gap-2.5 sm:w-auto">
-          <Tile label={t('progress.started')} value={fmt(gp.baseline_value, unit)} />
-          <Tile label={t('progress.now')} main value={fmt(s.latest, unit)} />
-          <Tile label={t('progress.target')} value={fmt(gp.target_value, unit)} />
+          <ProgressTile label={t('progress.started')} value={fmt(gp.baseline_value, unit)} />
+          <ProgressTile label={t('progress.now')} main value={fmt(s.latest, unit)} />
+          <ProgressTile label={t('progress.target')} value={fmt(gp.target_value, unit)} />
         </dl>
       </div>
       {s.status === 'no_baseline' && (

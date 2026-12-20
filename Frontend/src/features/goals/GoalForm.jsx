@@ -113,7 +113,7 @@ export default function GoalForm({ goal, taxonomy, onCancel, onSubmit }) {
           htmlFor="g-statement"
           label="Goal statement"
         >
-          <textarea className={`${inputClass} min-h-24`} id="g-statement" maxLength={2000} onChange={set('statement')} required value={form.statement} />
+          <textarea className={`${inputClass} field-sizing-content min-h-24!`} id="g-statement" maxLength={2000} onChange={set('statement')} required value={form.statement} />
         </FormField>
       ) : (
         <>

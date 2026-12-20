@@ -74,7 +74,7 @@ export default function AssignmentsPanel({ learner, canEdit }) {
             <span className="text-ink">{a.user_name}</span>
             {canEdit && (
               <button
-                className="text-sm font-medium text-danger-text hover:underline disabled:opacity-60"
+                className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-danger-text hover:underline disabled:opacity-60"
                 disabled={busy}
                 onClick={() => run(() => removeAssignment(learner.id, a.id))}
                 type="button"

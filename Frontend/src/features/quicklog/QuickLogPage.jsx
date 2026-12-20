@@ -255,7 +255,7 @@ function LogForm({ learner, learnerId, iep, entries, back }) {
 
         <div>
           <label className={label} htmlFor="ql-description">{t('quicklog.describe')}</label>
-          <textarea className={`${inputClass} min-h-24`} disabled={busy} id="ql-description" maxLength={5000} onChange={set('description')} value={log.description} {...invalid('description', 'ql-description-error')} />
+          <textarea className={`${inputClass} min-h-24!`} disabled={busy} id="ql-description" maxLength={5000} onChange={set('description')} value={log.description} {...invalid('description', 'ql-description-error')} />
           {problem('description', 'ql-description-error')}
         </div>
 
@@ -296,7 +296,7 @@ function LogForm({ learner, learnerId, iep, entries, back }) {
         </div>
         <div>
           <label className={label} htmlFor="ql-note">{t('quicklog.note')}</label>
-          <textarea className={`${inputClass} min-h-16`} disabled={busy} id="ql-note" maxLength={5000} onChange={set('note')} value={log.note} />
+          <textarea className={`${inputClass} min-h-16!`} disabled={busy} id="ql-note" maxLength={5000} onChange={set('note')} value={log.note} />
         </div>
       </form>
     </FocusLayout>

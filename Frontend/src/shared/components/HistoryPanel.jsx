@@ -35,10 +35,10 @@ export default function HistoryPanel({ entityType, entityId, title = 'History', 
 
   return (
     <section className="rounded-xl border border-line bg-white">
-      <div className="flex items-center justify-between gap-2 px-4 py-3">
+      <div className="flex items-center justify-between gap-2 px-4 py-1">
         <button
           aria-expanded={open}
-          className="flex items-center gap-2 text-sm font-semibold text-ink"
+          className="flex min-h-11 items-center gap-2 text-sm font-semibold text-ink"
           onClick={() => setOpen((o) => !o)}
           type="button"
         >
@@ -47,7 +47,7 @@ export default function HistoryPanel({ entityType, entityId, title = 'History', 
           {open && !loading && !result.error && <span className="font-normal text-muted">({result.total})</span>}
         </button>
         {open && (
-          <button className="text-xs font-medium text-primary hover:underline" onClick={() => setNonce((n) => n + 1)} type="button">
+          <button className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline" onClick={() => setNonce((n) => n + 1)} type="button">
             Refresh
           </button>
         )}

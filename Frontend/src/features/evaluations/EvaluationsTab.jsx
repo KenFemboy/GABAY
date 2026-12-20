@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { createManualEvaluation, listEvaluations } from '../../api/evaluationsApi'
-import { getConfigStatus } from '../../api/systemApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
+import useT from '../../shared/i18n/useT'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import AiPreviewDialog from './AiPreviewDialog'
+import { AI_TEXT, getAiState } from './aiState'
 import { EVALUATION_WRITER_ROLES } from './constants'
 
 /** Learner profile → Evaluations tab: year-end evaluations. */
 export default function EvaluationsTab({ learner, onChanged }) {
+  const { t } = useT()
   const { user } = useAuth()
   const navigate = useNavigate()
   const canWrite = EVALUATION_WRITER_ROLES.includes(user.role)
@@ -23,8 +25,8 @@ export default function EvaluationsTab({ learner, onChanged }) {
 
   useEffect(() => {
     let active = true
-    Promise.all([listEvaluations(learner.id), getConfigStatus().catch(() => ({ data: {} }))])
-      .then(([e, s]) => { if (active) { setItems(e.data.items); setAi(s.data.evaluation_ai ?? { enabled: false, configured: false }) } })
+    Promise.all([listEvaluations(learner.id), getAiState()])
+      .then(([e, state]) => { if (active) { setItems(e.data.items); setAi(state) } })
       .catch((err) => { if (active) setError(getErrorMessage(err)) })
     return () => { active = false }
   }, [learner.id])
@@ -48,7 +50,7 @@ export default function EvaluationsTab({ learner, onChanged }) {
 
   const thisYear = (items ?? []).filter((e) => e.school_year === learner.school_year)
   const canCreate = canWrite && items && thisYear.length === 0
-  const aiReady = ai?.enabled && ai?.configured
+  const aiReady = ai === 'on'
 
   return (
     <div className="space-y-4 py-4">
@@ -57,14 +59,12 @@ export default function EvaluationsTab({ learner, onChanged }) {
         {canCreate && (
           <div className="flex gap-2">
             <button className={secondaryButtonClass} disabled={busy} onClick={manual} type="button">Write manually</button>
-            {aiReady && <button className={primaryButtonClass} onClick={() => setPreviewing(true)} type="button">Generate with AI…</button>}
+            {aiReady && <button className={primaryButtonClass} onClick={() => setPreviewing(true)} type="button">{t('eval.writeWithAi')}</button>}
           </div>
         )}
       </div>
       {canCreate && !aiReady && ai && (
-        <p className="text-xs text-muted">
-          AI drafting is {ai.enabled ? 'enabled but not configured (OPENAI_API_KEY and OPENAI_MODEL)' : 'turned off (EVALUATION_AI_ENABLED)'}. You can write the evaluation manually; it starts from the year’s evidence.
-        </p>
+        <p className="text-sm text-muted"><strong className="font-semibold text-body2">{t('eval.aiTitle')}:</strong> {t(AI_TEXT[ai])}</p>
       )}
       {error && <Alert>{error}</Alert>}
       {items && items.length === 0 && <p className="py-6 text-center text-muted">No evaluations yet.</p>}

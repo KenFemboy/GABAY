@@ -834,9 +834,85 @@ const fil = {
   'password.fixRules': 'Follow the rules below.', // TODO review
   'password.again': 'Type the new password again', // TODO review
   'password.mismatch': 'The two new passwords don\'t match yet.', // TODO review
-  'eval.title': 'Year-end evaluation {year}', // TODO translate
-  'eval.finalize': 'Finalize', // TODO translate
-  'eval.finalizeConfirm': 'Finalize this evaluation? It becomes read-only.', // TODO translate
+  'eval.title': 'Year-end evaluation', // TODO review
+  'eval.finalizeTitle': 'Finalize this evaluation?', // TODO review
+  'eval.finalized': 'Evaluation finalized.', // TODO review
+  'eval.finalizedBy': 'Finalized {date} by {name}', // TODO review
+  'eval.finishFirst': 'Finish the checklist first', // TODO review
+  'eval.notSaved': 'Your latest changes are not saved yet. Try again.', // TODO review
+  'eval.statusDraft': 'Draft', // TODO review
+  'eval.statusFinalized': 'Finalized', // TODO review
+  'eval.startedManual': 'GABAY started this draft from the year\'s records: {records}. The records behind each goal are listed under it.', // TODO review
+  'eval.startedAi': 'AI wrote this draft from the year\'s records, without names: {records}. Check every paragraph against its records before finalizing.', // TODO review
+  'eval.count.goals.one': '1 goal', // TODO review
+  'eval.count.goals.other': '{count} goals', // TODO review
+  'eval.count.progress.one': '1 progress record', // TODO review
+  'eval.count.progress.other': '{count} progress records', // TODO review
+  'eval.count.activities.one': '1 logged activity', // TODO review
+  'eval.count.activities.other': '{count} logged activities', // TODO review
+  'eval.count.grades.one': '1 grade', // TODO review
+  'eval.count.grades.other': '{count} grades', // TODO review
+  'eval.summary': 'Overall summary', // TODO review
+  'eval.summaryHint': 'How did the year go for {name}? Two or three sentences are enough.', // TODO review
+  'eval.goals': 'Progress on each goal', // TODO review
+  'eval.goalNumber': 'Goal {number}', // TODO review
+  'eval.goalHeading': 'Goal {number} · {area}', // TODO review
+  'eval.ended': 'Ended at', // TODO review
+  'eval.needsWords': 'Needs your words', // TODO review
+  'eval.written': 'Written', // TODO review
+  'eval.rating': 'Rating', // TODO review
+  'eval.ratingOf': 'Rating for goal {number}', // TODO review
+  'eval.narrativeOf': 'Narrative for goal {number}', // TODO review
+  'eval.narrativeHint': 'What did you see {name} do this year?', // TODO review
+  'eval.nothingLogged': 'No progress was logged for this goal this school year, so GABAY didn\'t write anything. Add what you observed.', // TODO review
+  'eval.replaceMarker': 'Replace the words in [brackets] with what you saw.', // TODO review
+  'eval.aiParagraph': 'AI draft – check before finalizing', // TODO review
+  'eval.recordsOf': 'Records behind {part}', // TODO review
+  'eval.showRecords': 'Show what these records say', // TODO review
+  'eval.hideRecords': 'Hide what these records say', // TODO review
+  'eval.moreRecords': '+{count} more', // TODO review
+  'eval.week': 'Week {week}', // TODO review
+  'eval.kind.probe': 'Data probe', // TODO review
+  'eval.kind.work_sample': 'Work sample', // TODO review
+  'eval.kind.test': 'Test', // TODO review
+  'eval.kind.observation': 'Observation', // TODO review
+  'eval.kind.grade': 'Grade', // TODO review
+  'eval.kind.log': 'Log', // TODO review
+  'eval.kind.finding': 'Report finding', // TODO review
+  'eval.strengths': 'Strengths', // TODO review
+  'eval.recommendations': 'Recommendations for next school year', // TODO review
+  'eval.noneYet': 'None yet.', // TODO review
+  'eval.add': 'Add', // TODO review
+  'eval.remove': 'Remove', // TODO review
+  'eval.ready': 'Ready to finalize?', // TODO review
+  'eval.left.one': '1 thing left', // TODO review
+  'eval.left.other': '{count} things left', // TODO review
+  'eval.allDone': 'Everything is written.', // TODO review
+  'eval.summaryDone': 'Overall summary written', // TODO review
+  'eval.summaryOpen': 'Overall summary needs your words', // TODO review
+  'eval.goalsDone.one': 'Goal {list} written', // TODO review
+  'eval.goalsDone.other': 'Goals {list} written', // TODO review
+  'eval.goalOpen': 'Goal {number} needs your words', // TODO review
+  'eval.coordinatorFinalizes': 'The SNED Coordinator finalizes the evaluation.', // TODO review
+  'eval.discard': 'Discard draft', // TODO review
+  'eval.discardTitle': 'Discard this draft?', // TODO review
+  'eval.discardConfirm': 'Everything written in it is deleted and cannot be brought back. The progress records stay.', // TODO review
+  'eval.aiTitle': 'Write with AI', // TODO review
+  'eval.aiOff': 'Off for now. It turns on after it has been checked for accuracy. When it\'s on, you\'ll see exactly what is sent first, and every AI paragraph is marked “AI draft”.', // TODO review
+  'eval.aiNotSetUp': 'Turned on, but not set up yet. Ask the System Administrator.', // TODO review
+  'eval.aiOn': 'AI can write the first draft from the year\'s records. You see exactly what is sent first. To use it here, discard this draft, then choose “Write with AI” in the learner\'s Evaluations tab.', // TODO review
+  'eval.aiUsed': 'AI wrote the first version of this draft. Each of its paragraphs is marked until you finalize.', // TODO review
+  'eval.aiFailed': 'The AI draft could not be used ({reason}). GABAY started a draft from the year\'s records instead.', // TODO review
+  'eval.reviewNotes': 'Review notes: {notes}', // TODO review
+  'eval.theLearner': 'the learner', // TODO review
+  'eval.history': 'Evaluation history', // TODO review
+  'eval.madeByAi': 'Drafted by AI ({model}, instructions {version}) on {when}, asked by {name}.', // TODO review
+  'eval.madeByHand': 'Started on {when} by {name}.', // TODO review
+  'eval.fromNumbers': 'From the numbers:', // TODO review
+  'eval.writeWithAi': 'Write with AI…', // TODO review
+  'confirm.cancel': 'Cancel', // TODO review
+  'eval.finalize': 'Finalize evaluation', // TODO review
+  'eval.finalizeConfirm': 'Nobody can change it after this. The School Head can open it.', // TODO review
 
   'status.failed': 'Couldn\'t read this file. Try again.', // TODO translate
   'status.behind': 'Behind', // TODO translate

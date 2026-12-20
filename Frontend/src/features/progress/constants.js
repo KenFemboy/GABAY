@@ -24,6 +24,10 @@ export const STATUS = {
   not_started: { label: 'Just started', icon: '·', className: 'bg-line-soft text-body2 border-line-strong', dot: '#666666' },
 }
 
+const UNIT = { percent: '%', trials: ' trials', count: '', minutes: ' min', wpm: ' wpm', level: '' }
+/** A result with its unit: "80%", "12 min". A dash when there is none. */
+export const formatMeasure = (value, unit) => (value == null ? '—' : `${Number.isInteger(value) ? value : value.toFixed(1)}${UNIT[unit] ?? ''}`)
+
 /* Client-side mirror of the server rules (the server still decides). */
 export const METHOD_RULES = {
   percent_accuracy: { min: 0, max: 100, step: 'any', label: 'Percent correct', allowCorrectTotal: true },
