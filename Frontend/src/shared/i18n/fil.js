@@ -206,23 +206,53 @@ const fil = {
   'iep.removedGoal': 'Goal removed from the IEP.', // TODO translate
 
   'quicklog.title': 'Log the week', // TODO translate
-  'quicklog.for': 'for {name}', // TODO translate
   'quicklog.date': 'Date', // TODO translate
   'quicklog.what': 'What did you do?', // TODO translate
   'quicklog.recent': 'Recent activities', // TODO translate
   'quicklog.describe': 'Short description', // TODO translate
   'quicklog.response': 'How did the learner respond? (optional)', // TODO translate
-  'quicklog.goal': 'Which goal?', // TODO translate
   'quicklog.howItWent': 'How did it go?', // TODO translate
   'quicklog.correct': 'Correct', // TODO translate
-  'quicklog.of': 'of', // TODO translate
   'quicklog.note': 'Note (optional)', // TODO translate
   'quicklog.save': 'Save log', // TODO translate
-  'quicklog.saved': 'Saved: activity and progress for {goal}.', // TODO translate
+  'quicklog.saved': 'Saved: activity and progress for {goal}.', // TODO review
   'quicklog.another': 'Log another', // TODO translate
-  'quicklog.notSaved': 'Not saved yet. Your text is kept; try again.', // TODO translate
+  'quicklog.notSaved': 'Not saved yet. Try again.', // TODO review
   'quicklog.noIep': 'This learner needs a finalized IEP before you can log the week.', // TODO translate
   'quicklog.open': 'Log the week', // TODO translate
+  'quicklog.goals': 'Which goals did this work on?', // TODO review
+  'quicklog.goalsHint': 'GABAY suggests goals from what you wrote. Tick the ones that fit.', // TODO review
+  'quicklog.goalN': 'Goal {number}', // TODO review
+  'quicklog.goalSaved': 'Saved', // TODO review
+  'quicklog.ofTotal': 'of {total}', // TODO review
+  'quicklog.outOf': 'Out of', // TODO review
+  'quicklog.more': 'One more', // TODO review
+  'quicklog.less': 'One less', // TODO review
+  'quicklog.byCount': 'Count correct', // TODO review
+  'quicklog.byPercent': 'Enter a percent', // TODO review
+  'quicklog.value': 'Result', // TODO review
+  'quicklog.rating': 'Rating from 1 to 4', // TODO review
+  'quicklog.notYet': 'Not yet', // TODO review
+  'quicklog.alone': 'Did it alone', // TODO review
+  'quicklog.sameAsLast': 'Same as last week', // TODO review
+  'quicklog.copied': 'Copied from “{title}”.', // TODO review
+  'quicklog.today': 'today', // TODO review
+  'quicklog.change': 'Change', // TODO review
+  'quicklog.changeLearner': 'Choose another learner', // TODO review
+  'quicklog.draftKept': 'Draft kept', // TODO review
+  'quicklog.offline': 'No signal? What you typed stays on this device until it is saved.', // TODO review
+  'quicklog.restored': 'We kept what you typed last time.', // TODO review
+  'quicklog.restoredPart': 'Part of this log is already saved. Press “Save log” to finish it.', // TODO review
+  'quicklog.startOver': 'Start over', // TODO review
+  'quicklog.partSaved': 'Already saved: {goals}.', // TODO review
+  'quicklog.err.title': 'Write what you did.', // TODO review
+  'quicklog.err.goals': 'Tick at least one goal.', // TODO review
+  'quicklog.err.empty': 'Enter the result for this goal.', // TODO review
+  'quicklog.err.total': 'Enter a total from 1 to {max}.', // TODO review
+  'quicklog.err.over': 'This cannot be more than {total}.', // TODO review
+  'quicklog.err.range': 'Enter a number from {min} to {max}.', // TODO review
+  'quicklog.err.rangeAbove': 'Enter a number above {min}, up to {max}.', // TODO review
+  'quicklog.err.whole': 'Enter a whole number.', // TODO review
 
   'nav.schoolYear': 'School year', // TODO translate
   'nav.health': 'System health', // TODO translate

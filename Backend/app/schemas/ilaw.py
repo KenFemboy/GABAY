@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field
 
@@ -106,3 +106,19 @@ class ActiveIep(BaseModel):
 
 class GoalChoice(BaseModel):
     iep_goal_id: int
+
+
+class SuggestPreview(BaseModel):
+    title: Annotated[str, Field(max_length=150)] = ""
+    description: Description
+
+
+class PreviewGoal(BaseModel):
+    iep_goal_id: int
+    strength: Literal["strong", "possible"]
+
+
+class PreviewResult(BaseModel):
+    # available=False: suggestions cannot run right now; every goal can still be picked by hand.
+    available: bool
+    goals: list[PreviewGoal]

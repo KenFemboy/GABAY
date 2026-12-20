@@ -21,10 +21,13 @@ from app.schemas.ilaw import (
     GoalChoice,
     GoalRef,
     LinkRead,
+    PreviewGoal,
+    PreviewResult,
+    SuggestPreview,
 )
 from app.services import audit, ilaw_service, learner_service
 from app.services import ilaw_alignment_service as alignment
-from app.services.embedding_service import Embedder, get_embedder
+from app.services.embedding_service import Embedder, EmbeddingUnavailable, get_embedder
 
 router = APIRouter(prefix="/api", tags=["ilaw"])
 
@@ -115,6 +118,23 @@ def create_entry(
                  {"activity_date": entry.activity_date.isoformat(), "iep_id": entry.iep_id,
                   **_suggestion_details(entry, error)})
     return _read(entry, error)
+
+
+@router.post("/learners/{learner_id}/ilaw/suggest-preview", response_model=PreviewResult)
+def suggest_preview(
+    learner_id: int,
+    payload: SuggestPreview,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_assessment_writers),
+    embedder: Embedder = Depends(get_embedder),
+) -> PreviewResult:
+    """Goals that fit what the teacher is typing, before anything is saved. Read-only: no score leaves the server."""
+    learner = learner_service.get_visible_learner(db, learner_id, user)
+    try:
+        picked = alignment.preview(db, learner, payload.title, payload.description, embedder)
+    except EmbeddingUnavailable:
+        return PreviewResult(available=False, goals=[])
+    return PreviewResult(available=True, goals=[PreviewGoal(iep_goal_id=i, strength=s) for i, s in picked])
 
 
 @router.get("/ilaw/{entry_id}", response_model=EntryRead)

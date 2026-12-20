@@ -39,6 +39,11 @@ export default function Routes() {
       </Route>
 
       <Route element={<ProtectedRoute />}>
+        {/* One task, no sidebar (FocusLayout). */}
+        <Route element={<ProtectedRoute roles={LEARNER_READER_ROLES} />}>
+          <Route element={<QuickLogPage />} path="/learners/:learnerId/log" />
+        </Route>
+
         <Route element={<AppShell />}>
           <Route element={<HomePage />} path="/dashboard" />
           <Route element={<ChangePasswordPage />} path="/account/password" />
@@ -47,7 +52,6 @@ export default function Routes() {
             <Route element={<LearnersPage />} path="/learners" />
             <Route element={<LearnerProfilePage />} path="/learners/:learnerId" />
             <Route element={<ReviewScreenPage />} path="/learners/:learnerId/assessments/:assessmentId/check" />
-            <Route element={<QuickLogPage />} path="/learners/:learnerId/log" />
             <Route element={<RedirectToCheck />} path="/learners/:learnerId/assessments/:assessmentId/review" />
             <Route element={<RedirectToCheck />} path="/learners/:learnerId/assessments/:assessmentId/analysis" />
             <Route element={<GoalRecommendationsPage />} path="/learners/:learnerId/goals" />

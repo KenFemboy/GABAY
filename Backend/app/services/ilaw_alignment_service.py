@@ -52,7 +52,11 @@ def active_iep(db: Session, learner: Learner) -> Iep | None:
 
 
 def entry_text(entry: IlawEntry) -> str:
-    return f"{entry.title.strip()}. {entry.description.strip()}"
+    return activity_text(entry.title, entry.description)
+
+
+def activity_text(title: str, description: str) -> str:
+    return f"{title.strip()}. {description.strip()}"
 
 
 def goal_text(goal: IepGoal) -> str:
@@ -85,6 +89,32 @@ def _move_to_active(db: Session, entry: IlawEntry, learner: Learner) -> Iep:
     return iep
 
 
+def _ranked(embedder: Embedder, text: str, goals: list[IepGoal], top_k: int, min_score: float) -> list[tuple[IepGoal, float]]:
+    """The goals closest to the activity text, best first. Used by the saved suggestions and the preview."""
+    vectors = check_dims(embedder.embed([text] + [goal_text(g) for g in goals]))
+    scores = vectors[1:] @ vectors[0]
+    order = sorted(range(len(goals)), key=lambda i: (-float(scores[i]), goals[i].position))
+    return [(goals[i], float(scores[i])) for i in order if scores[i] >= min_score][:top_k]
+
+
+def preview(db: Session, learner: Learner, title: str, description: str, embedder: Embedder) -> list[tuple[int, str]]:
+    """(iep_goal_id, "strong" | "possible") for text that is not saved yet. Writes nothing.
+
+    Same scoring as ``suggest``. "Strong" uses the rule of goal matching: the best goal, and only
+    when it scores at least MATCH_STRONG_SCORE.
+    """
+    settings = get_settings()
+    iep = active_iep(db, learner)
+    if iep is None:
+        raise conflict("no_active_iep", "The learner has no finalized IEP. Finalize the IEP first.")
+    if not iep.goals:
+        return []
+    text = activity_text(title, description) if title.strip() else description.strip()
+    picked = _ranked(embedder, text, list(iep.goals), settings.ilaw_top_k, settings.ilaw_min_score)
+    return [(goal.id, "strong" if rank == 0 and score >= settings.match_strong_score else "possible")
+            for rank, (goal, score) in enumerate(picked)]
+
+
 def suggest(
     db: Session,
     entry: IlawEntry,
@@ -104,10 +134,7 @@ def suggest(
         db.commit()
         return list(entry.alignments)
 
-    vectors = check_dims(embedder.embed([entry_text(entry)] + [goal_text(g) for g in goals]))
-    scores = vectors[1:] @ vectors[0]
-    order = sorted(range(len(goals)), key=lambda i: (-float(scores[i]), goals[i].position))
-    picked = [(goals[i], float(scores[i])) for i in order if scores[i] >= min_score][:top_k]
+    picked = _ranked(embedder, entry_text(entry), goals, top_k, min_score)
     picked_ids = {g.id for g, _ in picked}
     version = model_version(embedder.model)
 

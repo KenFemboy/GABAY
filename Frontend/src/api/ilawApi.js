@@ -4,6 +4,7 @@ import client from './client'
 export const getActiveIep = (learnerId) => client.get(`/learners/${learnerId}/ilaw/active-iep`)
 /** params: { from?, to?, goal?, offset?, limit? } */
 export const listEntries = (learnerId, params = {}) => client.get(`/learners/${learnerId}/ilaw`, { params })
+export const getEntry = (entryId) => client.get(`/ilaw/${entryId}`)
 export const createEntry = (learnerId, data) => client.post(`/learners/${learnerId}/ilaw`, data)
 export const updateEntry = (entryId, data) => client.patch(`/ilaw/${entryId}`, data)
 export const deleteEntry = (entryId) => client.delete(`/ilaw/${entryId}`)
@@ -13,5 +14,5 @@ export const confirmLink = (linkId) => client.post(`/ilaw-links/${linkId}/confir
 export const rejectLink = (linkId) => client.post(`/ilaw-links/${linkId}/reject`)
 export const resetLink = (linkId) => client.post(`/ilaw-links/${linkId}/reset`)
 export const changeLink = (linkId, iepGoalId) => client.post(`/ilaw-links/${linkId}/change`, { iep_goal_id: iepGoalId })
-/** Stage 16 quick log: one call creates the activity, links the goal and adds the progress record. */
-export const quickLog = (learnerId, data) => client.post(`/learners/${learnerId}/quick-log`, data)
+/** Goals that fit text that is not saved yet: { available, goals: [{ iep_goal_id, strength: 'strong' | 'possible' }] } */
+export const suggestPreview = (learnerId, data) => client.post(`/learners/${learnerId}/ilaw/suggest-preview`, data)

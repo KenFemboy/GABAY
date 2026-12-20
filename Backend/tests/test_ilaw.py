@@ -267,3 +267,63 @@ def test_ilaw_permissions(client, coord_headers, active, make_user, login):
     assert client.get(f"/api/learners/{learner['id']}/ilaw").status_code == 401
 
     assert client.delete(f"/api/ilaw/{entry.json()['id']}", headers=assigned).status_code == 204
+
+
+# --- Suggestions before saving (quick log) ------------------------------------------------
+
+
+def preview(client, headers, learner_id, title=MATH, description=MATH_TEXT):
+    return client.post(f"/api/learners/{learner_id}/ilaw/suggest-preview", headers=headers,
+                       json={"title": title, "description": description})
+
+
+def test_preview_matches_the_saved_suggestions_and_saves_nothing(client, coord_headers, active, db_session, monkeypatch):
+    learner, iep = active()
+    response = preview(client, coord_headers, learner["id"])
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["available"] is True
+    assert body["goals"][0]["iep_goal_id"] == goal_by_domain(iep, "mathematics")["id"]
+    assert all(set(g) == {"iep_goal_id", "strength"} for g in body["goals"])  # never a score
+    assert db_session.scalar(select(func.count(IlawEntry.id))) == 0
+    assert db_session.scalar(select(func.count(IlawAlignment.id))) == 0
+
+    saved = log(client, coord_headers, learner["id"]).json()["alignments"]
+    assert [g["iep_goal_id"] for g in body["goals"]] == [a["iep_goal_id"] for a in sorted(saved, key=lambda a: a["rank"])]
+
+    # "Strong" = the best goal, and only above MATCH_STRONG_SCORE (the rule of goal matching).
+    best = max(a["score"] for a in saved)
+    monkeypatch.setattr(get_settings(), "match_strong_score", best - 0.01)
+    assert [g["strength"] for g in preview(client, coord_headers, learner["id"]).json()["goals"]][:1] == ["strong"]
+    assert [g["strength"] for g in preview(client, coord_headers, learner["id"]).json()["goals"]].count("strong") == 1
+    monkeypatch.setattr(get_settings(), "match_strong_score", min(best + 0.01, 1.0))
+    assert "strong" not in [g["strength"] for g in preview(client, coord_headers, learner["id"]).json()["goals"]]
+
+
+def test_preview_when_the_model_is_unavailable(client, coord_headers, active):
+    learner, _ = active()
+
+    class Broken:
+        model = "broken"
+
+        def embed(self, texts):
+            raise embedding_service.EmbeddingUnavailable("offline")
+
+    fake = app.dependency_overrides[get_embedder]
+    app.dependency_overrides[get_embedder] = lambda: Broken()
+    try:
+        response = preview(client, coord_headers, learner["id"])
+    finally:
+        app.dependency_overrides[get_embedder] = fake
+    assert response.status_code == 200 and response.json() == {"available": False, "goals": []}
+
+
+def test_preview_permissions_and_rules(client, coord_headers, active, prepared, make_user, login):
+    learner, _ = active()
+    assert preview(client, login(make_user(Role.TEACHER)), learner["id"]).status_code == 404  # not assigned
+    assert preview(client, login(make_user(Role.SCHOOL_HEAD)), learner["id"]).status_code == 403  # read-only role
+    assert preview(client, coord_headers, learner["id"], description="  ").status_code == 422
+    assert preview(client, coord_headers, learner["id"], title="").status_code == 200
+    no_iep, _, _ = prepared(code="PREV-2")
+    response = preview(client, coord_headers, no_iep["id"])
+    assert response.status_code == 409 and response.json()["error"]["code"] == "no_active_iep"
