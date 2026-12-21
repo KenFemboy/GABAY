@@ -48,7 +48,8 @@ export default function Sidebar({ user, apiStatus, onSignOut }) {
         </div>
       </div>
 
-      <div className={`${open ? 'flex' : 'hidden'} flex-1 flex-col gap-4 px-4 pb-4 md:flex md:px-5 md:pb-6`} id="main-nav">
+      {/* On a short window the column scrolls, so Sign out stays reachable below Notifications and Help. */}
+      <div className={`${open ? 'flex' : 'hidden'} flex-1 flex-col gap-4 px-4 pb-4 md:flex md:min-h-0 md:overflow-y-auto md:px-5 md:pb-6`} id="main-nav">
         <nav aria-label="Main">
           <ul className="space-y-1">
             {items.map(({ to, labelKey, icon: Icon }) => (

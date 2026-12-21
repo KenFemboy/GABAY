@@ -37,7 +37,7 @@ export default function AddReportPage() {
           <AssessmentForm
             learnerId={learner.id}
             onCancel={() => navigate(reports)}
-            onSaved={() => navigate(reports, { state: { message: t('reports.reading') } })}
+            onSaved={() => navigate(reports, { state: { message: t('reports.reading'), reading: true } })}
           />
         </Card>
         <aside className="rounded-card border border-line bg-primary-wash p-5 text-sm text-body2 lg:w-72 lg:shrink-0">

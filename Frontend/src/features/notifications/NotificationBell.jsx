@@ -26,7 +26,7 @@ export default function NotificationBell({ compact = false, className = '' }) {
         type="button"
       >
         <Bell aria-hidden="true" className="h-5 w-5" />
-        {count && <span className="rounded-full bg-primary px-2 py-0.5 text-sm font-semibold text-white">{count}</span>}
+        {count && <span className="whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-sm font-semibold text-white">{count}</span>}
       </button>
     )
   }
@@ -40,7 +40,7 @@ export default function NotificationBell({ compact = false, className = '' }) {
     >
       <Bell aria-hidden="true" className="h-5 w-5 shrink-0" />
       <span className="flex-1 text-left">{t('notify.title')}</span>
-      {count && <span className="rounded-full bg-primary px-2 py-0.5 text-sm font-semibold text-white">{count}</span>}
+      {count && <span className="whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-sm font-semibold text-white">{count}</span>}
     </button>
   )
 }

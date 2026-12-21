@@ -191,7 +191,7 @@ function LearnerProfile({ learnerId }) {
         </div>
         <div className="px-6" role="tabpanel">
           {activeTab === 'assessments' ? (
-            <AssessmentsTab learner={learner} onChanged={reloadSummary} />
+            <AssessmentsTab learner={learner} onChanged={reloadSummary} reading={Boolean(location.state?.reading)} />
           ) : activeTab === 'iep' ? (
             <IepTab learner={learner} onChanged={reloadSummary} />
           ) : activeTab === 'ilaw' ? (

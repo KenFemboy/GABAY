@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { deleteDocument, getDocumentUrl, listAssessments, processAssessment } from '../../api/assessmentApi'
@@ -145,7 +145,11 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
   )
 }
 
-export default function AssessmentsTab({ learner, onChanged }) {
+/**
+ * `reading`: a report was just saved (Add a report). If GABAY read it before this list loaded,
+ * the list still says it is ready, and onChanged refreshes the step tracker.
+ */
+export default function AssessmentsTab({ learner, onChanged, reading = false }) {
   const { user } = useAuth()
   const { t } = useT()
   const canWrite = REPORT_UPLOADER_ROLES.includes(user.role)
@@ -157,6 +161,7 @@ export default function AssessmentsTab({ learner, onChanged }) {
   const [expandedId, setExpandedId] = useState(null)
   const [message, setMessage] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const waitingForReading = useRef(reading)
 
   useEffect(() => {
     let active = true
@@ -165,10 +170,18 @@ export default function AssessmentsTab({ learner, onChanged }) {
         if (!active) return
         setData(result)
         setLoadState({ loading: false, error: null })
+        if (waitingForReading.current) {
+          waitingForReading.current = false
+          // Still processing: the polling below says when it is done.
+          if (!result.items.some((a) => a.processing_status === 'processing')) {
+            setMessage(t('reports.ready'))
+            onChanged?.()
+          }
+        }
       })
       .catch((err) => { if (active) setLoadState({ loading: false, error: getErrorMessage(err) }) })
     return () => { active = false }
-  }, [learner.id, reloadKey])
+  }, [learner.id, reloadKey, onChanged, t])
 
   // While any document is being processed, poll until the worker finishes it.
   const anyProcessing = data.items.some((a) => a.processing_status === 'processing')
