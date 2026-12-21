@@ -875,6 +875,11 @@ Behaviour to know
 - A page the role can't open, or whose data the server refuses, sends the user home with "You
   don't have access to that page." A learner a Teacher is not assigned to still shows "Learner
   not found", so the page does not tell whether that learner exists.
+- Clicked through in Chromium on 2026-12-21 with fictional data on a throwaway database: the
+  pages of the four roles at 1280x720, 768 and 390 px (no sideways scrolling, no console
+  errors, Sign out reachable), the bell, Help, sign-out with an unsaved log, the one-time
+  password and first sign-in, the evaluation DOCX, two tabs, and the no-access message. Not
+  checked: other browsers, screen readers, and the Filipino text.
 
 
 -------------------------------------------------------------------------------
