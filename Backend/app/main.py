@@ -90,6 +90,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # The website reads the file name of IEP and evaluation downloads from this header.
+    expose_headers=["Content-Disposition"],
 )
 
 

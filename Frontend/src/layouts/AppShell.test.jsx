@@ -171,3 +171,15 @@ describe('AppShell sign-out with unsaved logs', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 })
+
+describe('AppShell panels', () => {
+  it('opens Help outside the sidebar, so the page cannot cover it', async () => {
+    const user = userEvent.setup()
+    show()
+    await user.click(screen.getByRole('button', { name: 'Help' }))
+    const panel = screen.getByRole('dialog', { name: 'Help' })
+    expect(panel.closest('aside')).toBeNull()
+    await user.click(within(panel).getByRole('button', { name: 'Close help' }))
+    expect(screen.queryByRole('dialog', { name: 'Help' })).not.toBeInTheDocument()
+  })
+})

@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
+import { createPortal } from 'react-dom'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
 
@@ -7,6 +8,8 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  * A panel that slides in from the right (notifications, help). Focus starts on the title and
  * goes back to the button that opened it; Tab stays inside; Esc, the close button and the
  * backdrop close it. `actions` sit next to the close button.
+ * Rendered in document.body: opened from the sidebar, which is sticky on wide screens (its own
+ * stacking context), the page's search box would otherwise cover the panel's close button.
  */
 export default function SidePanel({ title, closeLabel, onClose, actions, children }) {
   const id = useId()
@@ -39,7 +42,7 @@ export default function SidePanel({ title, closeLabel, onClose, actions, childre
     }
   }
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end bg-ink/40" onClick={onClose} onKeyDown={onKeyDown}>
       <section
         aria-labelledby={`${id}-title`}
@@ -65,6 +68,7 @@ export default function SidePanel({ title, closeLabel, onClose, actions, childre
         </header>
         <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-5">{children}</div>
       </section>
-    </div>
+    </div>,
+    document.body,
   )
 }

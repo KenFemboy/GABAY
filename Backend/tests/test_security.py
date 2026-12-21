@@ -358,6 +358,9 @@ def test_cors_only_allows_the_frontend_origin(client):
     assert evil.headers.get("access-control-allow-origin") is None
     simple = client.get("/api/health", headers={"Origin": "https://evil.example"})
     assert simple.headers.get("access-control-allow-origin") is None
+    # Downloads keep the server's file name (Evaluation_<code>_<year>.docx) on a website at another origin.
+    own = client.get("/api/health", headers={"Origin": allowed})
+    assert own.headers.get("access-control-expose-headers") == "Content-Disposition"
 
 
 # --- Sign-in throttling ---------------------------------------------------------------------------------------
