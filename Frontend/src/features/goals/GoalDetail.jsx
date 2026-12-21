@@ -108,7 +108,8 @@ export default function GoalDetail({ goalId, taxonomy, canManage, startEditing =
           {goal && !editing && (
             <>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                <span>Created by {goal.created_by_name}</span>
+                <span>{t('goals.writtenBy', { name: goal.created_by_name })}</span>
+                {goal.reviewed_by_name && <span>· {t('goals.activatedBy', { name: goal.reviewed_by_name })}</span>}
                 {goal.in_use && <span className="rounded-full bg-primary-tint px-2 py-0.5 text-primary-dark">In use</span>}
                 {goal.status === 'active' && (
                   <span className={`rounded-full px-2 py-0.5 ${goal.indexed ? 'bg-primary-tint text-primary' : 'bg-amber-tint text-amber-text'}`}>
@@ -121,8 +122,8 @@ export default function GoalDetail({ goalId, taxonomy, canManage, startEditing =
                   {goal.status !== 'archived' && (
                     <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={busy} onClick={() => setEditing(true)} type="button">Edit</button>
                   )}
-                  {goal.status !== 'active' && (
-                    <button className={`${primaryButtonClass} px-3 py-1 text-sm`} disabled={busy} onClick={() => act(() => activateGoal(goalId), 'Goal activated.')} type="button">Activate</button>
+                  {goal.status !== 'active' && goal.can_activate && (
+                    <button className={`${primaryButtonClass} px-3 py-1 text-sm`} disabled={busy} onClick={() => act(() => activateGoal(goalId), t('goals.activated', { code: goal.code }))} type="button">{t('goals.activate')}</button>
                   )}
                   {goal.status !== 'archived' && (
                     <button className={`${secondaryButtonClass} px-3 py-1 text-sm`} disabled={busy} onClick={() => act(() => archiveGoal(goalId), 'Goal archived.')} type="button">Archive</button>
@@ -132,6 +133,7 @@ export default function GoalDetail({ goalId, taxonomy, canManage, startEditing =
                   )}
                 </div>
               )}
+              {canManage && goal.status !== 'active' && !goal.can_activate && <p className="text-sm text-muted">{t('goals.otherActivates')}</p>}
               <HistoryPanel entityId={goal.id} entityType="goal" title="Goal history" />
               <div className="space-y-2">
                 {goal.versions.map((v) => <VersionBlock current={v.id === goal.current_version.id} key={v.id} version={v} />)}

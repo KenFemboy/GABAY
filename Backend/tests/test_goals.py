@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 
 from app.core.config import get_settings
 from app.main import app
+from app.models.audit import AuditLog
 from app.models.goal import Goal, GoalDomain, GoalEmbedding, GoalSkill, GoalVersion
 from app.models.user import Role
 from app.scripts.seed_goal_bank import load_seed, seed
@@ -48,6 +49,12 @@ def embedder(client):
 
 @pytest.fixture
 def coord_headers(login, make_user):
+    return login(make_user(Role.SNED_COORDINATOR))
+
+
+@pytest.fixture
+def reviewer_headers(login, make_user):
+    """A second Coordinator: the one who wrote a goal can't activate it (GOAL_REVIEW_SECOND_PERSON)."""
     return login(make_user(Role.SNED_COORDINATOR))
 
 
@@ -124,10 +131,10 @@ def test_goal_validation(client, coord_headers, taxonomy, embedder):
         assert r.status_code == 422, field
 
 
-def test_readers_see_only_active_goals(client, coord_headers, taxonomy, make_user, login, embedder):
+def test_readers_see_only_active_goals(client, coord_headers, reviewer_headers, taxonomy, make_user, login, embedder):
     draft = create(client, coord_headers, taxonomy)
     active = create(client, coord_headers, taxonomy, statement="Given a Grade 1 passage, the learner will read 40 words per minute.")
-    activate(client, coord_headers, active["id"])
+    activate(client, reviewer_headers, active["id"])
 
     for role in (Role.TEACHER, Role.SCHOOL_HEAD):
         headers = login(make_user(role))
@@ -169,25 +176,88 @@ def test_goal_filters(client, coord_headers, taxonomy, embedder):
 # --- Status ----------------------------------------------------------------------
 
 
-def test_status_flow_and_delete(client, coord_headers, taxonomy, embedder, db_session):
+def test_status_flow_and_delete(client, coord_headers, reviewer_headers, taxonomy, embedder, db_session):
     goal = create(client, coord_headers, taxonomy)
     gid = goal["id"]
-    assert activate(client, coord_headers, gid)["status"] == "active"
+    assert activate(client, reviewer_headers, gid)["status"] == "active"
     assert client.delete(f"/api/goals/{gid}", headers=coord_headers).status_code == 409  # not a draft
     assert client.post(f"/api/goals/{gid}/archive", headers=coord_headers).json()["status"] == "archived"
     edit = client.patch(f"/api/goals/{gid}", headers=coord_headers, json={"target_value": 90})
     assert edit.status_code == 409 and edit.json()["error"]["code"] == "goal_archived"
-    assert activate(client, coord_headers, gid)["status"] == "active"
+    assert activate(client, reviewer_headers, gid)["status"] == "active"
 
     draft = create(client, coord_headers, taxonomy)
     assert client.delete(f"/api/goals/{draft['id']}", headers=coord_headers).status_code == 204
     assert db_session.get(Goal, draft["id"]) is None
 
 
-def test_activation_requires_active_taxonomy(client, coord_headers, taxonomy, embedder):
+def test_the_writer_cannot_activate_their_own_goal(client, coord_headers, reviewer_headers, taxonomy, embedder, db_session):
+    goal = create(client, coord_headers, taxonomy)
+    assert goal["can_activate"] is False and goal["reviewed_by_name"] is None
+    refused = client.post(f"/api/goals/{goal['id']}/activate", headers=coord_headers)
+    assert refused.status_code == 403
+    assert refused.json()["error"] == {**refused.json()["error"], "code": "second_person_required",
+                                       "message": "Ask another Coordinator to review this goal."}
+    assert db_session.get(Goal, goal["id"]).status == "draft"
+
+    # The list tells each Coordinator whether they may activate it; other readers never can.
+    def listed(headers):
+        return next(g for g in client.get("/api/goals", headers=headers, params={"status": "draft"}).json()["items"]
+                    if g["id"] == goal["id"])
+    mine, theirs = listed(coord_headers), listed(reviewer_headers)
+    assert (mine["can_activate"], theirs["can_activate"]) == (False, True)
+    assert mine["created_by_name"].startswith("Test sned_coordinator")
+
+    done = activate(client, reviewer_headers, goal["id"])
+    assert done["status"] == "active" and done["can_activate"] is False
+    assert done["reviewed_by_name"] and done["reviewed_by_name"] != done["created_by_name"] and done["reviewed_at"]
+
+    # Archived and activated again: still not by the person who wrote it.
+    client.post(f"/api/goals/{goal['id']}/archive", headers=coord_headers)
+    assert client.post(f"/api/goals/{goal['id']}/activate", headers=coord_headers).status_code == 403
+    # The reviewer may correct the wording of a draft and still activate it.
+    other = create(client, coord_headers, taxonomy, statement="Given picture cards, the learner will name 8 of 10 objects.")
+    reworded = client.patch(f"/api/goals/{other['id']}", headers=reviewer_headers,
+                            json={"statement": "Given picture cards, the learner will name 9 of 10 objects."})
+    assert reworded.status_code == 200
+    assert activate(client, reviewer_headers, other["id"])["status"] == "active"
+
+
+def test_one_coordinator_school_can_turn_the_second_check_off(client, coord_headers, taxonomy, embedder, make_user, login,
+                                                              db_session):
+    goal = create(client, coord_headers, taxonomy)
+    teacher, admin = login(make_user(Role.TEACHER)), login(make_user(Role.SYSTEM_ADMIN))
+    assert client.get("/api/settings", headers=teacher).json() == {"goal_review_second_person": True}
+    assert client.patch("/api/settings", headers=coord_headers, json={"goal_review_second_person": False}).status_code == 403
+    assert client.patch("/api/settings", headers=teacher, json={"goal_review_second_person": False}).status_code == 403
+
+    r = client.patch("/api/settings", headers=admin, json={"goal_review_second_person": False})
+    assert r.status_code == 200 and r.json() == {"goal_review_second_person": False}
+    entry = db_session.scalars(select(AuditLog).where(AuditLog.action == "settings.update")).one()
+    assert entry.category == "admin" and entry.details == {"goal_review_second_person": {"from": True, "to": False}}
+    # Saving the same value again changes nothing and logs nothing.
+    client.patch("/api/settings", headers=admin, json={"goal_review_second_person": False})
+    assert db_session.scalar(select(func.count()).select_from(AuditLog).where(AuditLog.action == "settings.update")) == 1
+
+    assert client.get(f"/api/goals/{goal['id']}", headers=coord_headers).json()["can_activate"] is True
+    assert activate(client, coord_headers, goal["id"])["reviewed_by_name"] == client.get(
+        "/api/auth/me", headers=coord_headers).json()["name"]
+
+    client.patch("/api/settings", headers=admin, json={"goal_review_second_person": True})
+    assert client.get("/api/settings", headers=coord_headers).json() == {"goal_review_second_person": True}
+
+
+def test_second_check_default_comes_from_the_environment(client, coord_headers, taxonomy, embedder, monkeypatch):
+    monkeypatch.setattr(get_settings(), "goal_review_second_person", False)
+    goal = create(client, coord_headers, taxonomy)
+    assert client.get("/api/settings", headers=coord_headers).json() == {"goal_review_second_person": False}
+    assert activate(client, coord_headers, goal["id"])["status"] == "active"
+
+
+def test_activation_requires_active_taxonomy(client, coord_headers, reviewer_headers, taxonomy, embedder):
     goal = create(client, coord_headers, taxonomy)
     client.patch(f"/api/goal-taxonomy/skills/{taxonomy['decoding'].id}", headers=coord_headers, json={"is_active": False})
-    response = client.post(f"/api/goals/{goal['id']}/activate", headers=coord_headers)
+    response = client.post(f"/api/goals/{goal['id']}/activate", headers=reviewer_headers)
     assert response.status_code == 422 and response.json()["error"]["code"] == "inactive_taxonomy"
 
 
@@ -207,9 +277,9 @@ def test_edit_unused_goal_in_place(client, coord_headers, taxonomy, embedder):
     assert again["new_version"] is False
 
 
-def test_edit_used_goal_creates_new_version(client, coord_headers, taxonomy, embedder, db_session):
+def test_edit_used_goal_creates_new_version(client, coord_headers, reviewer_headers, taxonomy, embedder, db_session):
     goal = create(client, coord_headers, taxonomy)
-    activate(client, coord_headers, goal["id"])
+    activate(client, reviewer_headers, goal["id"])
     v1_id = goal["current_version"]["id"]
     goal_service.record_goal_usage(db_session, v1_id, "iep_goal", 7)
     goal_service.record_goal_usage(db_session, v1_id, "iep_goal", 7)  # idempotent
@@ -280,13 +350,13 @@ def test_taxonomy_management(client, coord_headers, taxonomy, make_user, login, 
 # --- Embeddings --------------------------------------------------------------------
 
 
-def test_reindex_is_idempotent_and_tracks_changes(client, coord_headers, taxonomy, embedder, db_session):
+def test_reindex_is_idempotent_and_tracks_changes(client, coord_headers, reviewer_headers, taxonomy, embedder, db_session):
     a = create(client, coord_headers, taxonomy)
     b = create(client, coord_headers, taxonomy, domain_id=taxonomy["math"].id, skill_id=taxonomy["subtraction"].id,
                statement="Given counters, the learner will solve subtraction problems with 80% accuracy.")
     draft = create(client, coord_headers, taxonomy)
-    activate(client, coord_headers, a["id"])
-    activate(client, coord_headers, b["id"])
+    activate(client, reviewer_headers, a["id"])
+    activate(client, reviewer_headers, b["id"])
 
     status = client.get("/api/goals/index-status", headers=coord_headers).json()
     assert status == {"model": "fake-bow-384", "active_goals": 2, "indexed": 0, "missing_or_stale": 2}
@@ -317,9 +387,9 @@ def test_reindex_is_idempotent_and_tracks_changes(client, coord_headers, taxonom
     assert draft["current_version"]["id"] not in ids
 
 
-def test_new_version_replaces_old_vector(client, coord_headers, taxonomy, embedder, db_session):
+def test_new_version_replaces_old_vector(client, coord_headers, reviewer_headers, taxonomy, embedder, db_session):
     goal = create(client, coord_headers, taxonomy)
-    activate(client, coord_headers, goal["id"])
+    activate(client, reviewer_headers, goal["id"])
     client.post("/api/goals/reindex", headers=coord_headers)
     goal_service.record_goal_usage(db_session, goal["current_version"]["id"], "iep_goal", 3)
     db_session.commit()
@@ -331,14 +401,14 @@ def test_new_version_replaces_old_vector(client, coord_headers, taxonomy, embedd
     assert ids == [v2["goal"]["current_version"]["id"]]
 
 
-def test_semantic_search(client, coord_headers, taxonomy, embedder, make_user, login):
+def test_semantic_search(client, coord_headers, reviewer_headers, taxonomy, embedder, make_user, login):
     subtraction = create(client, coord_headers, taxonomy, domain_id=taxonomy["math"].id,
                          skill_id=taxonomy["subtraction"].id,
                          statement="Given counters, the learner will solve single-digit subtraction problems with 80% accuracy.")
     decoding = create(client, coord_headers, taxonomy)
     hidden = create(client, coord_headers, taxonomy, statement="Subtraction subtraction subtraction problems for drafts only.")
     for g in (subtraction, decoding):
-        activate(client, coord_headers, g["id"])
+        activate(client, reviewer_headers, g["id"])
     client.post("/api/goals/reindex", headers=coord_headers)
 
     teacher = login(make_user(Role.TEACHER))
@@ -350,7 +420,7 @@ def test_semantic_search(client, coord_headers, taxonomy, embedder, make_user, l
     assert client.get("/api/goals/search", headers=teacher, params={"q": "ab"}).status_code == 422
 
 
-def test_embedding_model_unavailable_returns_503(client, coord_headers, taxonomy):
+def test_embedding_model_unavailable_returns_503(client, coord_headers, reviewer_headers, taxonomy):
     class Broken:
         model = "broken"
 
@@ -360,16 +430,16 @@ def test_embedding_model_unavailable_returns_503(client, coord_headers, taxonomy
     app.dependency_overrides[get_embedder] = lambda: Broken()
     try:
         goal = create(client, coord_headers, taxonomy)
-        activate(client, coord_headers, goal["id"])
+        activate(client, reviewer_headers, goal["id"])
         r = client.post("/api/goals/reindex", headers=coord_headers)
         assert r.status_code == 503 and r.json()["error"]["code"] == "embeddings_unavailable"
     finally:
         app.dependency_overrides.pop(get_embedder, None)
 
 
-def test_reindex_if_needed_only_when_needed(db_session, client, coord_headers, taxonomy, embedder):
+def test_reindex_if_needed_only_when_needed(db_session, client, coord_headers, reviewer_headers, taxonomy, embedder):
     goal = create(client, coord_headers, taxonomy)
-    activate(client, coord_headers, goal["id"])
+    activate(client, reviewer_headers, goal["id"])
     assert embedding_service.reindex_if_needed(db_session, embedder)["created"] == 1
     calls = embedder.calls
     assert embedding_service.reindex_if_needed(db_session, embedder) is None

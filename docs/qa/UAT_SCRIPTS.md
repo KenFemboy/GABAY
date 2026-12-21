@@ -20,11 +20,12 @@ and starts the API against `gabay_qa` (commands printed by the script; also in
 |---|---|
 | System Administrator | qa.admin@example.test |
 | SNED Coordinator | qa.coordinator@example.test |
+| Second SNED Coordinator (activates goals the first one writes) | qa.coordinator2@example.test |
 | Teacher (odd-numbered learners: QA-0001, QA-0003, …) | qa.teacher1@example.test |
 | Teacher (even-numbered learners: QA-0002, QA-0004, …) | qa.teacher2@example.test |
+| School Head | qa.head@example.test |
 
 Every tenth learner (QA-0010, QA-0020, …) has no assigned teacher.
-| School Head | qa.head@example.test |
 
 **How to record:** for each step write **P** (pass) or **F** (fail) and a note. Every F gets a
 row in `DEFECT_LOG.md` with the scenario ID. A step is a pass only if the expected result
@@ -60,6 +61,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 | C-15 | **Analytics**: change grade and section; click a number. | Charts update; the drill-down list's total equals the number clicked. | | |
 | C-16 | **Goal bank**: **Write a goal** in its four parts and **Send for review**. Open another goal, edit it, archive a draft goal. | The new goal shows "Waiting for review" and is not suggested until activated. Changes saved; an edited goal used in an IEP gets a new version. | | |
 | C-24 | **Goal bank** → **Import from a spreadsheet** → **Download the template**. Open it in Excel, keep one example, add one row with a made-up area and one copy of an existing goal, save as CSV, then choose the file. **Import**, then confirm. | Every row is listed with its goal sentence; the made-up area says "Unknown area …" and the copy says "Already in the goal bank (…)", both **Left out**. Only the good rows are imported, under **Waiting for review**, with "N goals imported. They are waiting for review." The audit log has one entry for the import. | | |
+| C-25 | **Goal bank** → **Waiting for review**: open the goal you wrote in C-16. Then sign in as `qa.coordinator2` and open the same tab. | Each goal says "Written by …". On your own goal there is no **Activate**, only "Another Coordinator activates this goal." The second Coordinator sees **Activate**; after it, the goal is Active and its details say "Activated by QA Coordinator Lim". | | |
 | C-17 | **Audit log**: filter to your own actions today; open **Details** on one row; **Download CSV**. | Your actions from this session are listed; no passwords, document text or notes appear; the export is itself logged. | | |
 | C-18 | A learner profile → **History** tab. | Shows who opened, changed and approved records, across modules. | | |
 | C-20 | (After A-07 added the next school year.) **School year** → **Start the new school year**. Untick one learner, set another to repeat the grade, check a Grade 12 learner shows **Graduates**, tick **Keep the same teachers**, **Start**. | The summary counts match; the new year becomes current; a Teacher still sees their learners; last year's IEP is unchanged; the audit log shows one "rollover" row per learner. | | |
@@ -101,6 +103,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 | A-05 | Try to open `/learners`. | You land on Home with "You don't have access to that page.": the Admin manages accounts, not learner records. | | |
 | A-07 | **School year** → **+ Add a school year** (dates are filled in) → **Add**; then **Make current**. | The year shows as Current; the home card "Set up the school year" disappears; new learners default to that year. | | |
 | A-08 | **System health**. Stop the background worker, upload a report as the Coordinator, wait 5 minutes, **Check again**. | Every line is in plain words; "Background reading" turns red with "probably not running"; no passwords or keys are shown. Start the worker again: it turns green. | | |
+| A-09 | **School year** → **Checking new goals**: untick **A second Coordinator activates new goals**, read the question, **Turn it off**. Sign in as the Coordinator and open the Goal bank. Then tick it again. | The question explains when to do this. The Goal bank shows "Goals are activated without a second check…", and the Coordinator can activate their own goal. The audit log shows the change, with the old and new value. | | |
 | A-06 | Run a backup and a restore test (`docs/BACKUP_PROCEDURE.md` §2 and §4). | Backup files created; restore test prints `checksum OK` and `audit trigger = 2`. | | |
 
 ## E. Privacy and data protection (any role, with the DPO if possible)

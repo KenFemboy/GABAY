@@ -807,8 +807,12 @@ Privacy and accounts
 - A quick log that is not saved yet stays in the browser of that device, also after sign-out.
   It is kept per account, so another user does not see it on screen, but on a shared phone it
   is still stored there (learner activity notes, no password). Save or "Start over" clears it.
-- "A second person checks new goals" is advice only. One Coordinator can write and activate
-  the same goal.
+- New goals need a second Coordinator: whoever wrote a goal (or its current version) can't
+  activate it, also when it comes back from Archived. A reviewer may correct a draft's wording
+  and still activate it. Editing a goal that is already Active is not reviewed again. A school
+  with one Coordinator: the Administrator turns the check off on the School year page
+  (GOAL_REVIEW_SECOND_PERSON sets the default; the stored setting wins), and the Goal bank then
+  says goals are activated without a second check.
 - The Administrator sees learner names in the audit log, although the learner pages are closed
   to that role.
 - The open tabs of one browser share the session (BroadcastChannel); it ends when the last tab

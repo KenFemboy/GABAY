@@ -86,6 +86,10 @@ class Settings(BaseSettings):
     # The school's time zone: which calendar day a moment belongs to (audit date filters).
     school_timezone: str = Field(default="Asia/Manila", validation_alias="SCHOOL_TIMEZONE")
 
+    # Default of the school setting "a second Coordinator activates new goals" (an Administrator
+    # can change it on the School year page; the stored value then wins).
+    goal_review_second_person: bool = Field(default=True, validation_alias="GOAL_REVIEW_SECOND_PERSON")
+
     # Goal matching (Stage 8).
     match_min_score: float = Field(default=0.35, ge=0, le=1, validation_alias="MATCH_MIN_SCORE")
     # Stage 16: a suggestion is shown as "Strong match" when it is the best one for its need

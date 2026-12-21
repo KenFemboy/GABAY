@@ -329,6 +329,7 @@ const fil = {
   'help.topic.schoolYear.step.1': 'Add the next school year; its dates are filled in for you.', // TODO review
   'help.topic.schoolYear.step.2': 'Make it current when it starts.', // TODO review
   'help.topic.schoolYear.step.3': 'Start the new school year moves the learners to their next grade.', // TODO review
+  'help.topic.schoolYear.step.4': 'Checking new goals: the Administrator can let a school with one Coordinator activate its own goals.', // TODO review
   'help.topic.health.title': 'System health', // TODO review
   'help.topic.health.purpose': 'Whether the database, the reading of reports and the file storage work.', // TODO review
   'help.topic.health.step.1': 'Each line says OK, or what is missing.', // TODO review
@@ -526,6 +527,16 @@ const fil = {
   'sy.add': 'Add a school year', // TODO translate
   'sy.created': '{year} added.', // TODO translate
   'sy.rolloverTitle': 'Start the new school year', // TODO translate
+  'settings.goalReview.title': 'Checking new goals', // TODO review
+  'settings.goalReview.label': 'A second Coordinator activates new goals', // TODO review
+  'settings.goalReview.hint': 'The person who wrote a goal can\'t activate it. Turn this off only when the school has one Coordinator.', // TODO review
+  'settings.goalReview.isOn': 'A second Coordinator activates new goals: the person who wrote a goal can\'t activate it. The Administrator can change this.', // TODO review
+  'settings.goalReview.isOff': 'Goals are activated without a second check: the person who wrote a goal can activate it. The Administrator can change this.', // TODO review
+  'settings.goalReview.offTitle': 'Turn off the second check?', // TODO review
+  'settings.goalReview.offText': 'Coordinators will be able to activate the goals they wrote themselves. Do this only when the school has one Coordinator. The change is written to the audit log.', // TODO review
+  'settings.goalReview.offConfirm': 'Turn it off', // TODO review
+  'settings.goalReview.savedOn': 'Saved. A second Coordinator now activates new goals.', // TODO review
+  'settings.goalReview.savedOff': 'Saved. Goals are now activated without a second check.', // TODO review
   'sy.rolloverIntro': 'Move learners to the next school year and grade, and keep their teachers. Last year\'s IEPs and records stay as they are.', // TODO translate
   'sy.startRollover': 'Start the new school year', // TODO translate
   'sy.addFirst': 'Add the next school year first (Administrator).', // TODO translate
@@ -600,6 +611,13 @@ const fil = {
   'health.backup': 'Backups are not checked here: follow docs/BACKUP_PROCEDURE.md.', // TODO translate
 
   'goals.new': 'Write a goal', // TODO review
+  'goals.writtenBy': 'Written by {name}', // TODO review
+  'goals.activatedBy': 'Activated by {name}', // TODO review
+  'goals.otherActivates': 'Another Coordinator activates this goal.', // TODO review
+  'goals.activate': 'Activate', // TODO review
+  'goals.activateOf': 'Activate goal {code}', // TODO review
+  'goals.activated': 'Goal {code} activated. GABAY can suggest it now.', // TODO review
+  'goals.noSecondCheck': 'Goals are activated without a second check: the Administrator turned it off on the School year page.', // TODO review
   'goals.import.open': 'Import from a spreadsheet', // TODO review
   'goals.import.title': 'Import goals from a spreadsheet', // TODO review
   'goals.import.subtitle': 'Goal bank', // TODO review
@@ -1006,6 +1024,7 @@ const fil = {
   'audit.say.evaluation.download': '{who} downloaded the year-end evaluation of {learner}', // TODO review
   'audit.say.goal.create': '{who} added a goal to the goal bank', // TODO review
   'audit.say.goal.import': '{who} imported goals into the goal bank from a spreadsheet', // TODO review
+  'audit.say.settings.update': '{who} changed the school settings', // TODO review
   'audit.say.goal.update': '{who} changed a goal in the goal bank', // TODO review
   'audit.say.goal.activate': '{who} activated a goal in the goal bank', // TODO review
   'audit.say.goal.archive': '{who} archived a goal in the goal bank', // TODO review

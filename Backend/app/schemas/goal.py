@@ -116,6 +116,9 @@ class GoalRead(BaseModel):
     updated_at: datetime
     current_version: GoalVersionRead
     in_use: bool = False
+    reviewed_by_name: str | None = None  # who last activated it
+    reviewed_at: datetime | None = None
+    can_activate: bool = False  # for this reader: a Coordinator who did not write it (second-person review)
 
 
 class GoalDetail(GoalRead):

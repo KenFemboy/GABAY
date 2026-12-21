@@ -28,7 +28,7 @@ export const HELP_TOPICS = [
   { key: 'analytics', paths: ['/analytics', '/analytics/drilldown'], steps: 2, roles: READERS },
   { key: 'users', paths: ['/admin/users'], steps: 3, roles: [ADMIN] },
   { key: 'audit', paths: ['/admin/audit'], steps: 3, roles: [ADMIN, COORD] },
-  { key: 'schoolYear', paths: ['/admin/school-year', '/admin/school-year/rollover'], steps: 3, roles: [ADMIN, COORD] },
+  { key: 'schoolYear', paths: ['/admin/school-year', '/admin/school-year/rollover'], steps: 4, roles: [ADMIN, COORD] },
   { key: 'health', paths: ['/admin/health'], steps: 2, roles: [ADMIN] },
   { key: 'password', paths: ['/account/password'], steps: 2, roles: ALL_ROLES },
 ]

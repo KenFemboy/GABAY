@@ -290,6 +290,12 @@ Endpoints:
 - `POST /api/goals/{id}/activate|archive`
 - `GET /api/goals/index-status`, `POST /api/goals/reindex`
 - `GET /api/goals/search?q=`
+- Activating a goal: the person who wrote it gets 403 `second_person_required` ("Ask another
+  Coordinator to review this goal.") while the school setting `goal_review_second_person` is on.
+  Goals carry `reviewed_by_name`, `reviewed_at` and, for the reader, `can_activate`.
+- `GET /api/settings` (anyone signed in), `PATCH /api/settings` (Administrator, audit-logged as
+  `settings.update`): `{goal_review_second_person}`. Default from `GOAL_REVIEW_SECOND_PERSON`
+  (migration `0017_goal_review`).
 - `GET /api/goals/import/template` (CSV), `POST /api/goals/import/preview` and
   `POST /api/goals/import` (multipart `file`, CSV, at most 500 rows). Coordinator only; the
   import adds only the good rows, as drafts, with one `goal.import` audit entry.

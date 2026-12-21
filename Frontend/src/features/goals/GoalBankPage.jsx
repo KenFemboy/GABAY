@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
-import { createGoal, getIndexStatus, getTaxonomy, listAllGoals, reindexGoals, searchGoals } from '../../api/goalsApi'
+import { Info } from 'lucide-react'
+
+import { activateGoal, createGoal, getIndexStatus, getTaxonomy, listAllGoals, reindexGoals, searchGoals } from '../../api/goalsApi'
+import { getAppSettings } from '../../api/settingsApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
 import { cardClass, inputClass, primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
@@ -44,6 +47,9 @@ export default function GoalBankPage() {
   const [indexBusy, setIndexBusy] = useState(false)
   const [indexError, setIndexError] = useState(null)
   const [similar, setSimilar] = useState(NO_SEARCH)
+  const [secondCheck, setSecondCheck] = useState(null) // GOAL_REVIEW_SECOND_PERSON, for Coordinators
+  const [activating, setActivating] = useState(null)
+  const [actionError, setActionError] = useState(null)
   const writeButton = useRef(null)
 
   useEffect(() => {
@@ -73,6 +79,13 @@ export default function GoalBankPage() {
     return () => { active = false }
   }, [canManage, reloadKey])
 
+  useEffect(() => {
+    if (!canManage) return undefined
+    let active = true
+    getAppSettings().then(({ data }) => { if (active) setSecondCheck(data.goal_review_second_person) }).catch(() => {})
+    return () => { active = false }
+  }, [canManage])
+
   const refresh = useCallback(() => setReloadKey((k) => k + 1), [])
   const found = useMemo(() => filterGoals(all ?? [], filters), [all, filters])
   const areas = useMemo(() => {
@@ -94,6 +107,21 @@ export default function GoalBankPage() {
     setSimilar(NO_SEARCH)
     filter({ ...EMPTY_FILTERS, status: 'draft' })
     refresh()
+  }
+
+  const handleActivate = async (goal) => {
+    setActivating(goal.id)
+    setActionError(null)
+    setMessage(null)
+    try {
+      await activateGoal(goal.id)
+      setMessage(t('goals.activated', { code: goal.code }))
+      refresh()
+    } catch (err) {
+      setActionError(getErrorMessage(err))
+    } finally {
+      setActivating(null)
+    }
   }
 
   const handleReindex = async () => {
@@ -132,7 +160,7 @@ export default function GoalBankPage() {
   }
 
   const card = (goal, score) => (
-    <GoalCard canManage={canManage} goal={goal} key={goal.id} onEdit={(id) => setOpened({ id, edit: true })} onOpen={(id) => setOpened({ id, edit: false })} score={score} />
+    <GoalCard activating={activating === goal.id} canManage={canManage} goal={goal} key={goal.id} onActivate={handleActivate} onEdit={(id) => setOpened({ id, edit: true })} onOpen={(id) => setOpened({ id, edit: false })} score={score} />
   )
 
   const list = (
@@ -209,6 +237,12 @@ export default function GoalBankPage() {
       </div>
 
       <div aria-live="polite">{message && <Alert tone="success">{message}</Alert>}</div>
+      {actionError && <Alert>{actionError}</Alert>}
+      {canManage && secondCheck === false && view === 'goals' && (
+        <p className="flex items-start gap-2 text-sm text-muted">
+          <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />{t('goals.noSecondCheck')}
+        </p>
+      )}
 
       {view === 'taxonomy' && canManage ? (
         <TaxonomyPanel onChanged={() => { setTaxonomyKey((k) => k + 1); refresh() }} taxonomy={taxonomy} />

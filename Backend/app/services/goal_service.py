@@ -24,6 +24,7 @@ from app.models.goal import (
     GoalVersion,
 )
 from app.models.user import User
+from app.services import app_settings_service
 
 ACTIVE = GoalStatus.ACTIVE.value
 DRAFT = GoalStatus.DRAFT.value
@@ -260,9 +261,16 @@ def update_goal(db: Session, user: User, goal: Goal, changes: dict) -> tuple[Goa
     return goal, new_version
 
 
-def activate(db: Session, goal: Goal) -> Goal:
+def may_activate(goal: Goal, user: User, second_person: bool) -> bool:
+    """With second-person review on, whoever wrote the goal (or its current wording) can't activate it."""
+    return goal.status != ACTIVE and not (second_person and user.id in goal.writer_ids)
+
+
+def activate(db: Session, goal: Goal, user: User) -> Goal:
     if goal.status == ACTIVE:
         return goal
+    if not may_activate(goal, user, app_settings_service.second_person_review(db)):
+        raise APIError(403, "second_person_required", "Ask another Coordinator to review this goal.")
     v = goal.current_version
     missing = [
         name
@@ -277,6 +285,7 @@ def activate(db: Session, goal: Goal) -> Goal:
         raise invalid("goal_incomplete", f"The goal is missing: {', '.join(missing)}.")
     _check_taxonomy(db, v.domain_id, v.skill_id, require_active=True)
     goal.status = ACTIVE
+    goal.reviewed_by, goal.reviewed_at = user.id, func.now()
     db.commit()
     db.refresh(goal)
     return goal

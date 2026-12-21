@@ -8,6 +8,7 @@ import useConfirm from '../../shared/hooks/useConfirm'
 import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import StatusChip from '../../shared/components/StatusChip'
+import GoalReviewSetting from './GoalReviewSetting'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage, getFieldErrors } from '../../shared/utils/apiError'
 
@@ -149,6 +150,7 @@ export default function SchoolYearPage() {
           ? <Link className={primaryButtonClass} to={`/admin/school-year/rollover?to=${future[future.length - 1].id}`}>{t('sy.startRollover')}</Link>
           : <p className="text-sm text-muted">{t('sy.addFirst')}</p>}
       </section>
+      <GoalReviewSetting canChange={isAdmin} />
       {confirmDialog}
     </div>
   )

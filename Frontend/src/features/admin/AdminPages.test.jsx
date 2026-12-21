@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createSchoolYear, getSystemHealth, listSchoolYears, makeCurrentSchoolYear, previewRollover, runRollover,
 } from '../../api/schoolYearApi'
+import { getAppSettings, updateAppSettings } from '../../api/settingsApi'
 import { renderWithAuth, USERS } from '../../test/renderWithAuth'
 import HealthPage from './HealthPage'
 import RolloverPage from './RolloverPage'
@@ -14,6 +15,7 @@ vi.mock('../../api/schoolYearApi', () => ({
   listSchoolYears: vi.fn(), createSchoolYear: vi.fn(), updateSchoolYear: vi.fn(), makeCurrentSchoolYear: vi.fn(),
   previewRollover: vi.fn(), runRollover: vi.fn(), getSystemHealth: vi.fn(),
 }))
+vi.mock('../../api/settingsApi', () => ({ getAppSettings: vi.fn(), updateAppSettings: vi.fn() }))
 
 const YEARS = {
   current: '2025-2026', is_set_up: true, items: [
@@ -24,6 +26,7 @@ const YEARS = {
 
 beforeEach(() => {
   listSchoolYears.mockResolvedValue({ data: YEARS })
+  getAppSettings.mockResolvedValue({ data: { goal_review_second_person: true } })
 })
 afterEach(() => vi.restoreAllMocks())
 
@@ -55,6 +58,34 @@ describe('SchoolYearPage', () => {
     expect(screen.queryByRole('button', { name: /Add a school year/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Make current' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Start the new school year' })).toBeInTheDocument()
+    expect(await screen.findByText(/A second Coordinator activates new goals: the person who wrote a goal/)).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+
+  it('lets the Administrator turn off the second check of new goals, after asking', async () => {
+    const user = userEvent.setup()
+    updateAppSettings.mockResolvedValue({ data: { goal_review_second_person: false } })
+    renderWithAuth(<SchoolYearPage />, { user: USERS.admin })
+    const box = await screen.findByRole('checkbox', { name: 'A second Coordinator activates new goals' })
+    expect(box).toBeChecked()
+    expect(box).toHaveAccessibleDescription(/Turn this off only when the school has one Coordinator/)
+
+    await user.click(box)
+    const ask = screen.getByRole('alertdialog', { name: 'Turn off the second check?' })
+    await user.click(within(ask).getByRole('button', { name: 'Cancel' }))
+    expect(updateAppSettings).not.toHaveBeenCalled()
+    expect(box).toBeChecked()
+
+    await user.click(box)
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Turn it off' }))
+    expect(updateAppSettings).toHaveBeenCalledWith({ goal_review_second_person: false })
+    expect(await screen.findByText('Saved. Goals are now activated without a second check.')).toBeInTheDocument()
+    expect(box).not.toBeChecked()
+
+    updateAppSettings.mockResolvedValue({ data: { goal_review_second_person: true } })
+    await user.click(box) // turning it back on needs no confirmation
+    expect(updateAppSettings).toHaveBeenLastCalledWith({ goal_review_second_person: true })
+    expect(await screen.findByText('Saved. A second Coordinator now activates new goals.')).toBeInTheDocument()
   })
 })
 

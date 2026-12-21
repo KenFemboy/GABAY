@@ -33,7 +33,7 @@ from app.schemas.goal import (
     SkillUpdate,
     TaxonomyRead,
 )
-from app.services import audit, embedding_service, goal_import_service, goal_service
+from app.services import app_settings_service, audit, embedding_service, goal_import_service, goal_service
 from app.services.embedding_service import Embedder, EmbeddingUnavailable, get_embedder
 
 router = APIRouter(prefix="/api", tags=["goals"])
@@ -49,12 +49,17 @@ def _is_manager(user: User) -> bool:
     return user.role == Role.SNED_COORDINATOR.value
 
 
-def _goal_read(goal: Goal) -> GoalRead:
-    return GoalRead(**GoalRead.model_validate(goal).model_dump(exclude={"in_use"}),
-                    in_use=goal_service.is_used(goal.current_version))
+def _can_activate(goal: Goal, user: User | None, second_person: bool) -> bool:
+    return user is not None and _is_manager(user) and goal_service.may_activate(goal, user, second_person)
 
 
-def _goal_detail(db: Session, goal: Goal, model: str) -> GoalDetail:
+def _goal_read(goal: Goal, user: User | None = None, second_person: bool = False) -> GoalRead:
+    return GoalRead(**GoalRead.model_validate(goal).model_dump(exclude={"in_use", "can_activate"}),
+                    in_use=goal_service.is_used(goal.current_version),
+                    can_activate=_can_activate(goal, user, second_person))
+
+
+def _goal_detail(db: Session, goal: Goal, model: str, user: User) -> GoalDetail:
     settings_model = model
     row = db.scalar(
         select(GoalEmbedding).where(
@@ -64,8 +69,9 @@ def _goal_detail(db: Session, goal: Goal, model: str) -> GoalDetail:
     indexed = row is not None and row.text_hash == embedding_service.text_hash(
         embedding_service.embedding_text(goal.current_version)
     )
-    base = GoalDetail.model_validate(goal).model_dump(exclude={"in_use", "indexed"})
-    return GoalDetail(**base, in_use=goal_service.is_used(goal.current_version), indexed=indexed)
+    base = GoalDetail.model_validate(goal).model_dump(exclude={"in_use", "indexed", "can_activate"})
+    return GoalDetail(**base, in_use=goal_service.is_used(goal.current_version), indexed=indexed,
+                      can_activate=_can_activate(goal, user, app_settings_service.second_person_review(db)))
 
 
 # --- Taxonomy ------------------------------------------------------------------
@@ -198,7 +204,8 @@ def list_goals(
         offset=offset,
         limit=limit,
     )
-    return GoalList(items=[_goal_read(g) for g in items], total=total)
+    second_person = app_settings_service.second_person_review(db)
+    return GoalList(items=[_goal_read(g, user, second_person) for g in items], total=total)
 
 
 # --- Import from a spreadsheet -------------------------------------------------------------
@@ -257,7 +264,7 @@ def get_goal(
     user: User = Depends(require_learner_readers),
     embedder: Embedder = Depends(get_embedder),
 ):
-    return _goal_detail(db, goal_service.get_goal(db, goal_id, manager=_is_manager(user)), embedder.model)
+    return _goal_detail(db, goal_service.get_goal(db, goal_id, manager=_is_manager(user)), embedder.model, user)
 
 
 @router.post("/goals", response_model=GoalDetail, status_code=status.HTTP_201_CREATED)
@@ -271,7 +278,7 @@ def create_goal(
     data = {k: (v.value if hasattr(v, "value") else v) for k, v in data.items()}
     goal = goal_service.create_goal(db, user, data, code=payload.code)
     _audit(db, user, ("goal", goal.id), "goal.create", "Created goal", {"code": goal.code})
-    return _goal_detail(db, goal, embedder.model)
+    return _goal_detail(db, goal, embedder.model, user)
 
 
 @router.patch("/goals/{goal_id}", response_model=GoalUpdateResult)
@@ -293,7 +300,7 @@ def update_goal(
     _audit(db, user, ("goal", goal.id), "goal.update", "Updated goal",
            {"code": goal.code, "fields": fields, "new_version": new_version,
             "version_number": goal.current_version.version_number if goal.current_version else None})
-    return GoalUpdateResult(goal=_goal_detail(db, goal, embedder.model), new_version=new_version)
+    return GoalUpdateResult(goal=_goal_detail(db, goal, embedder.model, user), new_version=new_version)
 
 
 @router.post("/goals/{goal_id}/activate", response_model=GoalDetail)
@@ -304,9 +311,9 @@ def activate_goal(
     embedder: Embedder = Depends(get_embedder),
 ):
     goal = goal_service.get_goal(db, goal_id, manager=True)
-    goal = goal_service.activate(db, goal)
+    goal = goal_service.activate(db, goal, user)
     _audit(db, user, ("goal", goal.id), "goal.activate", "Activated goal", {"code": goal.code})
-    return _goal_detail(db, goal, embedder.model)
+    return _goal_detail(db, goal, embedder.model, user)
 
 
 @router.post("/goals/{goal_id}/archive", response_model=GoalDetail)
@@ -319,7 +326,7 @@ def archive_goal(
     goal = goal_service.get_goal(db, goal_id, manager=True)
     goal = goal_service.archive(db, goal)
     _audit(db, user, ("goal", goal.id), "goal.archive", "Archived goal", {"code": goal.code})
-    return _goal_detail(db, goal, embedder.model)
+    return _goal_detail(db, goal, embedder.model, user)
 
 
 @router.delete("/goals/{goal_id}", status_code=status.HTTP_204_NO_CONTENT)

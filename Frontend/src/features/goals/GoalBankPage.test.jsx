@@ -2,7 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createGoal, getGoal, getIndexStatus, getTaxonomy, listAllGoals } from '../../api/goalsApi'
+import { activateGoal, createGoal, getGoal, getIndexStatus, getTaxonomy, listAllGoals } from '../../api/goalsApi'
+import { getAppSettings } from '../../api/settingsApi'
 import { renderWithAuth, USERS } from '../../test/renderWithAuth'
 import GoalBankPage from './GoalBankPage'
 
@@ -11,6 +12,7 @@ vi.mock('../../api/goalsApi', () => ({
   getTaxonomy: vi.fn(), listAllGoals: vi.fn(), reindexGoals: vi.fn(), searchGoals: vi.fn(), updateGoal: vi.fn(),
 }))
 vi.mock('../../api/auditApi', () => ({ getRecordHistory: vi.fn() }))
+vi.mock('../../api/settingsApi', () => ({ getAppSettings: vi.fn() }))
 
 const READING = { id: 1, name: 'Reading', code: 'reading', is_active: true, skills: [{ id: 11, name: 'Decoding', is_active: true }] }
 const COMMUNICATION = { id: 2, name: 'Communication', code: 'communication', is_active: true, skills: [{ id: 21, name: 'Following directions', is_active: true }] }
@@ -35,6 +37,7 @@ describe('GoalBankPage', () => {
     getTaxonomy.mockResolvedValue({ data: { domains: [READING, COMMUNICATION, { id: 3, name: 'Motor skills', is_active: true, skills: [] }] } })
     listAllGoals.mockResolvedValue(GOALS)
     getIndexStatus.mockResolvedValue({ data: { active_goals: 2, indexed: 2, missing_or_stale: 0 } })
+    getAppSettings.mockResolvedValue({ data: { goal_review_second_person: true } })
   })
 
   it('counts what each area and each status would show', async () => {
@@ -63,6 +66,33 @@ describe('GoalBankPage', () => {
     expect(await screen.findByText('3 goals imported. They are waiting for review.')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Waiting for review 1' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('link', { name: 'Import from a spreadsheet' })).toHaveAttribute('href', '/goals/import')
+  })
+
+  it('says who wrote each goal waiting for review, and offers Activate only to another Coordinator', async () => {
+    const user = userEvent.setup()
+    listAllGoals.mockResolvedValue([
+      ...GOALS,
+      { ...goal(5, READING, 'draft', 'Given picture cards, the learner will name 8 of 10 objects.'), created_by_name: 'Ana Cruz', can_activate: true },
+    ])
+    activateGoal.mockResolvedValue({ data: {} })
+    open()
+    await user.click(await screen.findByRole('tab', { name: 'Waiting for review 2' }))
+    const [mine, theirs] = screen.getAllByRole('listitem').filter((li) => li.textContent.includes('Written by'))
+    expect(mine).toHaveTextContent('Written by Maria Reyes · Another Coordinator activates this goal.')
+    expect(within(mine).queryByRole('button', { name: /^Activate/ })).not.toBeInTheDocument()
+    expect(theirs).toHaveTextContent('Written by Ana Cruz')
+    expect(screen.queryByText(/without a second check/)).not.toBeInTheDocument()
+
+    await user.click(within(theirs).getByRole('button', { name: 'Activate goal G-005' }))
+    expect(activateGoal).toHaveBeenCalledWith(5)
+    expect(await screen.findByText('Goal G-005 activated. GABAY can suggest it now.')).toBeInTheDocument()
+    expect(listAllGoals).toHaveBeenCalledTimes(2) // the list is loaded again
+  })
+
+  it('notes quietly when goals are activated without a second check', async () => {
+    getAppSettings.mockResolvedValue({ data: { goal_review_second_person: false } })
+    open()
+    expect(await screen.findByText(/Goals are activated without a second check/)).toBeInTheDocument()
   })
 
   it('searches the text and the code', async () => {

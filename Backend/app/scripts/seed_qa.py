@@ -49,6 +49,8 @@ STAFF = [
     ("QA Teacher Santos", "qa.teacher1@example.test", Role.TEACHER),
     ("QA Teacher Bautista", "qa.teacher2@example.test", Role.TEACHER),
     ("QA School Head Garcia", "qa.head@example.test", Role.SCHOOL_HEAD),
+    # A second Coordinator, to activate the goals the first one writes (second-person review).
+    ("QA Coordinator Lim", "qa.coordinator2@example.test", Role.SNED_COORDINATOR),
 ]
 FIRST = ["Andres", "Bea", "Carlo", "Dina", "Elias", "Fe", "Gabriel", "Hanna", "Ivan", "Joy", "Kiko", "Lea",
          "Miguel", "Nina", "Oscar", "Pia", "Quino", "Rina", "Sergio", "Tess"]

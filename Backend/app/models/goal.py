@@ -105,6 +105,9 @@ class Goal(Base):
     )
     # NULL = loaded from the starter set.
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    # Who last activated it (the second person, when GOAL_REVIEW_SECOND_PERSON is on).
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", name="fk_goals_reviewed_by"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -123,10 +126,21 @@ class Goal(Base):
         lazy="selectin",
     )
     creator: Mapped[User | None] = relationship(foreign_keys=[created_by], lazy="joined")
+    reviewer: Mapped[User | None] = relationship(foreign_keys=[reviewed_by], lazy="joined")
 
     @property
     def created_by_name(self) -> str:
         return self.creator.name if self.creator else "Starter set"
+
+    @property
+    def reviewed_by_name(self) -> str | None:
+        return self.reviewer.name if self.reviewer else None
+
+    @property
+    def writer_ids(self) -> set[int]:
+        """Who wrote it: the goal's creator and the creator of its current wording."""
+        ids = {self.created_by, self.current_version.created_by if self.current_version else None}
+        return {i for i in ids if i is not None}
 
 
 class GoalVersion(Base):

@@ -14,6 +14,7 @@ from app.core.errors import APIError
 from app.db.session import engine
 from app.routers import (
     analytics,
+    app_settings,
     assessments,
     auth,
     evaluations,
@@ -158,6 +159,7 @@ app.include_router(home.router)
 app.include_router(quicklog.router)
 app.include_router(school_years.router)
 app.include_router(notifications.router)
+app.include_router(app_settings.router)
 
 
 @app.get("/api/health")
