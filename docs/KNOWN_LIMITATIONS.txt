@@ -745,8 +745,11 @@ Still English (after Phase 3)
   titles, profile tabs and main buttons. Filipino strings are DRAFTS for a native reviewer.
 - Still English: some form field labels, analytics chart labels, IEP builder field labels,
   progress and ILAW tab details, validation messages from the server.
-- About 590 strings in src/shared/i18n/fil.js are English copies marked "// TODO review". They
-  need a Filipino speaker. Until then the FIL setting shows English on those screens.
+- All 1,226 strings in src/shared/i18n/fil.js are still English copies, marked "// TODO review"
+  or "// TODO translate" (December 2026). They need a Filipino speaker. Until then the FIL
+  setting shows English. docs/i18n/fil-review.csv lists them for a spreadsheet, and
+  docs/i18n/merge-fil-review.mjs writes the filled rows back (see docs/i18n/README.md). It
+  refuses a translation that drops a {placeholder}, but it can't judge the Filipino itself.
 
 Phase 3 behaviour to know (school year)
 - Both the Administrator and the SNED Coordinator can run "Start the new school year"; only the
