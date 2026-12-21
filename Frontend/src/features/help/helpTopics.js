@@ -20,7 +20,7 @@ export const HELP_TOPICS = [
   { key: 'chooseGoals', paths: ['/learners/:learnerId/goals'], steps: 3, roles: READERS },
   { key: 'iep', paths: ['/learners/:learnerId/ieps/:iepId'], steps: 4, roles: READERS },
   { key: 'logWeek', paths: ['/learners/:learnerId/log'], steps: 3, roles: READERS },
-  { key: 'evaluation', paths: ['/learners/:learnerId/evaluations/:evaluationId'], steps: 3, roles: READERS },
+  { key: 'evaluation', paths: ['/learners/:learnerId/evaluations/:evaluationId'], steps: 4, roles: READERS },
   { key: 'learner', paths: ['/learners/:learnerId'], steps: 3, roles: READERS, statuses: ['done', 'check', 'reading', 'not_started'] },
   { key: 'goalBank', paths: ['/goals'], steps: 3, roles: READERS },
   { key: 'alerts', paths: ['/progress/attention'], steps: 2, roles: [COORD, HEAD] },

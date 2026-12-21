@@ -4,7 +4,8 @@ import json
 from datetime import date
 
 import pytest
-from test_iep import complete, create, prepared  # noqa: F401
+from sqlalchemy import select
+from test_iep import _docx_text, complete, create, prepared  # noqa: F401
 from test_ilaw import active, log  # noqa: F401
 from test_matching import (  # noqa: F401
     FakeEmbedder,
@@ -17,6 +18,7 @@ from test_matching import (  # noqa: F401
 
 from app.core.config import get_settings
 from app.main import app
+from app.models.audit import AuditLog
 from app.models.user import Role
 from app.prompts import YEAR_END_PROMPT_VERSION, load_prompt
 from app.routers.evaluations import get_model_factory
@@ -334,6 +336,46 @@ def test_school_head_sees_who_finalized_it(client, coord_headers, setup, make_us
     assert (item["finalized_by_name"], item["goal_count"]) == (ev["finalized_by_name"], len(iep["goals"]))
     assert item["finalized_at"]
 
+
+def test_finalized_evaluation_downloads_as_word(client, coord_headers, setup, make_user, login, db_session):
+    learner, iep = setup
+    draft = client.post(f"/api/learners/{learner['id']}/evaluations/manual", headers=coord_headers).json()
+    refused = client.get(f"/api/evaluations/{draft['id']}/document", headers=coord_headers)
+    assert refused.status_code == 409 and refused.json()["error"]["code"] == "evaluation_not_finalized"
+    assert client.delete(f"/api/evaluations/{draft['id']}", headers=coord_headers).status_code == 204
+
+    ev = finalized(client, coord_headers, learner["id"])
+    r = client.get(f"/api/evaluations/{ev['id']}/document", headers=coord_headers)
+    assert r.status_code == 200, r.text
+    assert r.headers["content-type"].startswith("application/vnd.openxmlformats-officedocument.wordprocessingml")
+    assert r.headers["content-disposition"] == f'attachment; filename="Evaluation_EVAL-1_{ev["school_year"]}.docx"'
+    text = _docx_text(r.content)
+    assert "YEAR-END EVALUATION" in text
+    assert learner["full_name"] in text and "EVAL-1" in text and ev["school_year"] in text
+    assert "A good year overall with clear growth in mathematics and motor skills." in text
+    for goal in iep["goals"]:
+        assert goal["statement"] in text
+    assert "30% / 55% / 70%" in text  # math goal: started, ended (last probe), target
+    assert "Limited progress" in text and "Progress was steady according to the recorded data points." in text
+    assert "Helps classmates during group work." in text and "Keep practising subtraction daily." in text
+    assert f"by {ev['finalized_by_name']}" in text and "Parent / guardian" in text
+    assert "[LEARNER]" not in text and "[STAFF]" not in text
+
+    rows = db_session.scalars(select(AuditLog).where(AuditLog.action == "evaluation.download")).all()
+    assert len(rows) == 1
+    assert (rows[0].category, rows[0].entity_id, rows[0].learner_id) == ("access", ev["id"], learner["id"])
+
+    # The School Head and the learner's teachers may download it; other staff may not.
+    teacher = make_user(Role.TEACHER)
+    client.post(f"/api/learners/{learner['id']}/assignments", headers=coord_headers, json={"user_id": teacher.id})
+    path = f"/api/evaluations/{ev['id']}/document"
+    assert client.get(path, headers=login(make_user(Role.SCHOOL_HEAD))).status_code == 200
+    assert client.get(path, headers=login(teacher)).status_code == 200
+    assert client.get(path, headers=login(make_user(Role.TEACHER))).status_code == 404
+    assert client.get(path, headers=login(make_user(Role.SYSTEM_ADMIN))).status_code == 403
+    assert client.get(path).status_code == 401
+    db_session.expire_all()
+    assert len(db_session.scalars(select(AuditLog).where(AuditLog.action == "evaluation.download")).all()) == 3
 
 def test_evaluation_permissions(client, coord_headers, setup, make_user, login):
     learner, _ = setup

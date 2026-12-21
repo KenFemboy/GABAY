@@ -815,7 +815,7 @@ Privacy and accounts
   closes. A browser without BroadcastChannel asks for the password in every new tab.
 
 Not possible with the current data (left out of the screens)
-- Importing goals from a spreadsheet, a printed copy of the evaluation.
+- Importing goals from a spreadsheet.
 
 Behaviour to know
 - A report is one PDF or a set of photos (30 at most), not both. Each file may be up to 15 MB;
@@ -835,6 +835,10 @@ Behaviour to know
   own account, sign-out and password change. A password the Administrator types instead
   ("Type a password instead") is not forced to change. GABAY sends no e-mail: the
   Administrator hands the password over in person or by phone.
+- A finalized year-end evaluation downloads as a Word document (Download DOCX) for the
+  Coordinator, the School Head and the learner's teachers. A draft cannot be downloaded.
+  Paragraphs the AI drafted are not marked in the document, because staff checked them before
+  finalizing. Started / ended / target come from the records saved when the evaluation was made.
 - Changing a password signs out every other device and browser. The one where it was changed
   gets a new token and stays signed in, with its open tabs. (Before December 2026 the server
   answered 204 and signed this device out too; the website still handles that answer.)

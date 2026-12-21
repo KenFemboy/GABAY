@@ -1,8 +1,8 @@
-import { Sparkles } from 'lucide-react'
+import { FileDown, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 
-import { discardEvaluation, finalizeEvaluation, getEvaluation, updateEvaluation } from '../../api/evaluationsApi'
+import { discardEvaluation, downloadEvaluation, finalizeEvaluation, getEvaluation, updateEvaluation } from '../../api/evaluationsApi'
 import { getLearner } from '../../api/learnersApi'
 import { getGoalProgress } from '../../api/progressApi'
 import useAuth from '../../auth/useAuth'
@@ -96,6 +96,7 @@ function EvaluationEditor({ learnerId, evaluationId }) {
   const [fieldErrors, setFieldErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const [asking, setAsking] = useState(null) // null | 'finalize' | 'discard'
+  const [downloading, setDownloading] = useState(false)
   const fallback = location.state?.fallback ?? (evaluation?.status === 'draft' ? evaluation.generation_error : null)
   const back = `/learners/${learnerId}?tab=evaluations`
   // Stage 16: the draft saves itself a moment after typing stops (no Save button).
@@ -187,6 +188,18 @@ function EvaluationEditor({ learnerId, evaluationId }) {
     })
   }
 
+  const download = async () => {
+    setDownloading(true)
+    setError(null)
+    try {
+      await downloadEvaluation(evaluation.id)
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setDownloading(false)
+    }
+  }
+
   const saveState = !readOnly && <SaveIndicator {...autosave} onRetry={autosave.flush} />
   const finalizeButton = draft && canFinalize && (
     <div className="flex flex-col items-end gap-0.5">
@@ -217,8 +230,16 @@ function EvaluationEditor({ learnerId, evaluationId }) {
           {evaluation.validation_warnings?.length > 0 && draft && (
             <Alert tone="info">{t('eval.reviewNotes', { notes: evaluation.validation_warnings.join(' ') })}</Alert>
           )}
-          {!draft && evaluation.finalized_at && (
-            <p className="text-muted">{t('eval.finalizedBy', { date: new Date(evaluation.finalized_at).toLocaleDateString(lang === 'fil' ? 'fil-PH' : 'en-PH', { dateStyle: 'long' }), name: evaluation.finalized_by_name })}</p>
+          {!draft && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {evaluation.finalized_at && (
+                <p className="text-muted">{t('eval.finalizedBy', { date: new Date(evaluation.finalized_at).toLocaleDateString(lang === 'fil' ? 'fil-PH' : 'en-PH', { dateStyle: 'long' }), name: evaluation.finalized_by_name })}</p>
+              )}
+              <button className={`${secondaryButtonClass} gap-2`} disabled={downloading} onClick={download} type="button">
+                <FileDown aria-hidden="true" className="h-4 w-4" />
+                {t(downloading ? 'eval.downloading' : 'eval.download')}
+              </button>
+            </div>
           )}
           {message && <Alert tone="success">{message}</Alert>}
           {error && <Alert>{error}</Alert>}

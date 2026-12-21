@@ -295,6 +295,7 @@ const fil = {
   'help.topic.evaluation.step.1': 'Read the draft. Each sentence points to the records it comes from.', // TODO review
   'help.topic.evaluation.step.2': 'Change what is not right, then press Finalize.', // TODO review
   'help.topic.evaluation.step.3': 'Once finalized, the School Head and the learner\'s teachers can read it.', // TODO review
+  'help.topic.evaluation.step.4': 'A finalized evaluation has Download DOCX for a Word copy to print and sign. Each download is logged.', // TODO review
   'help.topic.goalBank.title': 'Goal bank', // TODO review
   'help.topic.goalBank.purpose': 'All the goals GABAY can suggest.', // TODO review
   'help.topic.goalBank.step.1': 'Search, or filter by area and status.', // TODO review
@@ -954,6 +955,7 @@ const fil = {
   'audit.say.evaluation.update': '{who} changed the evaluation of {learner}', // TODO review
   'audit.say.evaluation.finalize': '{who} finalized the evaluation of {learner}', // TODO review
   'audit.say.evaluation.discard': '{who} discarded an evaluation draft for {learner}', // TODO review
+  'audit.say.evaluation.download': '{who} downloaded the year-end evaluation of {learner}', // TODO review
   'audit.say.goal.create': '{who} added a goal to the goal bank', // TODO review
   'audit.say.goal.update': '{who} changed a goal in the goal bank', // TODO review
   'audit.say.goal.activate': '{who} activated a goal in the goal bank', // TODO review
@@ -1039,6 +1041,8 @@ const fil = {
   'eval.finalizeTitle': 'Finalize this evaluation?', // TODO review
   'eval.finalized': 'Evaluation finalized.', // TODO review
   'eval.finalizedBy': 'Finalized {date} by {name}', // TODO review
+  'eval.download': 'Download DOCX', // TODO review
+  'eval.downloading': 'Preparing the file…', // TODO review
   'eval.finishFirst': 'Finish the checklist first', // TODO review
   'eval.notSaved': 'Your latest changes are not saved yet. Try again.', // TODO review
   'eval.statusDraft': 'Draft', // TODO review

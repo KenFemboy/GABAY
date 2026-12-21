@@ -55,7 +55,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 | C-10 | **Download DOCX** and open it in Word. | The document matches the IEP; no other learner's data. | | |
 | C-11 | Open learner `QA-0005` (finalized IEP). **Progress** tab: read the chart of each goal. | Status labels (On track / Falling behind / Met / No recent data / No data) match what the chart shows; the dashed aim line is visible. | | |
 | C-12 | **Progress alerts** in the sidebar. | Lists goals that are falling behind or without recent data, most urgent first. | | |
-| C-13 | Learner with a finalized IEP → **Evaluations** → **Write manually**. Complete the summary and narratives (no Save button), then **Finalize evaluation**. | Each goal shows its records. **Finalize evaluation** stays off until the "Ready to finalize?" list is done, then asks once more; the evaluation becomes read-only. | | |
+| C-13 | Learner with a finalized IEP → **Evaluations** → **Write manually**. Complete the summary and narratives (no Save button), then **Finalize evaluation**. Then **Download DOCX** and open it in Word. | Each goal shows its records. **Finalize evaluation** stays off until the "Ready to finalize?" list is done, then asks once more; the evaluation becomes read-only. The Word file has the learner's details, the summary, each goal (started / ended / target, rating, what happened), strengths, recommendations, "Finalized <date> by <name>" and signature lines. A draft has no **Download DOCX**. | | |
 | C-14 | (Only if AI drafting is enabled.) **Write with AI…**: read the preview, then generate. | The preview shows no name, code, birth date, phone or email. Every AI paragraph is marked "AI draft" and lists the records it uses, so every statement can be checked. | | |
 | C-15 | **Analytics**: change grade and section; click a number. | Charts update; the drill-down list's total equals the number clicked. | | |
 | C-16 | **Goal bank**: **Write a goal** in its four parts and **Send for review**. Open another goal, edit it, archive a draft goal. | The new goal shows "Waiting for review" and is not suggested until activated. Changes saved; an edited goal used in an IEP gets a new version. | | |
@@ -86,7 +86,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 | H-01 | Sign in. **Learners**: open any learner. | All learners visible; no **Edit learner**, no assignment form. | | |
 | H-02 | Open an IEP, an evaluation and an assessment. | Can read everything; no edit, finalize or upload buttons. | | |
 | H-03 | **Analytics** and **Progress alerts**. | Whole-school numbers; drill-downs work. | | |
-| H-04 | Download an IEP DOCX. | Downloads; the download appears in the learner's History. | | |
+| H-04 | Download an IEP DOCX, then a finalized evaluation's **Download DOCX**. | Both download; each download appears in the learner's History. | | |
 | H-05 | On **Home**, read **Recently finished** (after C-09 finalized an IEP). | Each row says when and by whom it was finalized and how many goals it has, e.g. "Finalized Jan 9 by … · 3 goals · Version 1"; **Open** shows it read-only. | | |
 
 ## D. System Administrator

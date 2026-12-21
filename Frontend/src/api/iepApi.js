@@ -1,4 +1,5 @@
 import client from './client'
+import { saveFile } from './download'
 
 export const listIeps = (learnerId) => client.get(`/learners/${learnerId}/ieps`)
 /** Creates a draft and imports approved findings + accepted goals: { findings_added, goals_added, iep } */
@@ -22,15 +23,5 @@ export const reorderIepGoals = (id, ids) => client.put(`/ieps/${id}/goals/order`
 
 /** Downloads the DOCX generated from the saved record. */
 export async function downloadIep(id) {
-  const response = await client.get(`/ieps/${id}/document`, { responseType: 'blob' })
-  const disposition = response.headers['content-disposition'] ?? ''
-  const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `IEP_${id}.docx`
-  const url = URL.createObjectURL(response.data)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  saveFile(await client.get(`/ieps/${id}/document`, { responseType: 'blob' }), `IEP_${id}.docx`)
 }

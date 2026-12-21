@@ -540,6 +540,8 @@ Endpoints:
 - `POST /api/learners/{id}/evaluations/generate` `{evidence_hash}`,
   `POST /api/learners/{id}/evaluations/manual`
 - `GET/PATCH/DELETE /api/evaluations/{id}`, `POST /api/evaluations/{id}/finalize`
+- `GET /api/evaluations/{id}/document` (DOCX, finalized evaluations only; every download is
+  audit-logged as `evaluation.download`)
 
 ## Analytics
 

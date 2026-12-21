@@ -5,10 +5,12 @@ from collections.abc import Callable
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
+from app.core.errors import conflict
 from app.core.permissions import require_assessment_writers, require_evaluation_finalizers, require_learner_readers
 from app.db.session import get_db
 from app.models.audit import AuditCategory
-from app.models.evaluation import Evaluation
+from app.models.evaluation import Evaluation, EvaluationStatus
+from app.models.iep import Iep
 from app.models.user import User
 from app.schemas.evaluation import (
     EvaluationContent,
@@ -18,7 +20,7 @@ from app.schemas.evaluation import (
     GenerateBody,
     PreviewRead,
 )
-from app.services import audit, evaluation_service, learner_service
+from app.services import audit, evaluation_document, evaluation_service, iep_document, learner_service
 from app.services.evaluation_ai import EvaluationModel, OpenAIEvaluationModel
 
 router = APIRouter(prefix="/api", tags=["evaluations"])
@@ -106,6 +108,27 @@ def manual(learner_id: int, db: Session = Depends(get_db), user: User = Depends(
 @router.get("/evaluations/{evaluation_id}", response_model=EvaluationRead)
 def get_evaluation(evaluation_id: int, db: Session = Depends(get_db), user: User = Depends(require_learner_readers)):
     return _read(_visible(db, evaluation_id, user))
+
+
+@router.get("/evaluations/{evaluation_id}/document")
+def document(evaluation_id: int, db: Session = Depends(get_db), user: User = Depends(require_learner_readers)) -> Response:
+    """Word copy of a finalized evaluation, for anyone who may open the learner. Every download is logged."""
+    evaluation = evaluation_service.get_evaluation(db, evaluation_id)
+    learner = learner_service.get_visible_learner(db, evaluation.learner_id, user)
+    if evaluation.status != EvaluationStatus.FINALIZED.value:
+        raise conflict("evaluation_not_finalized", "Finalize the evaluation before downloading it.")
+    content = evaluation_document.build_evaluation_docx(evaluation, learner, db.get(Iep, evaluation.iep_id))
+    _audit(db, user, evaluation.id, learner.id, "evaluation.download", "Downloaded year-end evaluation document",
+           {"school_year": evaluation.school_year, "format": "docx"}, category=AuditCategory.ACCESS)
+    return Response(
+        content=content,
+        media_type=iep_document.DOCX_MIME,
+        headers={
+            "Content-Disposition": f'attachment; filename="{evaluation_document.filename(evaluation, learner)}"',
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.patch("/evaluations/{evaluation_id}", response_model=EvaluationRead)

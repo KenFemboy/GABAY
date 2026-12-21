@@ -29,7 +29,6 @@ from app.services import audit, iep_document, iep_service, learner_service
 
 router = APIRouter(prefix="/api", tags=["iep"])
 
-DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
 def _visible(db: Session, iep_id: int, user: User) -> tuple[Iep, Learner]:
@@ -165,7 +164,7 @@ def document(iep_id: int, db: Session = Depends(get_db), user: User = Depends(re
            category=AuditCategory.ACCESS)
     return Response(
         content=content,
-        media_type=DOCX_MIME,
+        media_type=iep_document.DOCX_MIME,
         headers={
             "Content-Disposition": f'attachment; filename="{iep_document.filename(iep, learner)}"',
             "Cache-Control": "private, no-store",

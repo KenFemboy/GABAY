@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { discardEvaluation, finalizeEvaluation, getEvaluation, updateEvaluation } from '../../api/evaluationsApi'
+import { discardEvaluation, downloadEvaluation, finalizeEvaluation, getEvaluation, updateEvaluation } from '../../api/evaluationsApi'
 import { getLearner } from '../../api/learnersApi'
 import { getGoalProgress } from '../../api/progressApi'
 import { getConfigStatus } from '../../api/systemApi'
@@ -10,7 +10,7 @@ import { renderWithAuth, USERS } from '../../test/renderWithAuth'
 import EvaluationEditorPage from './EvaluationEditor'
 
 vi.mock('../../api/evaluationsApi', () => ({
-  getEvaluation: vi.fn(), updateEvaluation: vi.fn(), finalizeEvaluation: vi.fn(), discardEvaluation: vi.fn(),
+  getEvaluation: vi.fn(), updateEvaluation: vi.fn(), finalizeEvaluation: vi.fn(), discardEvaluation: vi.fn(), downloadEvaluation: vi.fn(),
 }))
 vi.mock('../../api/learnersApi', () => ({ getLearner: vi.fn() }))
 vi.mock('../../api/progressApi', () => ({ getGoalProgress: vi.fn() }))
@@ -166,6 +166,26 @@ describe('EvaluationEditor', () => {
     expect(screen.getByText('Finalized November 21, 2026 by Cora')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Finalize evaluation' })).not.toBeInTheDocument()
     expect(screen.queryByText('Ready to finalize?')).not.toBeInTheDocument()
+  })
+
+  it('downloads a finalized evaluation as Word, for the School Head too', async () => {
+    const user = userEvent.setup()
+    getEvaluation.mockResolvedValue({ data: evaluation() })
+    const { unmount } = open()
+    await screen.findByLabelText('Overall summary')
+    expect(screen.queryByRole('button', { name: 'Download DOCX' })).not.toBeInTheDocument() // drafts are not downloaded
+    unmount()
+
+    getEvaluation.mockResolvedValue({ data: finished({ status: 'finalized', read_only: true, finalized_at: '2026-11-21T03:00:00Z', finalized_by_name: 'Cora' }) })
+    downloadEvaluation.mockRejectedValueOnce({ response: { data: { error: { message: 'Finalize the evaluation before downloading it.' } } } })
+    open(USERS.head)
+    await user.click(await screen.findByRole('button', { name: 'Download DOCX' }))
+    expect(downloadEvaluation).toHaveBeenCalledWith(7)
+    expect(await screen.findByText('Finalize the evaluation before downloading it.')).toBeInTheDocument()
+    downloadEvaluation.mockResolvedValueOnce()
+    await user.click(screen.getByRole('button', { name: 'Download DOCX' }))
+    await waitFor(() => expect(screen.queryByText('Finalize the evaluation before downloading it.')).not.toBeInTheDocument())
+    expect(downloadEvaluation).toHaveBeenCalledTimes(2)
   })
 
   it('lets a Teacher edit but not finalize, and the School Head only read', async () => {
