@@ -444,7 +444,10 @@ response, duration and notes.
 the School Head can only view.
 
 Endpoints:
-- `GET /api/learners/{id}/ilaw/active-iep`
+- `GET /api/learners/{id}/ilaw/active-iep` (each goal now also has `skill_name`)
+- `GET/POST /api/activity-templates`, `PATCH/DELETE /api/activity-templates/{id}`: Coordinator
+  and Teacher, each only their own (someone else's answers 404), at most 30, names unique per
+  person (migration `0018_activity_templates`). Audit-logged without the template's words.
 - `GET/POST /api/learners/{id}/ilaw`
 - `GET/PATCH/DELETE /api/ilaw/{id}`, `POST /api/ilaw/{id}/suggest`
 - `POST /api/ilaw/{id}/links`

@@ -44,6 +44,7 @@ class GoalRef(BaseModel):
     position: int
     goal_code: str | None
     domain: str | None
+    skill_name: str | None = None  # activity templates tick the goals with their skills
     statement: str
     # Stage 16: the quick log shows the input that fits the goal's measurement.
     measurement_method: str | None = None

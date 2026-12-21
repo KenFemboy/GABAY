@@ -1,15 +1,16 @@
-import { Check, RotateCcw } from 'lucide-react'
+import { BookmarkPlus, Check, LayoutList, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import { getActiveIep, listEntries, suggestPreview } from '../../api/ilawApi'
 import { getLearner } from '../../api/learnersApi'
+import { createTemplate } from '../../api/templatesApi'
 import useAuth from '../../auth/useAuth'
 import FocusLayout from '../../layouts/FocusLayout'
 import Alert from '../../shared/components/Alert'
 import Avatar from '../../shared/components/Avatar'
 import StatusPill from '../../shared/components/StatusPill'
-import { cardClass, inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
+import { cardClass, inputClass, primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import useLocalDraft from '../../shared/hooks/useLocalDraft'
 import useT from '../../shared/i18n/useT'
 import useToast from '../../shared/toast/useToast'
@@ -18,6 +19,8 @@ import { draftKey } from './drafts'
 import GoalMeasure from './GoalMeasure'
 import { checkMeasure, emptyMeasure, measurePayload } from './measure'
 import saveLog from './saveLog'
+import { matchTemplate, skillsOf } from './templates'
+import TemplatesPanel from './TemplatesPanel'
 
 const todayIso = () => {
   const d = new Date()
@@ -89,6 +92,8 @@ function LogForm({ learner, learnerId, iep, entries, back }) {
   const [saved, setSaved] = useState(null)
   const [strengths, setStrengths] = useState({})
   const [order, setOrder] = useState(() => [...asked, ...goalIds.filter((id) => !asked.includes(id))])
+  const [choosing, setChoosing] = useState(false)
+  const [keeping, setKeeping] = useState({ busy: false, error: null })
   const picking = useRef(log.picked)
   useEffect(() => { picking.current = log.picked })
 
@@ -128,6 +133,24 @@ function LogForm({ learner, learnerId, iep, entries, back }) {
     const goals = last.alignments.filter((a) => a.status === 'confirmed' && goalIds.includes(a.iep_goal_id)).map((a) => a.iep_goal_id)
     update({ title: last.title, description: last.description, picked: [...new Set([...done, ...goals])] })
     toast.show({ message: t('quicklog.copied', { title: last.title }), actionLabel: t('common.undo'), onAction: () => update(before) })
+  }
+  const fillFromTemplate = (template) => {
+    const before = log
+    const { goalIds: goals, skipped } = matchTemplate(template, iep.goals)
+    update({ title: template.title, description: template.description, picked: [...new Set([...done, ...goals])] })
+    setChoosing(false)
+    const message = [t('quicklog.tpl.used', { title: template.title }), skipped > 0 && t('quicklog.tpl.skipped', { count: skipped })]
+    toast.show({ message: message.filter(Boolean).join(' '), actionLabel: t('common.undo'), onAction: () => update(before) })
+  }
+  const keepAsTemplate = async () => {
+    setKeeping({ busy: true, error: null })
+    try {
+      const { data } = await createTemplate({ title: log.title.trim(), description: log.description.trim(), skills: skillsOf(ticked.map((id) => byId[id])) })
+      setKeeping({ busy: false, error: null })
+      toast.show({ message: t('quicklog.tpl.saved', { title: data.title }) })
+    } catch (err) {
+      setKeeping({ busy: false, error: getErrorMessage(err) })
+    }
   }
 
   const focusOn = (id) => requestAnimationFrame(() => document.getElementById(id)?.focus())
@@ -188,6 +211,7 @@ function LogForm({ learner, learnerId, iep, entries, back }) {
   }
 
   const label = 'block text-base font-semibold text-ink'
+  const startButton = 'inline-flex min-h-11 items-center gap-1.5 rounded-control border border-primary bg-surface px-3 text-sm font-semibold text-primary hover:bg-primary-wash'
   const invalid = (key, id) => (errors[key] ? { 'aria-describedby': id, 'aria-invalid': true } : {})
   const problem = (key, id) => errors[key] && <p className="mt-1 text-sm text-danger-text" id={id}>{errors[key]}</p>
   const day = new Date(`${log.date}T00:00:00`)
@@ -239,16 +263,19 @@ function LogForm({ learner, learnerId, iep, entries, back }) {
 
         <div>
           <label className={label} htmlFor="ql-title">{t('quicklog.what')}</label>
-          {(last || recent.length > 0) && (
-            <div aria-label={t('quicklog.recent')} className="mt-2 flex flex-wrap gap-2" role="group">
-              <button className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-primary bg-surface px-3 text-sm font-semibold text-primary hover:bg-primary-wash" disabled={busy} onClick={copyLast} type="button">
+          <div aria-label={t('quicklog.recent')} className="mt-2 flex flex-wrap gap-2" role="group">
+            {last && (
+              <button className={startButton} disabled={busy} onClick={copyLast} type="button">
                 <RotateCcw aria-hidden="true" className="h-4 w-4" /> {t('quicklog.sameAsLast')}
               </button>
-              {recent.map((r) => (
-                <button className="min-h-11 rounded-full border border-line-strong bg-surface px-3 text-left text-sm hover:bg-ground" disabled={busy} key={r} onClick={() => update({ title: r })} type="button">{r}</button>
-              ))}
-            </div>
-          )}
+            )}
+            <button className={startButton} disabled={busy} onClick={() => setChoosing(true)} type="button">
+              <LayoutList aria-hidden="true" className="h-4 w-4" /> {t('quicklog.tpl.use')}
+            </button>
+            {recent.map((r) => (
+              <button className="min-h-11 rounded-full border border-line-strong bg-surface px-3 text-left text-sm hover:bg-ground" disabled={busy} key={r} onClick={() => update({ title: r })} type="button">{r}</button>
+            ))}
+          </div>
           <input className={`${inputClass} mt-2!`} disabled={busy} id="ql-title" maxLength={150} onChange={set('title')} value={log.title} {...invalid('title', 'ql-title-error')} />
           {problem('title', 'ql-title-error')}
         </div>
@@ -257,6 +284,11 @@ function LogForm({ learner, learnerId, iep, entries, back }) {
           <label className={label} htmlFor="ql-description">{t('quicklog.describe')}</label>
           <textarea className={`${inputClass} min-h-24!`} disabled={busy} id="ql-description" maxLength={5000} onChange={set('description')} value={log.description} {...invalid('description', 'ql-description-error')} />
           {problem('description', 'ql-description-error')}
+          <button aria-describedby="ql-keep-hint" className={`${quietButtonClass} mt-1 gap-1.5`} disabled={busy || keeping.busy || !log.title.trim()} onClick={keepAsTemplate} type="button">
+            <BookmarkPlus aria-hidden="true" className="h-4 w-4" /> {t('quicklog.tpl.keep')}
+          </button>
+          <p className="text-sm text-muted" id="ql-keep-hint">{t('quicklog.tpl.keepHint')}</p>
+          <div aria-live="polite">{keeping.error && <p className="mt-1 text-sm text-danger-text">{keeping.error}</p>}</div>
         </div>
 
         <fieldset aria-describedby={errors.goals ? 'ql-goals-error' : 'ql-goals-hint'}>
@@ -299,6 +331,7 @@ function LogForm({ learner, learnerId, iep, entries, back }) {
           <textarea className={`${inputClass} min-h-16!`} disabled={busy} id="ql-note" maxLength={5000} onChange={set('note')} value={log.note} />
         </div>
       </form>
+      {choosing && <TemplatesPanel onClose={() => setChoosing(false)} onUse={fillFromTemplate} />}
     </FocusLayout>
   )
 }

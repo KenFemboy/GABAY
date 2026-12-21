@@ -1,5 +1,6 @@
 """Import every model here so Alembic autogenerate sees the full metadata."""
 
+from app.models.activity_template import ActivityTemplate
 from app.models.app_setting import AppSetting
 from app.models.assessment import Assessment, AssessmentType, Document, ProcessingStatus
 from app.models.audit import AuditCategory, AuditLog
@@ -37,6 +38,7 @@ from app.models.school_year import SchoolYear
 from app.models.user import Role, User, UserStatus
 
 __all__ = [
+    "ActivityTemplate",
     "AppSetting",
     "AlignmentSource",
     "AlignmentStatus",

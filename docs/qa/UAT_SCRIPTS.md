@@ -81,6 +81,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 | T-07 | Edit a draft evaluation's narrative (there is no Save button). | "Saved hh:mm" appears; reloading keeps the change. | | |
 | T-08 | Open **Analytics**. | Numbers cover only your assigned learners. | | |
 | T-09 | Look for **Audit log** and **Users** in the sidebar. | Not shown. | | |
+| T-11 | **Log the week** for one of your learners: write an activity, tick two goals, **Save as a template**. Open **Log the week** for another learner → **Use a template** → choose it. In the list, rename it, then delete it. | "Saved as a template: …". Using it fills in the activity and ticks that learner's goals with the same skills; a skill the learner's IEP lacks is skipped and the message says so; **Undo** empties it again. Rename and delete work after a question. `qa.teacher2` does not see your templates. | | |
 
 ## C. School Head / SNED Focal
 

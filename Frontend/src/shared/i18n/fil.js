@@ -290,6 +290,7 @@ const fil = {
   'help.topic.logWeek.step.1': 'Pick an activity, or press Same as last week.', // TODO review
   'help.topic.logWeek.step.2': 'Tick the goals it worked on and enter how each one went.', // TODO review
   'help.topic.logWeek.step.3': 'Press Save log. Without internet it stays on this device until you save again.', // TODO review
+  'help.topic.logWeek.step.4': 'An activity you do often: Save as a template, then next time press Use a template. Only you see your templates.', // TODO review
   'help.topic.evaluation.title': 'Year-end evaluation', // TODO review
   'help.topic.evaluation.purpose': 'A summary of the learner\'s year, built from the records.', // TODO review
   'help.topic.evaluation.step.1': 'Read the draft. Each sentence points to the records it comes from.', // TODO review
@@ -469,6 +470,24 @@ const fil = {
   'quicklog.notYet': 'Not yet', // TODO review
   'quicklog.alone': 'Did it alone', // TODO review
   'quicklog.sameAsLast': 'Same as last week', // TODO review
+  'quicklog.tpl.use': 'Use a template', // TODO review
+  'quicklog.tpl.title': 'Your activity templates', // TODO review
+  'quicklog.tpl.intro': 'Choose one to fill in what you did and tick this learner\'s goals with the same skills. Only you see your templates.', // TODO review
+  'quicklog.tpl.none': 'No templates yet. Write what you did, tick the goals, then press “Save as a template”.', // TODO review
+  'quicklog.tpl.count': '{count} of {limit} templates', // TODO review
+  'quicklog.tpl.rename': 'Rename', // TODO review
+  'quicklog.tpl.renameOf': 'Rename {title}', // TODO review
+  'quicklog.tpl.newName': 'New name for “{title}”', // TODO review
+  'quicklog.tpl.delete': 'Delete', // TODO review
+  'quicklog.tpl.deleteOf': 'Delete {title}', // TODO review
+  'quicklog.tpl.deleteTitle': 'Delete “{title}”?', // TODO review
+  'quicklog.tpl.deleteText': 'Logs already saved with it stay as they are.', // TODO review
+  'quicklog.tpl.used': 'Filled in from “{title}”.', // TODO review
+  'quicklog.tpl.skipped.one': '1 skill is not in this learner\'s IEP and was skipped.', // TODO review
+  'quicklog.tpl.skipped.other': '{count} skills are not in this learner\'s IEP and were skipped.', // TODO review
+  'quicklog.tpl.keep': 'Save as a template', // TODO review
+  'quicklog.tpl.keepHint': 'Keeps the activity and the skills of the ticked goals, to use again with any learner.', // TODO review
+  'quicklog.tpl.saved': 'Saved as a template: “{title}”.', // TODO review
   'quicklog.copied': 'Copied from “{title}”.', // TODO review
   'quicklog.today': 'today', // TODO review
   'quicklog.change': 'Change', // TODO review
@@ -1025,6 +1044,9 @@ const fil = {
   'audit.say.goal.create': '{who} added a goal to the goal bank', // TODO review
   'audit.say.goal.import': '{who} imported goals into the goal bank from a spreadsheet', // TODO review
   'audit.say.settings.update': '{who} changed the school settings', // TODO review
+  'audit.say.template.create': '{who} saved an activity template', // TODO review
+  'audit.say.template.update': '{who} changed an activity template', // TODO review
+  'audit.say.template.delete': '{who} deleted an activity template', // TODO review
   'audit.say.goal.update': '{who} changed a goal in the goal bank', // TODO review
   'audit.say.goal.activate': '{who} activated a goal in the goal bank', // TODO review
   'audit.say.goal.archive': '{who} archived a goal in the goal bank', // TODO review

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addLink, confirmLink, createEntry, getActiveIep, getEntry, listEntries, suggestPreview, updateEntry } from '../../api/ilawApi'
 import { getLearner } from '../../api/learnersApi'
 import { createProgress, listProgress } from '../../api/progressApi'
+import { createTemplate, deleteTemplate, listTemplates, updateTemplate } from '../../api/templatesApi'
 import { renderWithAuth, USERS } from '../../test/renderWithAuth'
 import { waitingDrafts } from './drafts'
 import QuickLogPage from './QuickLogPage'
@@ -14,12 +15,15 @@ vi.mock('../../api/ilawApi', () => ({
 }))
 vi.mock('../../api/learnersApi', () => ({ getLearner: vi.fn() }))
 vi.mock('../../api/progressApi', () => ({ createProgress: vi.fn(), listProgress: vi.fn() }))
+vi.mock('../../api/templatesApi', () => ({ createTemplate: vi.fn(), deleteTemplate: vi.fn(), listTemplates: vi.fn(), updateTemplate: vi.fn() }))
+const toast = vi.hoisted(() => ({ show: vi.fn(), dismiss: vi.fn() }))
+vi.mock('../../shared/toast/useToast', () => ({ default: () => toast }))
 
 const GOALS = [
-  { id: 11, statement: 'Will subtract two-digit numbers.', measurement_method: 'percent_accuracy', goal_code: 'MA-004', target_value: 80 },
-  { id: 12, statement: 'Will greet a classmate.', measurement_method: 'trials', goal_code: null, target_value: 4 },
-  { id: 13, statement: 'Will wait for a turn.', measurement_method: 'rubric', goal_code: null, target_value: 4 },
-  { id: 14, statement: 'Will read for longer.', measurement_method: 'duration', goal_code: null, target_value: 10 },
+  { id: 11, statement: 'Will subtract two-digit numbers.', measurement_method: 'percent_accuracy', goal_code: 'MA-004', target_value: 80, domain: 'mathematics', skill_name: 'Addition and subtraction' },
+  { id: 12, statement: 'Will greet a classmate.', measurement_method: 'trials', goal_code: null, target_value: 4, domain: 'behavior_social', skill_name: 'Greetings' },
+  { id: 13, statement: 'Will wait for a turn.', measurement_method: 'rubric', goal_code: null, target_value: 4, domain: 'behavior_social', skill_name: null },
+  { id: 14, statement: 'Will read for longer.', measurement_method: 'duration', goal_code: null, target_value: 10, domain: 'reading', skill_name: 'Fluency' },
 ]
 const LAST = {
   id: 90, title: 'Subtraction with counters', description: 'Counters and number lines.', activity_date: '2026-12-10',
@@ -43,7 +47,13 @@ beforeEach(() => {
   createEntry.mockImplementation((_, body) => Promise.resolve({ data: { id: 70, ...body, alignments: [{ id: 501, iep_goal_id: 11, status: 'suggested' }] } }))
   listProgress.mockResolvedValue({ data: { items: [] } })
   for (const fn of [addLink, confirmLink, createProgress]) fn.mockResolvedValue({ data: {} })
+  listTemplates.mockResolvedValue({ data: { items: [COUNTERS, { id: 2, title: 'Story time', description: '', skills: [] }], limit: 30 } })
 })
+
+const COUNTERS = {
+  id: 1, title: 'Counters and turns', description: 'Subtract with counters, taking turns.',
+  skills: [{ domain: 'mathematics', skill: 'addition and subtraction' }, { domain: 'behavior_social', skill: null }, { domain: 'reading', skill: 'Phonics' }],
+}
 
 describe('QuickLogPage', () => {
   it('saves one activity with a link and a progress record for every ticked goal', async () => {
@@ -102,6 +112,69 @@ describe('QuickLogPage', () => {
     expect(screen.getByLabelText('What did you do?')).toHaveValue('Subtraction with counters')
     expect(screen.getByLabelText('Short description')).toHaveValue('Counters and number lines.')
     expect(screen.getAllByRole('checkbox', { checked: true }).map((c) => c.id)).toEqual(['ql-goal-12'])
+  })
+
+  it('fills the log from a template and ticks the goals with its skills', async () => {
+    const user = userEvent.setup()
+    open()
+    await user.click(await screen.findByRole('button', { name: 'Use a template' }))
+    const panel = screen.getByRole('dialog', { name: 'Your activity templates' })
+    expect(within(panel).getByText('2 of 30 templates')).toBeInTheDocument()
+    await user.click(within(panel).getByRole('button', { name: 'Counters and turns' }))
+
+    expect(screen.queryByRole('dialog', { name: 'Your activity templates' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('What did you do?')).toHaveValue('Counters and turns')
+    expect(screen.getByLabelText('Short description')).toHaveValue('Subtract with counters, taking turns.')
+    // Same area and skill (any case): goals 11 and 13. Reading "Phonics" is not in this IEP.
+    expect(screen.getAllByRole('checkbox', { checked: true }).map((c) => c.id).sort()).toEqual(['ql-goal-11', 'ql-goal-13'])
+    expect(toast.show).toHaveBeenCalledWith(expect.objectContaining({
+      message: "Filled in from “Counters and turns”. 1 skill is not in this learner's IEP and was skipped.", actionLabel: 'Undo',
+    }))
+    toast.show.mock.calls[0][0].onAction()
+    await waitFor(() => expect(screen.getByLabelText('What did you do?')).toHaveValue(''))
+  })
+
+  it('saves the activity and the skills of the ticked goals as a template', async () => {
+    const user = userEvent.setup()
+    createTemplate.mockResolvedValue({ data: { id: 3, title: 'Counting game' } })
+    open()
+    const keep = await screen.findByRole('button', { name: 'Save as a template' })
+    expect(keep).toBeDisabled() // nothing written yet
+    expect(keep).toHaveAccessibleDescription(/to use again with any learner/)
+    await user.type(screen.getByLabelText('What did you do?'), 'Counting game')
+    await tick(/two-digit/)
+    await tick(/wait for a turn/)
+    await user.click(keep)
+    expect(createTemplate).toHaveBeenCalledWith({
+      title: 'Counting game', description: '',
+      skills: [{ domain: 'mathematics', skill: 'Addition and subtraction' }, { domain: 'behavior_social', skill: null }],
+    })
+    expect(toast.show).toHaveBeenCalledWith({ message: 'Saved as a template: “Counting game”.' })
+
+    createTemplate.mockRejectedValueOnce({ response: { data: { error: { message: 'You have 30 templates, the most allowed. Delete one first.' } } } })
+    await user.click(keep)
+    expect(await screen.findByText('You have 30 templates, the most allowed. Delete one first.')).toBeInTheDocument()
+  })
+
+  it('renames and deletes templates from the list', async () => {
+    const user = userEvent.setup()
+    updateTemplate.mockResolvedValue({ data: { ...COUNTERS, title: 'Counters game' } })
+    deleteTemplate.mockResolvedValue({})
+    open()
+    await user.click(await screen.findByRole('button', { name: 'Use a template' }))
+    const panel = within(screen.getByRole('dialog', { name: 'Your activity templates' }))
+    await user.click(await panel.findByRole('button', { name: 'Rename Counters and turns' }))
+    const name = panel.getByLabelText('New name for “Counters and turns”')
+    await user.clear(name)
+    await user.type(name, 'Counters game{Enter}')
+    expect(updateTemplate).toHaveBeenCalledWith(1, { title: 'Counters game' })
+    expect(await panel.findByRole('button', { name: 'Counters game' })).toBeInTheDocument()
+
+    await user.click(panel.getByRole('button', { name: 'Delete Story time' }))
+    await user.click(within(screen.getByRole('alertdialog', { name: 'Delete “Story time”?' })).getByRole('button', { name: 'Delete' }))
+    expect(deleteTemplate).toHaveBeenCalledWith(2)
+    await waitFor(() => expect(panel.queryByRole('button', { name: 'Story time' })).not.toBeInTheDocument())
+    expect(panel.getByText('1 of 30 templates')).toBeInTheDocument()
   })
 
   it('brings the draft back after a reload, for the same teacher only', async () => {

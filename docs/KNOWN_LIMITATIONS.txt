@@ -846,6 +846,10 @@ Behaviour to know
   Coordinator, the School Head and the learner's teachers. A draft cannot be downloaded.
   Paragraphs the AI drafted are not marked in the document, because staff checked them before
   finalizing. Started / ended / target come from the records saved when the evaluation was made.
+- Activity templates (Log the week) belong to one person and are never shared, at most 30 each.
+  A template keeps the area and skill of the goals that were ticked; using it ticks this
+  learner's goals with the same area and skill name. Custom IEP goals without a skill match
+  other goals of the same area without a skill. Skills not in the learner's IEP are skipped.
 - Changing a password signs out every other device and browser. The one where it was changed
   gets a new token and stays signed in, with its open tabs. (Before December 2026 the server
   answered 204 and signed this device out too; the website still handles that answer.)
