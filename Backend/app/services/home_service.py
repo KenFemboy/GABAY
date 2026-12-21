@@ -243,14 +243,22 @@ def head_cards(db: Session, user: User) -> list[Card]:
         Learner.id.in_(ids), Iep.status == "finalized", Iep.finalized_at >= since).order_by(Iep.finalized_at.desc())
     ).unique().all()
     cards.append(_cards_from(ieps, "recent_ieps", "info", "/learners",
-                             lambda r: _item(r[1], f"v{r[0].version_number}", f"/learners/{r[1].id}/ieps/{r[0].id}")))
+                             lambda r: _finished(_item(r[1], f"v{r[0].version_number}", f"/learners/{r[1].id}/ieps/{r[0].id}"),
+                                                 r[0], len(r[0].goals))))
     evals = db.execute(select(Evaluation, Learner).join(Learner, Learner.id == Evaluation.learner_id).where(
         Learner.id.in_(ids), Evaluation.status == "finalized", Evaluation.finalized_at >= since)
         .order_by(Evaluation.finalized_at.desc())
     ).unique().all()
     cards.append(_cards_from(evals, "recent_evaluations", "info", "/learners",
-                             lambda r: _item(r[1], r[0].school_year, f"/learners/{r[1].id}/evaluations/{r[0].id}")))
+                             lambda r: _finished(_item(r[1], r[0].school_year, f"/learners/{r[1].id}/evaluations/{r[0].id}"),
+                                                 r[0], len((r[0].content or {}).get("goals") or []))))
     return [c for c in cards if c]
+
+
+def _finished(item: dict, record: Iep | Evaluation, goal_count: int) -> dict:
+    """"Finalized Jan 9 by Maria Reyes · 4 goals" for the School Head's "Recently finished"."""
+    return {**item, "finalized_at": record.finalized_at, "finalized_by_name": record.finalized_by_name,
+            "goal_count": goal_count}
 
 
 # --- System Administrator -------------------------------------------------------------------------

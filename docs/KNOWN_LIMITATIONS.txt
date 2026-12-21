@@ -818,8 +818,6 @@ Privacy and accounts
 Not possible with the current data (left out of the screens)
 - Notifications (the bell), one-time passwords, "stay signed in on this device" after a
   password change, importing goals from a spreadsheet, a printed copy of the evaluation.
-- The School Head's "Recently finished" list has no dates, names of who finalized, or number
-  of goals, because GET /api/home does not send them.
 
 Behaviour to know
 - A report is one PDF or a set of photos (30 at most), not both. Each file may be up to 15 MB;

@@ -108,6 +108,21 @@ def setup(client, coord_headers, active):
     app.dependency_overrides.pop(get_model_factory, None)
 
 
+def finalized(client, headers, learner_id):
+    """A manual evaluation, filled in and finalized. Returns its JSON."""
+    ev = client.post(f"/api/learners/{learner_id}/evaluations/manual", headers=headers).json()
+    content = ev["content"]
+    content["summary"] = "A good year overall with clear growth in mathematics and motor skills."
+    for g in content["goals"]:
+        g["narrative"] = "Progress was steady according to the recorded data points."
+    content["strengths"] = [{"text": "Helps classmates during group work.", "evidence_ids": ["G1"]}]
+    content["recommendations"] = [{"text": "Keep practising subtraction daily.", "evidence_ids": ["G1"]}]
+    assert client.patch(f"/api/evaluations/{ev['id']}", headers=headers, json=content).status_code == 200
+    final = client.post(f"/api/evaluations/{ev['id']}/finalize", headers=headers)
+    assert final.status_code == 200, final.text
+    return final.json()
+
+
 def preview(client, headers, lid):
     response = client.get(f"/api/learners/{lid}/evaluations/preview", headers=headers)
     assert response.status_code == 200, response.text
@@ -308,6 +323,16 @@ def test_manual_edit_and_finalize(client, coord_headers, setup, make_user, login
     assert [e["status"] for e in listed] == ["finalized"]
     summary = client.get(f"/api/learners/{learner['id']}/summary", headers=coord_headers).json()["modules"]["evaluations"]
     assert summary["available"] and summary["count"] == 1
+
+
+def test_school_head_sees_who_finalized_it(client, coord_headers, setup, make_user, login):
+    learner, iep = setup
+    ev = finalized(client, coord_headers, learner["id"])
+    r = client.get("/api/home", headers=login(make_user(Role.SCHOOL_HEAD)))
+    item = next(c for c in r.json()["cards"] if c["key"] == "recent_evaluations")["items"][0]
+    assert item["to"] == f"/learners/{learner['id']}/evaluations/{ev['id']}"
+    assert (item["finalized_by_name"], item["goal_count"]) == (ev["finalized_by_name"], len(iep["goals"]))
+    assert item["finalized_at"]
 
 
 def test_evaluation_permissions(client, coord_headers, setup, make_user, login):

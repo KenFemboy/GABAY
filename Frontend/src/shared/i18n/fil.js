@@ -61,6 +61,10 @@ const fil = {
   'home.recent.recent_ieps.open': 'Open the IEP for {name}', // TODO review
   'home.recent.recent_evaluations.open': 'Open the year-end evaluation for {name}', // TODO review
   'home.recent.version': 'Version {number}', // TODO review
+  'home.recent.finalized': 'Finalized {date} by {name}', // TODO review
+  'home.recent.finalizedOn': 'Finalized {date}', // TODO review
+  'home.recent.goals.one': '1 goal', // TODO review
+  'home.recent.goals.other': '{count} goals', // TODO review
   'home.recent.open': 'Open', // TODO review
   'home.recent.more.one': '1 more in the last 30 days', // TODO review
   'home.recent.more.other': '{count} more in the last 30 days', // TODO review

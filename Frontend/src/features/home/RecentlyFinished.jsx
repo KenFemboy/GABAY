@@ -5,9 +5,24 @@ import useT from '../../shared/i18n/useT'
 
 const KINDS = ['recent_ieps', 'recent_evaluations']
 
+/** "Finalized Jan 9 by Maria Reyes · 4 goals · Version 2" (older servers send only the version or year). */
+function details(item, kind, t, locale) {
+  const parts = []
+  if (item.finalized_at) {
+    const date = new Date(item.finalized_at).toLocaleDateString(locale, { month: 'short', day: 'numeric' })
+    parts.push(item.finalized_by_name ? t('home.recent.finalized', { date, name: item.finalized_by_name }) : t('home.recent.finalizedOn', { date }))
+  }
+  if (item.goal_count != null) parts.push(t('home.recent.goals', { count: item.goal_count }))
+  parts.push(kind === 'recent_ieps'
+    ? t('home.recent.version', { number: item.sublabel.replace(/^v/, '') })
+    : t('home.schoolYear', { year: item.sublabel }))
+  return parts.join(' · ')
+}
+
 /** Finalized IEPs and evaluations of the last 30 days, newest first in each group. View only. */
 export default function RecentlyFinished({ cards }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const locale = lang === 'fil' ? 'fil-PH' : 'en-PH'
   const recent = KINDS.map((key) => cards.find((c) => c.key === key)).filter(Boolean)
   const total = recent.reduce((sum, c) => sum + c.count, 0)
   const shown = recent.reduce((sum, c) => sum + c.items.length, 0)
@@ -21,11 +36,7 @@ export default function RecentlyFinished({ cards }) {
             <li className="flex items-center gap-3 py-3" key={item.to}>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-ink">{t(`home.recent.${card.key}`, { name: item.label })}</p>
-                <p className="text-sm text-muted">
-                  {card.key === 'recent_ieps'
-                    ? t('home.recent.version', { number: item.sublabel.replace(/^v/, '') })
-                    : t('home.schoolYear', { year: item.sublabel })}
-                </p>
+                <p className="text-sm text-muted">{details(item, card.key, t, locale)}</p>
               </div>
               <Link aria-label={t(`home.recent.${card.key}.open`, { name: item.label })} className={secondaryButtonClass} to={item.to}>{t('home.recent.open')}</Link>
             </li>

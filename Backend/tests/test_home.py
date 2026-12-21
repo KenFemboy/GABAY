@@ -221,7 +221,10 @@ def test_teacher_home_shows_only_assigned_learners(client, coord_headers, active
 def test_school_head_home_is_read_only_overview(client, coord_headers, active, make_user, login):
     learner, iep = active(code="HEAD-1")
     cards = home(client, login(make_user(Role.SCHOOL_HEAD)))
-    assert cards["recent_ieps"]["items"][0]["to"] == f"/learners/{learner['id']}/ieps/{iep['id']}"
+    item = cards["recent_ieps"]["items"][0]
+    assert item["to"] == f"/learners/{learner['id']}/ieps/{iep['id']}"
+    assert (item["finalized_by_name"], item["goal_count"]) == (iep["finalized_by_name"], 3)  # active() has 3 goals
+    assert item["finalized_by_name"] and datetime.fromisoformat(item["finalized_at"]) == datetime.fromisoformat(iep["finalized_at"])
     assert not any(k in cards for k in ("iep_drafts", "goals_to_choose", "reports_to_check"))
 
 
@@ -263,7 +266,8 @@ def test_unusual_signins_are_five_failures_on_one_account_within_15_minutes(
     db_session.commit()
     card = home(client, headers)["unusual_signins"]
     assert card["tone"] == "alert" and card["count"] == 1
-    assert card["items"] == [{"label": "quick@example.test", "sublabel": "5", "to": None, "learner_id": None}]
+    assert [{k: i[k] for k in ("label", "sublabel", "to", "learner_id")} for i in card["items"]] == [
+        {"label": "quick@example.test", "sublabel": "5", "to": None, "learner_id": None}]
     assert "failed_signins" not in home(client, headers)  # one card about sign-ins, not two
 
 

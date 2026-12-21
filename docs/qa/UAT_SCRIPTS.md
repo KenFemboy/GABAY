@@ -84,6 +84,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 | H-02 | Open an IEP, an evaluation and an assessment. | Can read everything; no edit, finalize or upload buttons. | | |
 | H-03 | **Analytics** and **Progress alerts**. | Whole-school numbers; drill-downs work. | | |
 | H-04 | Download an IEP DOCX. | Downloads; the download appears in the learner's History. | | |
+| H-05 | On **Home**, read **Recently finished** (after C-09 finalized an IEP). | Each row says when and by whom it was finalized and how many goals it has, e.g. "Finalized Jan 9 by … · 3 goals · Version 1"; **Open** shows it read-only. | | |
 
 ## D. System Administrator
 

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel
@@ -21,6 +21,10 @@ class CardItem(BaseModel):
     sublabel: str = ""
     to: str | None = None
     learner_id: int | None = None
+    # Only on the School Head's recent_ieps / recent_evaluations items.
+    finalized_at: datetime | None = None
+    finalized_by_name: str | None = None
+    goal_count: int | None = None
 
 
 class HomeCard(BaseModel):

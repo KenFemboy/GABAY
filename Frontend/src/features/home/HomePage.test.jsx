@@ -170,13 +170,15 @@ describe('HomePage', () => {
 
   it('lists recently finished IEPs and evaluations for the School Head, to open but not to approve', async () => {
     getHome.mockResolvedValue({ data: { role: 'school_head', school_year: '2026-2027', cards: [
-      card('recent_ieps', 'info', 7, [{ label: 'Liza Torres', sublabel: 'v2', to: '/learners/4/ieps/8', learner_id: 4 }]),
+      card('recent_ieps', 'info', 7, [{ label: 'Liza Torres', sublabel: 'v2', to: '/learners/4/ieps/8', learner_id: 4,
+        finalized_at: '2027-01-09T12:00:00', finalized_by_name: 'Maria Reyes', goal_count: 4 }]),
       card('recent_evaluations', 'info', 1, [{ label: 'Carlo Gomez', sublabel: '2026-2027', to: '/learners/3/evaluations/2', learner_id: 3 }]),
     ] } })
     const { unmount } = renderWithAuth(<HomePage />, { user: USERS.head })
     const list = await screen.findByRole('region', { name: 'Recently finished' })
     expect(within(list).getByText('IEP for Liza Torres')).toBeInTheDocument()
-    expect(within(list).getByText('Version 2')).toBeInTheDocument()
+    expect(within(list).getByText('Finalized Jan 9 by Maria Reyes · 4 goals · Version 2')).toBeInTheDocument()
+    expect(within(list).getByText('School year 2026-2027')).toBeInTheDocument() // an item without the details
     expect(within(list).getByRole('link', { name: 'Open the IEP for Liza Torres' })).toHaveAttribute('href', '/learners/4/ieps/8')
     expect(within(list).getByRole('link', { name: 'Open the year-end evaluation for Carlo Gomez' })).toHaveAttribute('href', '/learners/3/evaluations/2')
     expect(within(list).getByText('6 more in the last 30 days')).toBeInTheDocument()
