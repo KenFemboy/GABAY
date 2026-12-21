@@ -8,6 +8,7 @@ import useAuth from '../../auth/useAuth'
 import ProgressChart from '../../shared/charts/ProgressChart'
 import Alert from '../../shared/components/Alert'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
+import useConfirm from '../../shared/hooks/useConfirm'
 import useT from '../../shared/i18n/useT'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { DOMAIN_LABELS } from '../assessments/constants'
@@ -28,6 +29,7 @@ export function StatusBadge({ status }) {
 
 function GoalCard({ gp, learnerId, period, canWrite, ilawEntries, onSaved, onDelete }) {
   const { t } = useT()
+  const [confirm, confirmDialog] = useConfirm()
   const [adding, setAdding] = useState(false)
   const s = gp.status
   const unit = gp.goal.target_unit
@@ -75,7 +77,10 @@ function GoalCard({ gp, learnerId, period, canWrite, ilawEntries, onSaved, onDel
           {gp.points.length > 0 && (
             <button
               className={`${secondaryButtonClass} px-3 py-1 text-sm`}
-              onClick={() => { const last = gp.points.at(-1); if (window.confirm(`Delete the data point of ${last.recorded_on}?`)) onDelete(last.id) }}
+              onClick={async () => {
+                const last = gp.points.at(-1)
+                if (await confirm({ title: t('confirm.deletePoint.title', { date: last.recorded_on }), message: t('confirm.cannotUndo'), confirmLabel: t('common.delete'), danger: true })) onDelete(last.id)
+              }}
               type="button"
             >
               Undo last point
@@ -83,6 +88,7 @@ function GoalCard({ gp, learnerId, period, canWrite, ilawEntries, onSaved, onDel
           )}
         </div>
       ))}
+      {confirmDialog}
     </li>
   )
 }

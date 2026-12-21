@@ -18,11 +18,11 @@ const goal = (id, area, status, statement, version = {}) => ({
   id, code: `G-00${id}`, status, in_use: false, created_by_name: 'Maria Reyes',
   current_version: {
     id: id * 10, version_number: 1, domain: area, skill: area.skills[0], statement, measurement_method: 'trials', target_value: 8, target_unit: 'count',
-    criterion: null, grade_band: 'K-3', usage_count: 0, ...version,
+    criterion: null, grade_band: 'K-3', usage_count: 0, used_in_ieps: 0, ...version,
   },
 })
 const GOALS = [
-  goal(1, READING, 'active', 'Given 10 CVC words, the learner will read 8 of 10.', { usage_count: 4 }),
+  goal(1, READING, 'active', 'Given 10 CVC words, the learner will read 8 of 10.', { usage_count: 6, used_in_ieps: 4 }),
   goal(2, READING, 'draft', 'Given a short story, the learner will name 2 characters.'),
   goal(3, COMMUNICATION, 'active', 'During routines, the learner will follow 2-step directions.', { grade_band: 'any' }),
   goal(4, COMMUNICATION, 'archived', 'The learner will greet a classmate 3 times.'),
@@ -48,11 +48,11 @@ describe('GoalBankPage', () => {
     expect(screen.getByRole('button', { name: 'Reading 1' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Active 1', 'Waiting for review 1', 'Archived 0'])
     expect(screen.queryByText(/follow 2-step directions/)).not.toBeInTheDocument()
-    expect(screen.getByText('Measured by: Trials (e.g. 4 of 5) · Grades K–3 · used 4 times · G-001')).toBeInTheDocument()
+    expect(screen.getByText('Measured by: Trials (e.g. 4 of 5) · Grades K–3 · used in 4 IEPs · G-001')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('tab', { name: 'Waiting for review 1' }))
     expect(screen.getByText(/name 2 characters/)).toBeInTheDocument()
-    expect(screen.getByText(/not used yet/)).toBeInTheDocument()
+    expect(screen.getByText(/not in an IEP yet/)).toBeInTheDocument()
     await userEvent.keyboard('{ArrowRight}')
     expect(screen.getByRole('tab', { name: 'Archived 0' })).toHaveFocus()
     expect(screen.getByText('No goals match these filters.')).toBeInTheDocument()

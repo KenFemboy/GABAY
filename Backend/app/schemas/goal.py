@@ -102,6 +102,7 @@ class GoalVersionRead(BaseModel):
     created_by_name: str
     created_at: datetime
     usage_count: int
+    used_in_ieps: int = 0
 
 
 class GoalRead(BaseModel):

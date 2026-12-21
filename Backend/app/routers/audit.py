@@ -11,7 +11,7 @@ import csv
 import io
 from collections.abc import Iterator
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, date, datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import APIError, forbidden
 from app.core.permissions import get_current_user, require_roles
+from app.core.school_time import end_of_day, start_of_day
 from app.db.base import LIKE_ESCAPE, contains_pattern
 from app.db.session import get_db
 from app.models.audit import AuditCategory, AuditLog
@@ -99,9 +100,9 @@ def _query(user: User, f: AuditFilters) -> Select:
     if user.role != Role.SYSTEM_ADMIN.value:
         stmt = stmt.where(AuditLog.category.not_in(COORDINATOR_HIDDEN))
     if f.date_from:
-        stmt = stmt.where(AuditLog.occurred_at >= datetime.combine(f.date_from, time.min, UTC))
+        stmt = stmt.where(AuditLog.occurred_at >= start_of_day(f.date_from))  # school days, not UTC days
     if f.date_to:
-        stmt = stmt.where(AuditLog.occurred_at < datetime.combine(f.date_to + timedelta(days=1), time.min, UTC))
+        stmt = stmt.where(AuditLog.occurred_at < end_of_day(f.date_to))
     if f.actor is not None:
         stmt = stmt.where(AuditLog.actor_user_id == f.actor)
     if f.category:

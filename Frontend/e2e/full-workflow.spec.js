@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 
-import { acceptDialogs, daysAgo, field, navLink, schoolYear, signIn, signOut } from './helpers'
+import { acceptDialogs, confirmDialog, daysAgo, field, navLink, schoolYear, signIn, signOut } from './helpers'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const REPORT = path.join(here, 'fixtures', 'formal_report.pdf')
@@ -73,9 +73,11 @@ test('Coordinator: learner, assessment, OCR, extraction and goal matching', asyn
   await pageText.fill(`${await pageText.inputValue()}\n(Reviewed by the coordinator.)`)
   await page.getByRole('button', { name: 'Save the text' }).click()
   await page.getByRole('button', { name: 'Update the findings' }).click()
+  await confirmDialog(page)
   await expect(page.getByRole('button', { name: 'Update the findings' })).toHaveCount(0)
   // Approve: the report is marked done and we move on to choosing goals.
   await page.getByRole('button', { name: 'Looks right, approve' }).click()
+  await confirmDialog(page)
   await expect(page.getByRole('heading', { name: 'Choose goals' })).toBeVisible()
 
   // 4. Choose goals: one click finds them; accept all strong matches (or the best one).
@@ -85,6 +87,7 @@ test('Coordinator: learner, assessment, OCR, extraction and goal matching', asyn
   const acceptAll = page.getByRole('button', { name: 'Accept all strong matches' })
   if (await acceptAll.count()) {
     await acceptAll.click()
+    await confirmDialog(page)
     await expect(page.getByText(/goals? accepted\./)).toBeVisible()
   } else {
     await page.getByRole('button', { name: 'Accept', exact: true }).first().click()
@@ -127,6 +130,7 @@ test('Coordinator: build, finalize and download the IEP', async ({ page }) => {
 
   await expect(page.getByText('All required information is complete.')).toBeVisible()
   await page.getByRole('button', { name: 'Finalize' }).click()
+  await confirmDialog(page)
   await expect(page.getByText(/Finalized/).first()).toBeVisible()
 
   const download = page.waitForEvent('download')

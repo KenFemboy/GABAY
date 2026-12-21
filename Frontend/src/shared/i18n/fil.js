@@ -205,6 +205,7 @@ const fil = {
   'common.cancel': 'Cancel', // TODO translate
   'common.edit': 'Edit', // TODO translate
   'common.remove': 'Remove', // TODO translate
+  'common.delete': 'Delete', // TODO review
   'common.add': 'Add', // TODO translate
   'common.undo': 'Undo', // TODO translate
   'common.close': 'Close', // TODO translate
@@ -237,10 +238,14 @@ const fil = {
   'review.findNow': 'Find the findings now', // TODO translate
   'review.stale': 'The text changed after these findings were found.', // TODO translate
   'review.refresh': 'Update the findings', // TODO translate
-  'review.refreshConfirm': 'Find the findings again from the corrected text? Changes made in this list will be replaced.', // TODO translate
+  'review.refreshConfirm': 'Changes made in this list will be replaced by what GABAY finds in the corrected text.', // TODO review
+  'review.refreshTitle': 'Find the findings again?', // TODO review
+  'review.refreshOk': 'Find again', // TODO review
   'review.alreadyApproved': 'These findings are approved and used for choosing goals.', // TODO translate
   'review.approve': 'Looks right, approve', // TODO translate
-  'review.approveConfirm': 'Approve these findings? The report is marked as done and the findings are used to suggest goals.', // TODO translate
+  'review.approveConfirm': 'The report is marked as done, and the findings are used to suggest goals.', // TODO review
+  'review.approveTitle': 'Approve these findings?', // TODO review
+  'review.approveOk': 'Approve findings', // TODO review
   'review.approved': 'Findings approved. Next: choose the goals.', // TODO translate
   'review.needsCoordinator': 'The SNED Coordinator approves these findings.', // TODO translate
   'review.changeApproved': 'Change the findings', // TODO translate
@@ -276,8 +281,10 @@ const fil = {
   'match.strongCount.one': '1 strong match', // TODO translate
   'match.strongCount.other': '{count} strong matches', // TODO translate
   'match.acceptAll': 'Accept all strong matches', // TODO translate
-  'match.acceptAllConfirm.one': 'Accept the strong match? You can undo it.', // TODO translate
-  'match.acceptAllConfirm.other': 'Accept all {count} strong matches? You can undo it.', // TODO translate
+  'match.acceptAllConfirm': 'You can undo it.', // TODO review
+  'match.acceptAllTitle.one': 'Accept the strong match?', // TODO review
+  'match.acceptAllTitle.other': 'Accept all {count} strong matches?', // TODO review
+  'match.acceptAllOk': 'Accept', // TODO review
   'match.acceptedAll.one': '1 goal accepted.', // TODO translate
   'match.acceptedAll.other': '{count} goals accepted.', // TODO translate
   'match.notYet': 'Goals have not been found for this learner yet.', // TODO translate
@@ -373,7 +380,8 @@ const fil = {
   'sy.current': 'Current', // TODO translate
   'sy.changeDates': 'Change dates', // TODO translate
   'sy.makeCurrent': 'Make current', // TODO translate
-  'sy.makeCurrentConfirm': 'Make {year} the current school year? Learners are not moved; use "Start the new school year" for that.', // TODO translate
+  'sy.makeCurrentConfirm': 'Learners are not moved; use "Start the new school year" for that.', // TODO review
+  'sy.makeCurrentTitle': 'Make {year} the current school year?', // TODO review
   'sy.madeCurrent': '{year} is now the current school year.', // TODO translate
   'sy.saved': 'Dates saved.', // TODO translate
   'sy.add': 'Add a school year', // TODO translate
@@ -398,7 +406,8 @@ const fil = {
   'roll.copyTeachers': 'Keep the same teachers for the new school year', // TODO translate
   'roll.summary': '{move} move up · {graduate} graduate · {skip} stay', // TODO translate
   'roll.start': 'Start {year}', // TODO translate
-  'roll.confirm': 'Move {move} learners to {to} and mark {graduate} as graduated? This makes {to} the current school year.', // TODO translate
+  'roll.confirm': '{move} learners move to {to} and {graduate} are marked as graduated. {to} becomes the current school year.', // TODO review
+  'roll.confirmTitle': 'Start {to}?', // TODO review
   'roll.doneTitle': '{year} has started', // TODO translate
   'roll.done': '{moved} moved up, {graduated} graduated, {skipped} stayed. {copied} teacher assignments kept.', // TODO translate
   'roll.nextSteps': 'Next: each learner needs a new IEP for this school year. Progress logging uses the new IEP once it is finalized.', // TODO translate
@@ -474,9 +483,9 @@ const fil = {
   'goals.measuredByLine': 'Measured by: {method}', // TODO review
   'goals.grades': 'Grades {band}', // TODO review
   'goals.anyGrade': 'Any grade', // TODO review
-  'goals.used.one': 'used 1 time', // TODO review
-  'goals.used.other': 'used {count} times', // TODO review
-  'goals.notUsed': 'not used yet', // TODO review
+  'goals.used.one': 'used in 1 IEP', // TODO review
+  'goals.used.other': 'used in {count} IEPs', // TODO review
+  'goals.notUsed': 'not in an IEP yet', // TODO review
   'goals.edit': 'Edit', // TODO review
   'goals.editOf': 'Edit goal {code}', // TODO review
   'goals.details': 'Details', // TODO review
@@ -927,6 +936,30 @@ const fil = {
   'eval.fromNumbers': 'From the numbers:', // TODO review
   'eval.writeWithAi': 'Write with AI…', // TODO review
   'confirm.cancel': 'Cancel', // TODO review
+  'confirm.cannotUndo': 'This cannot be undone.', // TODO review
+  'confirm.reread.title': 'Read the report again?', // TODO review
+  'confirm.reread.body': 'The current text and any corrections will be replaced.', // TODO review
+  'confirm.reread.ok': 'Read again', // TODO review
+  'confirm.removeDoc.title': 'Remove {name}?', // TODO review
+  'confirm.removeDoc.body': 'The assessment goes back to Draft.', // TODO review
+  'confirm.done.title': 'Mark this report as done?', // TODO review
+  'confirm.done.body': 'Its document can no longer be removed.', // TODO review
+  'confirm.done.ok': 'Mark as done', // TODO review
+  'confirm.reopen.title': 'Reopen this report for checking?', // TODO review
+  'confirm.reopen.body': 'It can be changed again until it is marked as done.', // TODO review
+  'confirm.reopen.ok': 'Reopen', // TODO review
+  'confirm.deleteGoal.title': 'Delete this draft goal?', // TODO review
+  'confirm.deleteGoal.body': 'It is deleted for good.', // TODO review
+  'confirm.deleteGoal.ok': 'Delete goal', // TODO review
+  'confirm.finalizeIep.title': 'Finalize this IEP?', // TODO review
+  'confirm.finalizeIep.body': 'It becomes read-only; later changes need an amendment.', // TODO review
+  'confirm.finalizeIep.ok': 'Finalize IEP', // TODO review
+  'confirm.discardIep.title': 'Discard this draft IEP?', // TODO review
+  'confirm.discardIep.ok': 'Discard draft', // TODO review
+  'confirm.deleteActivity.title': 'Delete this activity entry?', // TODO review
+  'confirm.removeManual.title': 'Remove this goal?', // TODO review
+  'confirm.removeManual.body': 'You added it yourself, and you can add it again later.', // TODO review
+  'confirm.deletePoint.title': 'Delete the data point of {date}?', // TODO review
   'eval.finalize': 'Finalize evaluation', // TODO review
   'eval.finalizeConfirm': 'Nobody can change it after this. The School Head can open it.', // TODO review
 

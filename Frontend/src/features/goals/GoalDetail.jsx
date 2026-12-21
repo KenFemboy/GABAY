@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { activateGoal, archiveGoal, deleteGoal, getGoal, updateGoal } from '../../api/goalsApi'
 import Alert from '../../shared/components/Alert'
+import useConfirm from '../../shared/hooks/useConfirm'
 import useT from '../../shared/i18n/useT'
 import HistoryPanel from '../../shared/components/HistoryPanel'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
@@ -11,11 +12,12 @@ import { GoalStatusPill } from './GoalCard'
 import GoalForm from './GoalForm'
 
 function VersionBlock({ version, current }) {
+  const { t } = useT()
   return (
     <div className={`rounded-lg border p-3 ${current ? 'border-primary/30 bg-primary-wash' : 'border-line'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span className="font-medium text-body2">Version {version.version_number}{current ? ' (current)' : ''}</span>
-        <span>{version.created_by_name} · {new Date(version.created_at).toLocaleDateString()}{version.usage_count > 0 && ` · used ${version.usage_count}×`}</span>
+        <span>{version.created_by_name} · {new Date(version.created_at).toLocaleDateString()}{version.used_in_ieps > 0 && ` · ${t('goals.used', { count: version.used_in_ieps })}`}</span>
       </div>
       <p className="mt-1 text-sm text-ink">{version.statement}</p>
       <p className="mt-1 text-xs text-muted">
@@ -30,6 +32,7 @@ function VersionBlock({ version, current }) {
 /** Modal with the goal's details, history and (for the Coordinator) actions. `startEditing` opens it on the form. */
 export default function GoalDetail({ goalId, taxonomy, canManage, startEditing = false, onClose, onChanged }) {
   const { t } = useT()
+  const [confirm, confirmDialog] = useConfirm()
   const [goal, setGoal] = useState(null)
   const [error, setError] = useState(null)
   const [editing, setEditing] = useState(startEditing)
@@ -74,7 +77,7 @@ export default function GoalDetail({ goalId, taxonomy, canManage, startEditing =
   }
 
   const remove = async () => {
-    if (!window.confirm('Delete this draft goal permanently?')) return
+    if (!(await confirm({ title: t('confirm.deleteGoal.title'), message: t('confirm.deleteGoal.body'), confirmLabel: t('confirm.deleteGoal.ok'), danger: true }))) return
     setBusy(true)
     try {
       await deleteGoal(goalId)
@@ -137,6 +140,7 @@ export default function GoalDetail({ goalId, taxonomy, canManage, startEditing =
           )}
         </div>
       </div>
+      {confirmDialog}
     </div>
   )
 }

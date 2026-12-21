@@ -119,7 +119,7 @@ def test_change_password_flow(client, make_user, login):
     bad = client.post(
         "/api/auth/change-password",
         headers=headers,
-        json={"current_password": "wrong-password", "new_password": "a-brand-new-password"},
+        json={"current_password": "wrong-password", "new_password": "a-brand-new-password-4"},
     )
     assert bad.status_code == 400
     assert bad.json()["error"]["code"] == "invalid_current_password"
@@ -135,7 +135,7 @@ def test_change_password_flow(client, make_user, login):
     ok = client.post(
         "/api/auth/change-password",
         headers=headers,
-        json={"current_password": DEFAULT_PASSWORD, "new_password": "a-brand-new-password"},
+        json={"current_password": DEFAULT_PASSWORD, "new_password": "a-brand-new-password-4"},
     )
     assert ok.status_code == 204
 
@@ -143,8 +143,27 @@ def test_change_password_flow(client, make_user, login):
     assert client.get("/api/auth/me", headers=headers).status_code == 401
     old = client.post("/api/auth/login", json={"email": user.email, "password": DEFAULT_PASSWORD})
     assert old.status_code == 401
-    new = client.post("/api/auth/login", json={"email": user.email, "password": "a-brand-new-password"})
+    new = client.post("/api/auth/login", json={"email": user.email, "password": "a-brand-new-password-4"})
     assert new.status_code == 200
+
+
+def test_new_passwords_need_a_number_everywhere(client, make_user, login):
+    """The website's checklist says "Has a number"; the server checks it too (change, create, reset)."""
+    user = make_user()
+    no_number = "no-number-in-here"
+    changed = client.post("/api/auth/change-password", headers=login(user),
+                          json={"current_password": DEFAULT_PASSWORD, "new_password": no_number})
+    assert changed.status_code == 422
+    assert changed.json()["error"]["details"][0]["message"].endswith("Password must have a number.")
+
+    admin = make_user(email="admin@example.com", role=Role.SYSTEM_ADMIN)
+    headers = login(admin)
+    created = client.post("/api/users", headers=headers,
+                          json={"name": "No Number", "email": "nn@example.com", "password": no_number, "role": "teacher"})
+    assert created.status_code == 422
+    reset = client.patch(f"/api/users/{user.id}", headers=headers, json={"password": no_number})
+    assert reset.status_code == 422
+    assert client.patch(f"/api/users/{user.id}", headers=headers, json={"password": "has-a-number-7"}).status_code == 200
 
 
 def test_logout_requires_auth_and_succeeds(client, make_user, login):

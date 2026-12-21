@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { deleteDocument, getDocumentUrl, listAssessments, processAssessment } from '../../api/assessmentApi'
 import useAuth from '../../auth/useAuth'
+import useConfirm from '../../shared/hooks/useConfirm'
 import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
@@ -26,6 +27,7 @@ const formatDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString()
 
 function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, onChanged }) {
   const { t } = useT()
+  const [confirm, confirmDialog] = useConfirm()
   const [previewing, setPreviewing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -45,7 +47,7 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
   // or "read again" (replaces the text and any corrections).
   const handleProcess = async () => {
     const reprocess = assessment.processing_status !== 'uploaded'
-    if (reprocess && !window.confirm('Read the report again? The current text and any corrections will be replaced.')) return
+    if (reprocess && !(await confirm({ title: t('confirm.reread.title'), message: t('confirm.reread.body'), confirmLabel: t('confirm.reread.ok') }))) return
     setBusy(true)
     setError(null)
     try {
@@ -59,7 +61,7 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
   }
 
   const handleRemove = async () => {
-    if (!window.confirm(`Remove ${doc.original_filename}? The assessment returns to Draft.`)) return
+    if (!(await confirm({ title: t('confirm.removeDoc.title', { name: doc.original_filename }), message: t('confirm.removeDoc.body'), confirmLabel: t('common.remove'), danger: true }))) return
     setBusy(true)
     setError(null)
     try {
@@ -138,6 +140,7 @@ function AssessmentDetails({ assessment, canWrite, canDelete, canManageStatus, o
       {previewing && doc && (
         <DocumentPreview assessmentId={assessment.id} document={doc} onClose={() => setPreviewing(false)} />
       )}
+      {confirmDialog}
     </div>
   )
 }

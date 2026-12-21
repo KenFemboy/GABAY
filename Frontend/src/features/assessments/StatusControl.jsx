@@ -3,27 +3,32 @@ import { useState } from 'react'
 import { updateAssessmentStatus } from '../../api/assessmentApi'
 import Alert from '../../shared/components/Alert'
 import { secondaryButtonClass } from '../../shared/forms/styles'
+import useConfirm from '../../shared/hooks/useConfirm'
+import useT from '../../shared/i18n/useT'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { MOVE_LABELS } from './constants'
 
 const label = (status) => MOVE_LABELS[status] ?? status
 
-function confirmMessage(current, target) {
-  if (target === 'finalized') return 'Mark this report as done? Its document can no longer be removed.'
-  if (current === 'finalized') return 'Reopen this report for checking?'
+/** The question before a move that matters, or null. */
+function confirmKey(current, target) {
+  if (target === 'finalized') return 'confirm.done'
+  if (current === 'finalized') return 'confirm.reopen'
   return null
 }
 
 /** Coordinator-only buttons for the next allowed statuses (sent by the backend). */
 export default function StatusControl({ assessment, onChanged }) {
+  const { t } = useT()
+  const [confirm, confirmDialog] = useConfirm()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const targets = assessment.next_statuses ?? []
   if (targets.length === 0) return null
 
   const move = async (target) => {
-    const message = confirmMessage(assessment.processing_status, target)
-    if (message && !window.confirm(message)) return
+    const key = confirmKey(assessment.processing_status, target)
+    if (key && !(await confirm({ title: t(`${key}.title`), message: t(`${key}.body`), confirmLabel: t(`${key}.ok`) }))) return
     setBusy(true)
     setError(null)
     try {
@@ -52,6 +57,7 @@ export default function StatusControl({ assessment, onChanged }) {
         ))}
       </div>
       {error && <Alert>{error}</Alert>}
+      {confirmDialog}
     </div>
   )
 }

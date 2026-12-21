@@ -169,7 +169,13 @@ class GoalVersion(Base):
 
     @property
     def usage_count(self) -> int:
+        """Every use, accepted goal suggestions included."""
         return len(self.usages)
+
+    @property
+    def used_in_ieps(self) -> int:
+        """How many IEP goals were copied from this version."""
+        return sum(1 for usage in self.usages if usage.usage_type == "iep_goal")
 
 
 class GoalUsage(Base):

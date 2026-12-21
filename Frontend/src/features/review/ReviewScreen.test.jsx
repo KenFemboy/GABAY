@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -62,10 +62,14 @@ describe('ReviewScreen', () => {
   })
 
   it('approves and moves on to choosing goals', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     approveExtraction.mockResolvedValue({ data: { ...version, status: 'approved' } })
     open()
     await userEvent.click(await screen.findByRole('button', { name: 'Looks right, approve' }))
+    const ask = screen.getByRole('alertdialog', { name: 'Approve these findings?' })
+    await userEvent.click(within(ask).getByRole('button', { name: 'Cancel' }))
+    expect(approveExtraction).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Looks right, approve' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Approve findings' }))
     await waitFor(() => expect(approveExtraction).toHaveBeenCalledWith(9))
     expect(await screen.findByText('Goals page')).toBeInTheDocument()
   })

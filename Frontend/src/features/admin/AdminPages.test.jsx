@@ -24,7 +24,6 @@ const YEARS = {
 
 beforeEach(() => {
   listSchoolYears.mockResolvedValue({ data: YEARS })
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
 })
 afterEach(() => vi.restoreAllMocks())
 
@@ -43,6 +42,9 @@ describe('SchoolYearPage', () => {
       { name: '2027-2028', start_date: '2027-06-01', end_date: '2028-05-31' }))
 
     await userEvent.click(screen.getByRole('button', { name: 'Make current' }))
+    const ask = screen.getByRole('alertdialog', { name: 'Make 2026-2027 the current school year?' })
+    expect(makeCurrentSchoolYear).not.toHaveBeenCalled()
+    await userEvent.click(within(ask).getByRole('button', { name: 'Make current' }))
     await waitFor(() => expect(makeCurrentSchoolYear).toHaveBeenCalledWith(2))
     expect(screen.getByRole('link', { name: 'Start the new school year' })).toHaveAttribute('href', '/admin/school-year/rollover?to=2')
   })
@@ -74,6 +76,9 @@ describe('RolloverPage', () => {
     expect(screen.getByText('1 move up · 1 graduate · 1 stay')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Start 2026-2027' }))
+    const ask = screen.getByRole('alertdialog', { name: 'Start 2026-2027?' })
+    expect(ask).toHaveTextContent('1 learners move to 2026-2027 and 1 are marked as graduated.')
+    await userEvent.click(within(ask).getByRole('button', { name: 'Start 2026-2027' }))
     await waitFor(() => expect(runRollover).toHaveBeenCalled())
     expect(runRollover.mock.calls[0]).toEqual(['2', { copy_assignments: true, items: [
       { learner_id: 7, include: true, graduate: false, new_grade: '3' },

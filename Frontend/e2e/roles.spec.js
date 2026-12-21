@@ -1,7 +1,7 @@
 // Role boundaries as users see them (runs after the full workflow created learner E2E-0001).
 import { expect, test } from '@playwright/test'
 
-import { field, navLink, signIn, signOut } from './helpers'
+import { confirmDialog, field, navLink, signIn, signOut } from './helpers'
 
 test('School Head reads learner records but cannot change them', async ({ page }) => {
   await signIn(page, 'head')
@@ -52,7 +52,6 @@ test('Open tabs share one session', async ({ page, context }) => {
 })
 
 test('The System Admin sets up the school year and checks system health', async ({ page }) => {
-  page.on('dialog', (dialog) => dialog.accept())
   await signIn(page, 'admin')
   await navLink(page, 'School year').click()
   await page.getByRole('button', { name: '+ Add a school year' }).click()
@@ -61,6 +60,7 @@ test('The System Admin sets up the school year and checks system health', async 
   await page.getByRole('button', { name: 'Add a school year' }).click()
   await expect(page.getByText(`${name} added.`)).toBeVisible()
   await page.getByRole('button', { name: 'Make current' }).click()
+  await confirmDialog(page)
   await expect(page.getByText(`${name} is now the current school year.`)).toBeVisible()
 
   await navLink(page, 'System health').click()

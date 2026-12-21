@@ -213,10 +213,12 @@ def test_edit_used_goal_creates_new_version(client, coord_headers, taxonomy, emb
     v1_id = goal["current_version"]["id"]
     goal_service.record_goal_usage(db_session, v1_id, "iep_goal", 7)
     goal_service.record_goal_usage(db_session, v1_id, "iep_goal", 7)  # idempotent
+    goal_service.record_goal_usage(db_session, v1_id, "goal_recommendation", 3)  # accepted, not in an IEP
     db_session.commit()
 
     detail = client.get(f"/api/goals/{goal['id']}", headers=coord_headers).json()
-    assert detail["in_use"] is True and detail["current_version"]["usage_count"] == 1
+    assert detail["in_use"] is True and detail["current_version"]["usage_count"] == 2
+    assert detail["current_version"]["used_in_ieps"] == 1
 
     new_text = "Given 20 CVC words, the learner will decode them aloud with 90% accuracy."
     result = client.patch(f"/api/goals/{goal['id']}", headers=coord_headers,

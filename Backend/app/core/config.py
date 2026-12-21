@@ -83,6 +83,8 @@ class Settings(BaseSettings):
 
     # Printed on generated documents such as the IEP (Stage 9).
     school_name: str = Field(default="Sample School", validation_alias="SCHOOL_NAME")
+    # The school's time zone: which calendar day a moment belongs to (audit date filters).
+    school_timezone: str = Field(default="Asia/Manila", validation_alias="SCHOOL_TIMEZONE")
 
     # Goal matching (Stage 8).
     match_min_score: float = Field(default=0.35, ge=0, le=1, validation_alias="MATCH_MIN_SCORE")

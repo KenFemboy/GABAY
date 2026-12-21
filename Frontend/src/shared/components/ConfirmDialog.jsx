@@ -6,7 +6,7 @@ import useT from '../i18n/useT'
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
 
 /**
- * Asks before something that is hard to undo. Replaces window.confirm, which cannot be styled,
+ * Asks before something that is hard to undo. Replaces the browser's own confirm(), which cannot be styled,
  * translated or read in context. Focus starts on Cancel, stays inside, and goes back afterwards;
  * Esc and the backdrop cancel. `danger` gives the confirm button the danger look.
  */

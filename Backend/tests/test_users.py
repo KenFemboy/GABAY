@@ -11,7 +11,7 @@ def test_non_admin_roles_cannot_manage_users(client, make_user, login, role):
     response = client.post(
         "/api/users",
         headers=headers,
-        json={"name": "X", "email": "x@example.test", "password": "long-enough-pw", "role": "teacher"},
+        json={"name": "X", "email": "x@example.test", "password": "long-enough-pw-1", "role": "teacher"},
     )
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "forbidden"
@@ -31,7 +31,7 @@ def test_admin_can_create_list_and_update_users(client, make_user, login):
         json={
             "name": "  Maria Santos ",
             "email": "Maria.Santos@Example.test",
-            "password": "initial-password",
+            "password": "initial-password-2",
             "role": "teacher",
         },
     )
@@ -65,7 +65,7 @@ def test_duplicate_email_is_rejected(client, make_user, login):
     response = client.post(
         "/api/users",
         headers=login(admin),
-        json={"name": "Dup", "email": existing.email.upper(), "password": "long-enough-pw", "role": "teacher"},
+        json={"name": "Dup", "email": existing.email.upper(), "password": "long-enough-pw-1", "role": "teacher"},
     )
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "email_taken"
@@ -76,7 +76,7 @@ def test_invalid_role_is_rejected(client, make_user, login):
     response = client.post(
         "/api/users",
         headers=login(admin),
-        json={"name": "Bad", "email": "bad@example.test", "password": "long-enough-pw", "role": "superuser"},
+        json={"name": "Bad", "email": "bad@example.test", "password": "long-enough-pw-1", "role": "superuser"},
     )
     assert response.status_code == 422
 

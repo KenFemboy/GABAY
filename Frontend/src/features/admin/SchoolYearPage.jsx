@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { createSchoolYear, listSchoolYears, makeCurrentSchoolYear, updateSchoolYear } from '../../api/schoolYearApi'
 import { ROLES } from '../../auth/roles'
 import useAuth from '../../auth/useAuth'
+import useConfirm from '../../shared/hooks/useConfirm'
 import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import StatusChip from '../../shared/components/StatusChip'
@@ -21,6 +22,7 @@ function nextYearDefaults(items, current) {
 export default function SchoolYearPage() {
   const { user } = useAuth()
   const { t } = useT()
+  const [confirm, confirmDialog] = useConfirm()
   const isAdmin = user.role === ROLES.SYSTEM_ADMIN
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -98,7 +100,11 @@ export default function SchoolYearPage() {
                       <button className={`${secondaryButtonClass} text-sm`} onClick={() => setEditing({ id: y.id, start_date: y.start_date, end_date: y.end_date })} type="button">{t('sy.changeDates')}</button>
                       {!y.is_current && (
                         <button className={`${secondaryButtonClass} text-sm`}
-                          onClick={() => { if (window.confirm(t('sy.makeCurrentConfirm', { year: y.name }))) run(() => makeCurrentSchoolYear(y.id), t('sy.madeCurrent', { year: y.name })) }}
+                          onClick={async () => {
+                            if (await confirm({ title: t('sy.makeCurrentTitle', { year: y.name }), message: t('sy.makeCurrentConfirm', { year: y.name }), confirmLabel: t('sy.makeCurrent') })) {
+                              run(() => makeCurrentSchoolYear(y.id), t('sy.madeCurrent', { year: y.name }))
+                            }
+                          }}
                           type="button">{t('sy.makeCurrent')}</button>
                       )}
                     </span>
@@ -143,6 +149,7 @@ export default function SchoolYearPage() {
           ? <Link className={primaryButtonClass} to={`/admin/school-year/rollover?to=${future[future.length - 1].id}`}>{t('sy.startRollover')}</Link>
           : <p className="text-sm text-muted">{t('sy.addFirst')}</p>}
       </section>
+      {confirmDialog}
     </div>
   )
 }

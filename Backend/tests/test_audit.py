@@ -3,6 +3,7 @@
 import json
 import logging
 import os
+from datetime import UTC, datetime
 
 import pytest
 from conftest import DEFAULT_PASSWORD
@@ -24,7 +25,7 @@ from test_matching import (  # noqa: F401
 
 from app.core.config import get_settings
 from app.core.log_redaction import redact
-from app.models.audit import AuditImmutableError, AuditLog
+from app.models.audit import AuditCategory, AuditImmutableError, AuditLog
 from app.models.learner import LearnerAssignment
 from app.models.user import Role
 from app.scripts.make_ocr_samples import FORMAL_REPORT_PAGES, text_layer_pdf
@@ -448,6 +449,20 @@ def test_viewer_roles(client, db_session, people, make_learner):
     assert "auth" not in opts["categories"] and "learner.view" in opts["actions"]
     bad = client.get("/api/audit?from=2026-02-02&to=2026-02-01", headers=people["admin"][1])
     assert bad.status_code == 422
+
+
+def test_date_filters_use_school_days(client, db_session, people):
+    """An entry at 7:30 AM in Manila (23:30 UTC the day before) belongs to the school's day."""
+    db_session.add(AuditLog(occurred_at=datetime(2026, 2, 2, 23, 30, tzinfo=UTC), actor_name="Early Bird",
+                            category=AuditCategory.ADMIN.value, action="test.early", summary="Early entry", details={}))
+    db_session.commit()
+    headers = people["admin"][1]
+
+    def found(day: str) -> bool:
+        return client.get(f"/api/audit?from={day}&to={day}&action=test.early", headers=headers).json()["total"] == 1
+
+    assert found("2026-02-03")
+    assert not found("2026-02-02")
 
 
 def test_audit_has_no_update_or_delete_route(client, db_session, people):

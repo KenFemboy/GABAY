@@ -20,6 +20,7 @@ import {
 } from '../../api/iepApi'
 import { getLearner } from '../../api/learnersApi'
 import useAuth from '../../auth/useAuth'
+import useConfirm from '../../shared/hooks/useConfirm'
 import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import HistoryPanel from '../../shared/components/HistoryPanel'
@@ -242,6 +243,7 @@ function IepBuilder({ learnerId, iepId }) {
   const toast = useToast()
   const location = useLocation()
   const navigate = useNavigate()
+  const [confirm, confirmDialog] = useConfirm()
   const canEdit = IEP_EDITOR_ROLES.includes(user.role)
   const canFinalize = IEP_FINALIZER_ROLES.includes(user.role)
 
@@ -347,8 +349,8 @@ function IepBuilder({ learnerId, iepId }) {
     setIep(data)
   })
 
-  const handleFinalize = () => {
-    if (!window.confirm('Finalize this IEP? It becomes read-only; later changes need an amendment.')) return
+  const handleFinalize = async () => {
+    if (!(await confirm({ title: t('confirm.finalizeIep.title'), message: t('confirm.finalizeIep.body'), confirmLabel: t('confirm.finalizeIep.ok') }))) return
     act(async () => {
       const { data } = await finalizeIep(iep.id)
       setIep(data)
@@ -365,8 +367,8 @@ function IepBuilder({ learnerId, iepId }) {
     })
   }
 
-  const handleDiscard = () => {
-    if (!window.confirm('Discard this draft IEP? This cannot be undone.')) return
+  const handleDiscard = async () => {
+    if (!(await confirm({ title: t('confirm.discardIep.title'), message: t('confirm.cannotUndo'), confirmLabel: t('confirm.discardIep.ok'), danger: true }))) return
     act(async () => {
       await discardIep(iep.id)
       navigate(`/learners/${learnerId}?tab=iep`)
@@ -514,6 +516,7 @@ function IepBuilder({ learnerId, iepId }) {
         </aside>
       </div>
       <HistoryPanel entityId={iep.id} entityType="iep" key={iep.id} title="IEP history" />
+      {confirmDialog}
     </div>
   )
 }

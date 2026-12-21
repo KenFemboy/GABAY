@@ -15,6 +15,7 @@ import {
   runMatching,
 } from '../../api/matchingApi'
 import useAuth from '../../auth/useAuth'
+import useConfirm from '../../shared/hooks/useConfirm'
 import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
@@ -103,6 +104,7 @@ function EditForm({ rec, submitLabel, onSubmit, onCancel }) {
 
 function SuggestionCard({ rec, need, canWrite, onChanged }) {
   const { t } = useT()
+  const [confirm, confirmDialog] = useConfirm()
   const [mode, setMode] = useState(null) // null | 'edit' | 'reject'
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
@@ -158,7 +160,9 @@ function SuggestionCard({ rec, need, canWrite, onChanged }) {
               <button className={small} disabled={busy} onClick={() => setMode('edit')} type="button">Edit wording</button>
               {rec.source === 'matched'
                 ? <button className={small} disabled={busy} onClick={() => act(() => resetRecommendation(rec.id))} type="button">Undo</button>
-                : <button className={small} disabled={busy} onClick={() => { if (window.confirm('Remove this manually added goal?')) act(() => removeManualGoal(rec.id)) }} type="button">Remove</button>}
+                : <button className={small} disabled={busy} onClick={async () => {
+                  if (await confirm({ title: t('confirm.removeManual.title'), message: t('confirm.removeManual.body'), confirmLabel: t('common.remove'), danger: true })) act(() => removeManualGoal(rec.id))
+                }} type="button">Remove</button>}
             </>
           )}
           {rec.status === 'rejected' && (
@@ -181,6 +185,7 @@ function SuggestionCard({ rec, need, canWrite, onChanged }) {
           <button className="px-2 text-sm text-muted" onClick={() => setMode(null)} type="button">Cancel</button>
         </div>
       )}
+      {confirmDialog}
     </li>
   )
 }
@@ -301,6 +306,7 @@ function Recommendations({ learnerId }) {
   const { user } = useAuth()
   const { t } = useT()
   const toast = useToast()
+  const [confirm, confirmDialog] = useConfirm()
   const location = useLocation()
   const canWrite = ASSESSMENT_WRITER_ROLES.includes(user.role)
 
@@ -352,7 +358,7 @@ function Recommendations({ learnerId }) {
   const run = view.run
   const strongCount = (run?.needs ?? []).flatMap((n) => n.suggestions).filter((s) => s.strength === 'strong' && s.status === 'suggested').length
   const handleAcceptStrong = async () => {
-    if (!window.confirm(t('match.acceptAllConfirm', { count: strongCount }))) return
+    if (!(await confirm({ title: t('match.acceptAllTitle', { count: strongCount }), message: t('match.acceptAllConfirm', { count: strongCount }), confirmLabel: t('match.acceptAllOk') }))) return
     setError(null)
     try {
       const { data } = await acceptStrongMatches(run.id)
@@ -469,6 +475,7 @@ function Recommendations({ learnerId }) {
       </div>
 
       {picker && <GoalPicker learnerId={learnerId} need={picker.need} onAdded={() => { setMessage('Goal added.'); reload() }} onClose={() => setPicker(null)} />}
+      {confirmDialog}
     </div>
   )
 }

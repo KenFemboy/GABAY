@@ -812,25 +812,28 @@ Privacy and accounts
   the same goal.
 - The Administrator sees learner names in the audit log, although the learner pages are closed
   to that role.
-- The password rule "has a number" is checked in the browser only. The server checks length.
+- The open tabs of one browser share the session (BroadcastChannel); it ends when the last tab
+  closes. A browser without BroadcastChannel asks for the password in every new tab.
 
 Not possible with the current data (left out of the screens)
 - Notifications (the bell), one-time passwords, "stay signed in on this device" after a
   password change, importing goals from a spreadsheet, a printed copy of the evaluation.
 - The School Head's "Recently finished" list has no dates, names of who finalized, or number
   of goals, because GET /api/home does not send them.
-- "Used N times" in the goal bank also counts accepted suggestions, not only IEPs.
 
 Behaviour to know
-- A report is one PDF or a set of photos (30 at most), not both. The limit is 15 MB in all.
+- A report is one PDF or a set of photos (30 at most), not both. Each file may be up to 15 MB;
+  large photos are made smaller when they are joined.
 - The goal bank page loads every goal and filters in the browser. That is fine for hundreds
   of goals; for thousands, move the filters to the server.
-- Audit log dates: the From and To filters use UTC days, the headings use local time. In the
-  Philippines an entry from before 8 AM belongs to the previous day in the filters.
+- Audit log From and To filters use the school's days (SCHOOL_TIMEZONE, default Asia/Manila).
 - The server refuses dates after its own "today", so it must run on Philippine time. The Docker
   image sets this (TZ=Asia/Manila). Without Docker, the computer's own time zone counts.
-- 14 other confirmations still use the browser's own dialog. shared/components/ConfirmDialog
-  can replace them.
+- Every confirmation uses GABAY's own dialog. The reason for an IEP amendment is still typed
+  into the browser's own prompt.
+- A page the role can't open, or whose data the server refuses, sends the user home with "You
+  don't have access to that page." A learner a Teacher is not assigned to still shows "Learner
+  not found", so the page does not tell whether that learner exists.
 
 
 -------------------------------------------------------------------------------

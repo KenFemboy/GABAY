@@ -36,7 +36,14 @@ export function schoolYear(today = new Date()) {
   return today.getMonth() >= 5 ? `${y}-${y + 1}` : `${y - 1}-${y}`
 }
 
-/** Accept every window.confirm() on this page. */
+/** Answer "yes" in the app's own confirm dialog (shared/components/ConfirmDialog). */
+export async function confirmDialog(page) {
+  const ask = page.getByRole('alertdialog')
+  await ask.getByRole('button').last().click()
+  await expect(ask).toHaveCount(0)
+}
+
+/** Accept every browser dialog (window.prompt) on this page. */
 export function acceptDialogs(page) {
   page.on('dialog', (dialog) => dialog.accept())
 }

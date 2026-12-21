@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { listSchoolYears, previewRollover, runRollover } from '../../api/schoolYearApi'
+import useConfirm from '../../shared/hooks/useConfirm'
 import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
@@ -13,6 +14,7 @@ const GRADUATE = 'graduate'
 /** "Start the new school year": preview who moves where, adjust, confirm (one transaction). */
 export default function RolloverPage() {
   const { t } = useT()
+  const [confirm, confirmDialog] = useConfirm()
   const [params, setParams] = useSearchParams()
   const [years, setYears] = useState(null)
   const [preview, setPreview] = useState({ key: null, data: null, error: null })
@@ -52,7 +54,8 @@ export default function RolloverPage() {
   }, { move: 0, graduate: 0, skip: 0 })
 
   const submit = async () => {
-    if (!window.confirm(t('roll.confirm', { move: counts.move, graduate: counts.graduate, to: data.to_year }))) return
+    if (!(await confirm({ title: t('roll.confirmTitle', { to: data.to_year }), message: t('roll.confirm', { move: counts.move, graduate: counts.graduate, to: data.to_year }),
+      confirmLabel: t('roll.start', { year: data.to_year }) }))) return
     setBusy(true)
     setError(null)
     try {
@@ -154,6 +157,7 @@ export default function RolloverPage() {
           </div>
         </>
       )}
+      {confirmDialog}
     </div>
   )
 }

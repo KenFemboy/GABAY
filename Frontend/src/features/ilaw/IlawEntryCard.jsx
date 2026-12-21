@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { addLink, changeLink, confirmLink, deleteEntry, rejectLink, resetLink, resuggest, updateEntry } from '../../api/ilawApi'
 import Alert from '../../shared/components/Alert'
 import { inputClass, secondaryButtonClass } from '../../shared/forms/styles'
+import useConfirm from '../../shared/hooks/useConfirm'
+import useT from '../../shared/i18n/useT'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { DOMAIN_LABELS } from '../assessments/constants'
 import IlawEntryForm from './IlawEntryForm'
@@ -61,6 +63,8 @@ function LinkRow({ link, goals, canWrite, onAction }) {
 
 /** One ILAW entry with its aligned IEP goals. */
 export default function IlawEntryCard({ entry, goals, period, canWrite, onChanged, onDeleted }) {
+  const { t } = useT()
+  const [confirm, confirmDialog] = useConfirm()
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState('')
   const [error, setError] = useState(entry.suggestions_error)
@@ -109,7 +113,11 @@ export default function IlawEntryCard({ entry, goals, period, canWrite, onChange
           <div className="flex gap-1">
             <button className={small} disabled={busy} onClick={() => act(() => resuggest(entry.id))} type="button">Re-suggest</button>
             <button className={small} onClick={() => setEditing(true)} type="button">Edit</button>
-            <button className="px-2 text-xs font-medium text-danger-text hover:underline" onClick={() => { if (window.confirm('Delete this activity entry?')) act(async () => { await deleteEntry(entry.id); onDeleted?.() }) }} type="button">Delete</button>
+            <button className="px-2 text-xs font-medium text-danger-text hover:underline" onClick={async () => {
+              if (await confirm({ title: t('confirm.deleteActivity.title'), message: t('confirm.cannotUndo'), confirmLabel: t('common.delete'), danger: true })) {
+                act(async () => { await deleteEntry(entry.id); onDeleted?.() })
+              }
+            }} type="button">Delete</button>
           </div>
         )}
       </div>
@@ -138,6 +146,7 @@ export default function IlawEntryCard({ entry, goals, period, canWrite, onChange
           </div>
         )}
       </div>
+      {confirmDialog}
     </li>
   )
 }

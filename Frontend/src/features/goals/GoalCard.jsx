@@ -16,7 +16,8 @@ export default function GoalCard({ goal, canManage, onEdit, onOpen, score }) {
   const { t } = useT()
   const v = goal.current_version
   const grade = v.grade_band === 'any' ? t('goals.anyGrade') : t('goals.grades', { band: GRADE_BAND_LABELS[v.grade_band] })
-  const used = v.usage_count > 0 ? t('goals.used', { count: v.usage_count }) : t('goals.notUsed')
+  // Only IEPs count: an accepted suggestion is not a goal in use yet.
+  const used = v.used_in_ieps > 0 ? t('goals.used', { count: v.used_in_ieps }) : t('goals.notUsed')
   return (
     <li className={`${cardClass} p-4 sm:p-5`}>
       <div className="flex flex-wrap items-center justify-between gap-2">

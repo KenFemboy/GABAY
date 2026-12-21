@@ -23,6 +23,8 @@ def validate_new_password(value: str) -> str:
         raise ValueError(f"Password must be at least {PASSWORD_MIN_LENGTH} characters.")
     if len(value) > PASSWORD_MAX_LENGTH:
         raise ValueError(f"Password must be at most {PASSWORD_MAX_LENGTH} characters.")
+    if not any(ch.isdigit() for ch in value):  # the website's checklist: "Has a number"
+        raise ValueError("Password must have a number.")
     return value
 
 

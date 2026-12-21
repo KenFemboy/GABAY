@@ -14,6 +14,7 @@ import {
   updateFinding,
 } from '../../api/extractionApi'
 import useAuth from '../../auth/useAuth'
+import useConfirm from '../../shared/hooks/useConfirm'
 import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import HistoryPanel from '../../shared/components/HistoryPanel'
@@ -49,6 +50,7 @@ function ReviewScreen({ learnerId, assessmentId }) {
   const { user } = useAuth()
   const { t } = useT()
   const toast = useToast()
+  const [confirm, confirmDialog] = useConfirm()
   const navigate = useNavigate()
   const canWrite = ASSESSMENT_WRITER_ROLES.includes(user.role)
   const canApprove = EXTRACTION_APPROVER_ROLES.includes(user.role)
@@ -144,13 +146,13 @@ function ReviewScreen({ learnerId, assessmentId }) {
     })
   })
   const handleFind = () => act(async () => setVersion((await runExtraction(assessmentId)).data))
-  const handleRefresh = () => {
-    if (!window.confirm(t('review.refreshConfirm'))) return
+  const handleRefresh = async () => {
+    if (!(await confirm({ title: t('review.refreshTitle'), message: t('review.refreshConfirm'), confirmLabel: t('review.refreshOk') }))) return
     act(async () => setVersion((await refreshExtraction(version.id)).data))
   }
   const handleChangeApproved = () => act(async () => setVersion((await copyExtraction(version.id)).data))
-  const handleApprove = () => {
-    if (!window.confirm(t('review.approveConfirm'))) return
+  const handleApprove = async () => {
+    if (!(await confirm({ title: t('review.approveTitle'), message: t('review.approveConfirm'), confirmLabel: t('review.approveOk') }))) return
     act(async () => {
       await approveExtraction(version.id)
       navigate(`/learners/${learnerId}/goals`, { state: { message: t('review.approved') } })
@@ -274,6 +276,7 @@ function ReviewScreen({ learnerId, assessmentId }) {
       </div>
 
       <HistoryPanel entityId={assessmentId} entityType="assessment" title={t('review.history')} />
+      {confirmDialog}
     </div>
   )
 }
