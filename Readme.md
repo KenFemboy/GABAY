@@ -290,6 +290,9 @@ Endpoints:
 - `POST /api/goals/{id}/activate|archive`
 - `GET /api/goals/index-status`, `POST /api/goals/reindex`
 - `GET /api/goals/search?q=`
+- `GET /api/goals/import/template` (CSV), `POST /api/goals/import/preview` and
+  `POST /api/goals/import` (multipart `file`, CSV, at most 500 rows). Coordinator only; the
+  import adds only the good rows, as drafts, with one `goal.import` audit entry.
 
 ## Semantic goal matching
 

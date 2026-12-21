@@ -19,11 +19,12 @@ import ReviewScreenPage from '../features/review/ReviewScreen'
 import QuickLogPage from '../features/quicklog/QuickLogPage'
 import HelpPage from '../features/help/HelpPage'
 import HomePage from '../features/home/HomePage'
-import { GOAL_READER_ROLES } from '../features/goals/constants'
+import { GOAL_MANAGER_ROLES, GOAL_READER_ROLES } from '../features/goals/constants'
 import GoalRecommendationsPage from '../features/matching/GoalRecommendationsPage'
 import IepBuilderPage from '../features/iep/IepBuilderPage'
 import EvaluationEditorPage from '../features/evaluations/EvaluationEditor'
 import GoalBankPage from '../features/goals/GoalBankPage'
+import GoalImportPage from '../features/goals/GoalImportPage'
 import { LEARNER_EDITOR_ROLES, LEARNER_READER_ROLES } from '../features/learners/constants'
 import LearnerProfilePage from '../features/learners/LearnerProfilePage'
 import LearnersPage from '../features/learners/LearnersPage'
@@ -88,6 +89,9 @@ export default function Routes() {
 
           <Route element={<ProtectedRoute roles={GOAL_READER_ROLES} />}>
             <Route element={<GoalBankPage />} path="/goals" />
+          </Route>
+          <Route element={<ProtectedRoute roles={GOAL_MANAGER_ROLES} />}>
+            <Route element={<GoalImportPage />} path="/goals/import" />
           </Route>
 
           <Route element={<ProtectedRoute roles={AUDIT_ROLES} />}>

@@ -814,10 +814,13 @@ Privacy and accounts
 - The open tabs of one browser share the session (BroadcastChannel); it ends when the last tab
   closes. A browser without BroadcastChannel asks for the password in every new tab.
 
-Not possible with the current data (left out of the screens)
-- Importing goals from a spreadsheet.
-
 Behaviour to know
+- Goals can be imported from a CSV file (Goal bank > Import from a spreadsheet), at most 500
+  rows and 1 MB per file; Excel's .xlsx is not read, so save as CSV first. Every row is checked
+  and shown before anything is added; only the good rows are imported, always as Waiting for
+  review, with one audit entry for the whole import. A goal already in the bank (same sentence,
+  ignoring case, spaces and the final full stop) is left out. Rows that differ only in wording
+  are not caught.
 - A report is one PDF or a set of photos (30 at most), not both. Each file may be up to 15 MB;
   large photos are made smaller when they are joined.
 - The goal bank page loads every goal and filters in the browser. That is fine for hundreds

@@ -1,4 +1,5 @@
 import client from './client'
+import { saveFile } from './download'
 
 export const getTaxonomy = () => client.get('/goal-taxonomy')
 export const createDomain = (data) => client.post('/goal-taxonomy/domains', data)
@@ -28,3 +29,16 @@ export const getIndexStatus = () => client.get('/goals/index-status')
 export const reindexGoals = () => client.post('/goals/reindex')
 /** Semantic search over active goals: { items: [{ goal, score }] } */
 export const searchGoals = (q, k = 10) => client.get('/goals/search', { params: { q, k } })
+
+/** Import from a spreadsheet (Coordinator). The preview changes nothing; the import keeps only good rows. */
+const csvForm = (file) => {
+  const form = new FormData()
+  form.append('file', file)
+  return form
+}
+const multipart = { headers: { 'Content-Type': 'multipart/form-data' } }
+export const previewGoalImport = (file) => client.post('/goals/import/preview', csvForm(file), multipart)
+export const importGoals = (file) => client.post('/goals/import', csvForm(file), multipart)
+export async function downloadGoalTemplate() {
+  saveFile(await client.get('/goals/import/template', { responseType: 'blob' }), 'gabay-goals-template.csv')
+}

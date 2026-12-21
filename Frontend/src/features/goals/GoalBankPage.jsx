@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { createGoal, getIndexStatus, getTaxonomy, listAllGoals, reindexGoals, searchGoals } from '../../api/goalsApi'
 import useAuth from '../../auth/useAuth'
@@ -23,6 +24,9 @@ export default function GoalBankPage() {
   const { user } = useAuth()
   const { t } = useT()
   const canManage = GOAL_MANAGER_ROLES.includes(user.role)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const imported = location.state?.imported ?? null // from GoalImportPage
 
   const [view, setView] = useState('goals') // goals | taxonomy
   const [taxonomy, setTaxonomy] = useState([])
@@ -30,17 +34,21 @@ export default function GoalBankPage() {
   const [all, setAll] = useState(null)
   const [loadError, setLoadError] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [filters, setFilters] = useState(imported ? { ...EMPTY_FILTERS, status: 'draft' } : EMPTY_FILTERS)
   const [shown, setShown] = useState(PAGE_SIZE)
   const [moreOpen, setMoreOpen] = useState(false)
   const [opened, setOpened] = useState(null) // null | { id, edit }
   const [writing, setWriting] = useState(false)
-  const [message, setMessage] = useState(null)
+  const [message, setMessage] = useState(imported ? t('goals.import.done', { count: imported }) : null)
   const [indexStatus, setIndexStatus] = useState(null)
   const [indexBusy, setIndexBusy] = useState(false)
   const [indexError, setIndexError] = useState(null)
   const [similar, setSimilar] = useState(NO_SEARCH)
   const writeButton = useRef(null)
+
+  useEffect(() => {
+    if (imported) navigate('.', { replace: true, state: null }) // not again after a reload
+  }, [imported, navigate])
 
   useEffect(() => {
     let active = true
@@ -194,6 +202,7 @@ export default function GoalBankPage() {
         ) : (
           <div className="flex flex-wrap gap-3">
             <button className={secondaryButtonClass} onClick={() => { setWriting(false); setView('taxonomy') }} type="button">{t('goals.areasAndSkills')}</button>
+            <Link className={secondaryButtonClass} to="/goals/import">{t('goals.import.open')}</Link>
             <button className={writing ? secondaryButtonClass : primaryButtonClass} onClick={() => { setMessage(null); setWriting(true) }} ref={writeButton} type="button">{t('goals.new')}</button>
           </div>
         ))}

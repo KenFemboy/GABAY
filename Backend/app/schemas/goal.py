@@ -183,3 +183,31 @@ class SearchHitRead(BaseModel):
 
 class SearchResult(BaseModel):
     items: list[SearchHitRead]
+
+
+# --- Import from a spreadsheet (CSV) ---
+
+
+class ImportRowRead(BaseModel):
+    row: int  # the spreadsheet row; the column names are row 1
+    statement: str | None
+    area: str
+    skill: str
+    measurement_method: str | None
+    target_value: float | None
+    target_unit: str | None
+    grade_band: str | None
+    errors: list[str]
+
+
+class ImportPreview(BaseModel):
+    rows: list[ImportRowRead]
+    ready: int
+    with_problems: int
+    limit: int
+
+
+class ImportResult(BaseModel):
+    imported: int
+    skipped: int
+    codes: list[str]

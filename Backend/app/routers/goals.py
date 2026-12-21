@@ -2,7 +2,7 @@
 
 from dataclasses import asdict
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -21,6 +21,9 @@ from app.schemas.goal import (
     GoalRead,
     GoalUpdate,
     GoalUpdateResult,
+    ImportPreview,
+    ImportResult,
+    ImportRowRead,
     IndexStatusRead,
     ReindexResult,
     SearchHitRead,
@@ -30,7 +33,7 @@ from app.schemas.goal import (
     SkillUpdate,
     TaxonomyRead,
 )
-from app.services import audit, embedding_service, goal_service
+from app.services import audit, embedding_service, goal_import_service, goal_service
 from app.services.embedding_service import Embedder, EmbeddingUnavailable, get_embedder
 
 router = APIRouter(prefix="/api", tags=["goals"])
@@ -196,6 +199,55 @@ def list_goals(
         limit=limit,
     )
     return GoalList(items=[_goal_read(g) for g in items], total=total)
+
+
+# --- Import from a spreadsheet -------------------------------------------------------------
+
+
+def _row_read(row: goal_import_service.Row) -> ImportRowRead:
+    return ImportRowRead(
+        row=row.line, statement=row.statement,
+        area=row.domain.name if row.domain else row.values["area"],
+        skill=row.skill.name if row.skill else row.values["skill"],
+        measurement_method=row.measurement_method, target_value=row.target_value,
+        target_unit=row.target_unit, grade_band=row.grade_band, errors=row.errors,
+    )
+
+
+@router.get("/goals/import/template")
+def import_template(db: Session = Depends(get_db), user: User = Depends(require_goal_managers)) -> Response:
+    return Response(
+        content=goal_import_service.template(db),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="gabay-goals-template.csv"'},
+    )
+
+
+@router.post("/goals/import/preview", response_model=ImportPreview)
+def import_preview(
+    file: UploadFile = File(..., description="CSV with the template's columns, at most 500 goals"),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_goal_managers),
+) -> ImportPreview:
+    """Checks every row; changes nothing."""
+    rows = goal_import_service.preview(db, file.file.read(goal_import_service.MAX_BYTES + 1))
+    ready = sum(1 for r in rows if r.ok)
+    return ImportPreview(rows=[_row_read(r) for r in rows], ready=ready, with_problems=len(rows) - ready,
+                         limit=goal_import_service.MAX_ROWS)
+
+
+@router.post("/goals/import", response_model=ImportResult, status_code=status.HTTP_201_CREATED)
+def import_goals(
+    file: UploadFile = File(..., description="The same CSV as the preview"),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_goal_managers),
+) -> ImportResult:
+    """Adds the good rows as goals waiting for review, in one transaction with one audit entry."""
+    goals, skipped = goal_import_service.import_goals(db, user, file.file.read(goal_import_service.MAX_BYTES + 1))
+    audit.record(db, user=user, action="goal.import", category=AuditCategory.CHANGE,
+                 summary=f"Imported {len(goals)} goals from a spreadsheet", entity=("goal", None),
+                 details={"rows": len(goals), "skipped": len(skipped)}, commit=True)
+    return ImportResult(imported=len(goals), skipped=len(skipped), codes=[g.code for g in goals])
 
 
 @router.get("/goals/{goal_id}", response_model=GoalDetail)

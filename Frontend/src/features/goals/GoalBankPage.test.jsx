@@ -58,6 +58,13 @@ describe('GoalBankPage', () => {
     expect(screen.getByText('No goals match these filters.')).toBeInTheDocument()
   })
 
+  it('offers the spreadsheet import to the Coordinator, and shows what was just imported', async () => {
+    renderWithAuth(<GoalBankPage />, { user: USERS.coordinator, route: { pathname: '/goals', state: { imported: 3 } }, path: '/goals' })
+    expect(await screen.findByText('3 goals imported. They are waiting for review.')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Waiting for review 1' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('link', { name: 'Import from a spreadsheet' })).toHaveAttribute('href', '/goals/import')
+  })
+
   it('searches the text and the code', async () => {
     open()
     await screen.findByText(/follow 2-step directions/)
@@ -72,6 +79,7 @@ describe('GoalBankPage', () => {
     await screen.findByText(/follow 2-step directions/)
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Write a goal' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Import from a spreadsheet' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Edit goal/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Details of goal G-001' })).toBeInTheDocument()
   })

@@ -301,6 +301,11 @@ const fil = {
   'help.topic.goalBank.step.1': 'Search, or filter by area and status.', // TODO review
   'help.topic.goalBank.step.2': 'Write a goal in its four parts and send it for review.', // TODO review
   'help.topic.goalBank.step.3': 'A new goal is suggested only after it is activated.', // TODO review
+  'help.topic.goalImport.title': 'Import goals from a spreadsheet', // TODO review
+  'help.topic.goalImport.purpose': 'Add many goals at once from a CSV file.', // TODO review
+  'help.topic.goalImport.step.1': 'Download the template and write one goal per row, in its four parts.', // TODO review
+  'help.topic.goalImport.step.2': 'Save it as CSV and choose the file. GABAY checks every row and says what to fix.', // TODO review
+  'help.topic.goalImport.step.3': 'Import adds only the good rows. They wait for review until a Coordinator activates them.', // TODO review
   'help.topic.alerts.title': 'Progress alerts', // TODO review
   'help.topic.alerts.purpose': 'Goals that are falling behind, or that have no recent data.', // TODO review
   'help.topic.alerts.step.1': 'Start with the first row: it is the furthest behind.', // TODO review
@@ -595,6 +600,49 @@ const fil = {
   'health.backup': 'Backups are not checked here: follow docs/BACKUP_PROCEDURE.md.', // TODO translate
 
   'goals.new': 'Write a goal', // TODO review
+  'goals.import.open': 'Import from a spreadsheet', // TODO review
+  'goals.import.title': 'Import goals from a spreadsheet', // TODO review
+  'goals.import.subtitle': 'Goal bank', // TODO review
+  'goals.import.intro': 'Write one goal per row in Excel or Google Sheets, save it as CSV, then choose the file here. GABAY checks every row before anything is added.', // TODO review
+  'goals.import.step1': '1. Start from the template', // TODO review
+  'goals.import.templateText': 'The template has the column names and two example rows. Keep the column names and replace the examples with your goals.', // TODO review
+  'goals.import.template': 'Download the template', // TODO review
+  'goals.import.columns': 'What goes in each column', // TODO review
+  'goals.import.col.area': 'An area of the goal bank, such as Mathematics.', // TODO review
+  'goals.import.col.skill': 'A skill in that area, such as Addition and subtraction.', // TODO review
+  'goals.import.col.condition': 'When or with what, such as “Given 10 subtraction facts and counters”.', // TODO review
+  'goals.import.col.behavior': 'What the learner will do, such as “write the answers”.', // TODO review
+  'goals.import.col.criterion': 'How well, such as “with 80% accuracy”.', // TODO review
+  'goals.import.col.time_frame': 'By when, such as “by the end of the second quarter”.', // TODO review
+  'goals.import.col.measured_by': 'Percent accuracy, Trials, Frequency, Duration, Rate, Rubric level or Checklist.', // TODO review
+  'goals.import.col.target': 'The number to reach, such as 80.', // TODO review
+  'goals.import.col.unit': '%, trials, times, minutes, words per minute or rubric level.', // TODO review
+  'goals.import.col.grades': 'K-3, 4-6, 7-10, 11-12 or any. Empty means any.', // TODO review
+  'goals.import.step2': '2. Choose the file', // TODO review
+  'goals.import.file': 'CSV file', // TODO review
+  'goals.import.fileHint': 'At most 500 goals in one file.', // TODO review
+  'goals.import.checking': 'Checking the file…', // TODO review
+  'goals.import.summary.one': '{name}: {count} goal is ready to import.', // TODO review
+  'goals.import.summary.other': '{name}: {count} goals are ready to import.', // TODO review
+  'goals.import.problems.one': '{count} row has a problem and will be left out.', // TODO review
+  'goals.import.problems.other': '{count} rows have problems and will be left out.', // TODO review
+  'goals.import.rows': 'Rows in the file', // TODO review
+  'goals.import.onlyProblems': 'Show only rows with problems', // TODO review
+  'goals.import.row': 'Row', // TODO review
+  'goals.import.goal': 'Goal', // TODO review
+  'goals.import.check': 'Check', // TODO review
+  'goals.import.ready': 'Ready', // TODO review
+  'goals.import.leftOut': 'Left out', // TODO review
+  'goals.import.noSentence': 'No goal sentence yet: a part is missing.', // TODO review
+  'goals.import.submit.one': 'Import {count} goal', // TODO review
+  'goals.import.submit.other': 'Import {count} goals', // TODO review
+  'goals.import.importing': 'Importing…', // TODO review
+  'goals.import.confirmTitle.one': 'Import {count} goal?', // TODO review
+  'goals.import.confirmTitle.other': 'Import {count} goals?', // TODO review
+  'goals.import.confirmText': 'They will wait for review. Nobody can use them in an IEP until a Coordinator activates them. Rows with problems are left out.', // TODO review
+  'goals.import.confirm': 'Import', // TODO review
+  'goals.import.done.one': '{count} goal imported. It is waiting for review.', // TODO review
+  'goals.import.done.other': '{count} goals imported. They are waiting for review.', // TODO review
   'goals.intro': 'Measurable goals GABAY can suggest. Only Active goals are ever suggested.', // TODO review
   'goals.areasAndSkills': 'Areas and skills', // TODO review
   'goals.back': 'Back to the goals', // TODO review
@@ -957,6 +1005,7 @@ const fil = {
   'audit.say.evaluation.discard': '{who} discarded an evaluation draft for {learner}', // TODO review
   'audit.say.evaluation.download': '{who} downloaded the year-end evaluation of {learner}', // TODO review
   'audit.say.goal.create': '{who} added a goal to the goal bank', // TODO review
+  'audit.say.goal.import': '{who} imported goals into the goal bank from a spreadsheet', // TODO review
   'audit.say.goal.update': '{who} changed a goal in the goal bank', // TODO review
   'audit.say.goal.activate': '{who} activated a goal in the goal bank', // TODO review
   'audit.say.goal.archive': '{who} archived a goal in the goal bank', // TODO review
