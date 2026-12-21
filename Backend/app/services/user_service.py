@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import APIError, conflict
-from app.core.security import hash_password, password_needs_rehash, verify_password
+from app.core.security import generate_password, hash_password, password_needs_rehash, verify_password
 from app.db.base import LIKE_ESCAPE, contains_pattern
 from app.models.user import Role, User, UserStatus
 from app.schemas.user import UserCreate, UserUpdate
@@ -44,6 +44,7 @@ def change_password(db: Session, user: User, current_password: str, new_password
         raise APIError(400, "password_unchanged", "Choose a password different from the current one.")
     user.password_hash = hash_password(new_password)
     user.token_version += 1  # sign out other sessions
+    user.must_change_password = False
     db.commit()
 
 
@@ -74,13 +75,15 @@ def list_users(
 def create_user(db: Session, data: UserCreate) -> User:
     if get_by_email(db, data.email):
         raise conflict("email_taken", "A user with this email already exists.")
+    one_time = generate_password() if data.password is None else None
     user = User(
         name=data.name,
         email=data.email,
-        password_hash=hash_password(data.password),
+        password_hash=hash_password(one_time or data.password),
         role=data.role.value,
         status=UserStatus.ACTIVE.value,
         token_version=0,
+        must_change_password=one_time is not None,
     )
     db.add(user)
     try:
@@ -89,7 +92,19 @@ def create_user(db: Session, data: UserCreate) -> User:
         db.rollback()
         raise conflict("email_taken", "A user with this email already exists.") from exc
     db.refresh(user)
+    user.one_time_password = one_time  # not stored; the response shows it once
     return user
+
+
+def set_one_time_password(db: Session, user: User) -> str:
+    """Replace the password with a new one-time password and sign the account out everywhere."""
+    one_time = generate_password()
+    user.password_hash = hash_password(one_time)
+    user.token_version += 1
+    user.must_change_password = True
+    db.commit()
+    db.refresh(user)
+    return one_time
 
 
 def update_user(db: Session, user: User, data: UserUpdate, acting_user: User) -> User:
@@ -116,8 +131,10 @@ def update_user(db: Session, user: User, data: UserUpdate, acting_user: User) ->
             user.token_version += 1
         user.status = new_status
     if changes.get("password") is not None:
+        # A password the Administrator typed: like creating with a typed one, no forced change.
         user.password_hash = hash_password(changes["password"])
         user.token_version += 1
+        user.must_change_password = False
 
     try:
         db.commit()

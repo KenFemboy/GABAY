@@ -44,14 +44,26 @@ class UserRead(BaseModel):
     role: Role
     status: UserStatus
     last_login_at: datetime | None
+    must_change_password: bool = False
     created_at: datetime
     updated_at: datetime
+
+
+class UserCreated(UserRead):
+    # Only when the server made the password: shown once to the Administrator, never stored in clear.
+    one_time_password: str | None = None
+
+
+class OneTimePassword(BaseModel):
+    user: UserRead
+    one_time_password: str
 
 
 class UserCreate(BaseModel):
     name: PersonName
     email: Email
-    password: NewPassword
+    # Leave out to have the server make a one-time password (the user must change it).
+    password: NewPassword | None = None
     role: Role
 
 

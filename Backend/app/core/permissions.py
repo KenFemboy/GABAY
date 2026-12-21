@@ -6,19 +6,23 @@ navigation as a usability layer.
 
 from collections.abc import Callable
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.core.errors import forbidden, not_authenticated
+from app.core.errors import APIError, forbidden, not_authenticated
 from app.core.security import TokenError, decode_access_token
 from app.db.session import get_db
 from app.models.user import Role, User
 
 _bearer = HTTPBearer(auto_error=False)
 
+# All a user with a one-time password may do until they choose their own.
+FIRST_SIGN_IN_PATHS = frozenset({"/api/auth/me", "/api/auth/change-password", "/api/auth/logout", "/api/auth/refresh"})
+
 
 def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
     db: Session = Depends(get_db),
 ) -> User:
@@ -45,6 +49,8 @@ def get_current_user(
         raise not_authenticated("invalid_token", "Your session is no longer valid. Please sign in again.")
     if not user.is_active:
         raise not_authenticated("account_inactive", "This account is inactive.")
+    if user.must_change_password and request.url.path not in FIRST_SIGN_IN_PATHS:
+        raise APIError(403, "password_change_required", "Choose your own password first.")
     return user
 
 

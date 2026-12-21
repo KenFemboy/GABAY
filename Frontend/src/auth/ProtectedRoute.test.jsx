@@ -20,6 +20,9 @@ function setup({ user, status, roles }) {
             <Route element={<p>Secret page</p>} path="/secret" />
           </Route>
           <Route element={<p>Login page</p>} path="/login" />
+          <Route element={<ProtectedRoute />}>
+            <Route element={<p>Choose your own password page</p>} path="/account/choose-password" />
+          </Route>
           <Route element={<Home />} path="/dashboard" />
         </Routes>
         <NoAccessWatcher />
@@ -41,6 +44,12 @@ describe('ProtectedRoute', () => {
   it('sends anonymous visitors to the login page', () => {
     setup({ user: null })
     expect(screen.getByText('Login page')).toBeInTheDocument()
+  })
+
+  it('lets an account with a one-time password only choose its own password', () => {
+    setup({ user: { ...USERS.teacher, must_change_password: true } })
+    expect(screen.queryByText('Secret page')).not.toBeInTheDocument()
+    expect(screen.getByText('Choose your own password page')).toBeInTheDocument()
   })
 
   it('sends roles that are not allowed home, which says why', () => {

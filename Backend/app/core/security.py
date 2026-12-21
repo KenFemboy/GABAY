@@ -1,5 +1,6 @@
 """Password hashing (Argon2id) and JWT access-token handling."""
 
+import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -15,6 +16,19 @@ _password_hasher = PasswordHasher()
 # Used to spend the same time verifying when a login email does not exist,
 # so response timing does not reveal which accounts exist.
 _DUMMY_HASH = _password_hasher.hash("gabay-dummy-password")
+
+
+# No look-alike characters (0/O, 1/l/I), so it can be read out over the phone.
+ONE_TIME_ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+ONE_TIME_LENGTH = 12
+
+
+def generate_password(length: int = ONE_TIME_LENGTH) -> str:
+    """A random one-time password with at least one letter and one number (the password rules)."""
+    while True:
+        value = "".join(secrets.choice(ONE_TIME_ALPHABET) for _ in range(length))
+        if any(ch.isdigit() for ch in value) and any(ch.isalpha() for ch in value):
+            return value
 
 
 def hash_password(password: str) -> str:

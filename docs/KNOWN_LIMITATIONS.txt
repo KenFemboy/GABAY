@@ -815,8 +815,8 @@ Privacy and accounts
   closes. A browser without BroadcastChannel asks for the password in every new tab.
 
 Not possible with the current data (left out of the screens)
-- One-time passwords, "stay signed in on this device" after a
-  password change, importing goals from a spreadsheet, a printed copy of the evaluation.
+- "Stay signed in on this device" after a password change, importing goals from a
+  spreadsheet, a printed copy of the evaluation.
 
 Behaviour to know
 - A report is one PDF or a set of photos (30 at most), not both. Each file may be up to 15 MB;
@@ -831,6 +831,11 @@ Behaviour to know
   annual reviews in 14 days and accounts never used after 7 days come from the worker's hourly
   check, so they need the worker running. Notifications are deleted after 90 days. There is
   no e-mail or push notification, and marking them as read is not written to the audit log.
+- New accounts and "Set a new password" get a one-time password made by the server, shown to
+  the Administrator once. Until the person chooses their own, the server answers only their
+  own account, sign-out and password change. A password the Administrator types instead
+  ("Type a password instead") is not forced to change. GABAY sends no e-mail: the
+  Administrator hands the password over in person or by phone.
 - Help (the Help button and the /help page) is short text kept in the i18n files, one topic
   per page, with no outside links. Its Filipino text is still an English copy waiting for
   review, like the other new strings.

@@ -127,7 +127,7 @@ const fil = {
   'home.needYou.other': '{count} things need you today.', // TODO review
   'home.card.accounts_waiting.one': '1 account waiting', // TODO review
   'home.card.accounts_waiting.other': '{count} accounts waiting', // TODO review
-  'home.card.accounts_waiting.why': 'They have never signed in. Check that they got their email and password, or set a new password.', // TODO review
+  'home.card.accounts_waiting.why': 'They have never signed in. They sign in with the one-time password you gave them, then choose their own. If they lost it, open the account and set a new password.', // TODO review
   'home.card.accounts_waiting.action': 'Review accounts', // TODO review
   'home.card.teachers_unassigned.why': 'They have no learners this school year, so their home is empty. The SNED Coordinator assigns learners.', // TODO review
   'home.card.unusual_signins.one': 'Unusual sign-ins on 1 account', // TODO review
@@ -791,10 +791,27 @@ const fil = {
   'users.roleHelp.sned_coordinator': 'Reports, goals, IEPs and evaluations', // TODO review
   'users.roleHelp.school_head': 'View-only overview and reports', // TODO review
   'users.roleHelp.system_admin': 'Accounts and settings. Never opens learner records.', // TODO review
-  'users.password': 'First password', // TODO review
-  'users.passwordHelp': 'At least 10 characters. Give it to them in person or by phone. They can change it after they sign in.', // TODO review
+  'users.password': 'Password', // TODO review
+  'users.passwordHelp': 'At least 10 characters with a number. Give it to them in person or by phone.', // TODO review
   'users.resetPassword': 'Set a new password', // TODO review
   'users.resetPasswordHelp': 'Leave this blank to keep the current password. A new one signs them out everywhere.', // TODO review
+  'users.typePassword': 'Their password', // TODO review
+  'users.oneTime.createHelp': 'GABAY makes a one-time password when you create the account. You see it once; they choose their own when they first sign in.', // TODO review
+  'users.oneTime.editHelp': 'A new one-time password signs them out everywhere. They choose their own when they sign in.', // TODO review
+  'users.oneTime.make': 'Set a new password', // TODO review
+  'users.oneTime.type': 'Type a password instead', // TODO review
+  'users.oneTime.letGabay': 'Let GABAY make a one-time password', // TODO review
+  'users.oneTime.confirmTitle': 'Set a new password for {name}?', // TODO review
+  'users.oneTime.confirm': 'They are signed out everywhere. You see the new password once.', // TODO review
+  'users.oneTime.title': 'Password for {name}', // TODO review
+  'users.oneTime.handOver': 'Give this to them in person or by phone. It works only until they choose their own.', // TODO review
+  'users.oneTime.once': 'You will not see it again. If it is lost, set a new password.', // TODO review
+  'users.oneTime.copy': 'Copy', // TODO review
+  'users.oneTime.copied': 'Copied.', // TODO review
+  'users.oneTime.copyFailed': 'Could not copy. Select the password and copy it yourself.', // TODO review
+  'users.oneTime.done': 'Done', // TODO review
+  'users.oneTime.given': 'Remember to give {name} their password.', // TODO review
+  'users.oneTime.pending': 'Must choose their own password', // TODO review
   'users.create': 'Create account', // TODO review
   'users.save': 'Save changes', // TODO review
   'users.saving': 'Saving…', // TODO review
@@ -998,6 +1015,14 @@ const fil = {
   'notify.review_due': '{name}\'s annual IEP review is on {date}', // TODO review
   'notify.account_unused': '{name} has not signed in yet, a week after the account was made', // TODO review
   'password.intro': 'You will be asked to sign in again afterwards.', // TODO translate
+  'password.current': 'Current password', // TODO review
+  'password.new': 'New password', // TODO review
+  'password.firstTitle': 'Choose your own password', // TODO review
+  'password.firstIntro': 'You signed in with a one-time password from the Administrator. Choose your own to start using GABAY.', // TODO review
+  'password.given': 'The password you were given', // TODO review
+  'password.own': 'Your own password', // TODO review
+  'password.firstSave': 'Save my password', // TODO review
+  'password.firstDone': 'Password saved. Sign in with your own password.', // TODO review
   'password.rules': 'Password rules', // TODO review
   'password.rule.length.one': 'At least {count} characters', // TODO review
   'password.rule.length.other': 'At least {count} characters', // TODO review

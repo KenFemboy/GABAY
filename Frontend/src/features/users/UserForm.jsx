@@ -12,11 +12,12 @@ const ROLE_ORDER = [ROLES.TEACHER, ROLES.SNED_COORDINATOR, ROLES.SCHOOL_HEAD, RO
   .filter((role) => ALL_ROLES.includes(role))
 
 /**
- * Create mode (no `user`): name, email, role, first password.
- * Edit mode: name, email, role, status, optional new password.
+ * Create mode (no `user`): name, email, role. GABAY makes a one-time password, unless the
+ * Administrator chooses "Type a password instead".
+ * Edit mode: name, email, role, status; "Set a new password" (`onNewPassword`) or a typed one.
  * `isSelf` locks role/status so admins cannot lock themselves out.
  */
-export default function UserForm({ user, isSelf = false, onSubmit, onCancel }) {
+export default function UserForm({ user, isSelf = false, onSubmit, onCancel, onNewPassword }) {
   const { t } = useT()
   const editing = Boolean(user)
   const [form, setForm] = useState({
@@ -29,6 +30,7 @@ export default function UserForm({ user, isSelf = false, onSubmit, onCancel }) {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const [typing, setTyping] = useState(false) // "Type a password instead"
 
   const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
 
@@ -44,13 +46,14 @@ export default function UserForm({ user, isSelf = false, onSubmit, onCancel }) {
       for (const key of ['name', 'email', 'role', 'status']) {
         if (form[key] !== user[key]) payload[key] = form[key]
       }
-      if (form.password) payload.password = form.password
+      if (typing && form.password) payload.password = form.password
       if (Object.keys(payload).length === 0) {
         onCancel()
         return
       }
     } else {
-      payload = { name: form.name, email: form.email, role: form.role, password: form.password }
+      payload = { name: form.name, email: form.email, role: form.role }
+      if (typing) payload.password = form.password
     }
 
     setSubmitting(true)
@@ -104,14 +107,34 @@ export default function UserForm({ user, isSelf = false, onSubmit, onCancel }) {
           </select>
         </FormField>
       )}
-      <FormField
-        error={errors.password}
-        hint={t(editing ? 'users.resetPasswordHelp' : 'users.passwordHelp')}
-        htmlFor={id('password')}
-        label={t(editing ? 'users.resetPassword' : 'users.password')}
-      >
-        <input autoComplete="new-password" className={inputClass} id={id('password')} onChange={update('password')} type="password" value={form.password} />
-      </FormField>
+      <fieldset className="space-y-2">
+        <legend className="mb-1 text-sm font-medium text-body2">{t('users.password')}</legend>
+        {!typing && (
+          <p className="text-sm text-muted">{t(editing ? 'users.oneTime.editHelp' : 'users.oneTime.createHelp')}</p>
+        )}
+        {editing && !typing && (
+          <button className={`${secondaryButtonClass} text-sm`} disabled={submitting} onClick={onNewPassword} type="button">
+            {t('users.oneTime.make')}
+          </button>
+        )}
+        {typing && (
+          <FormField
+            error={errors.password}
+            hint={t(editing ? 'users.resetPasswordHelp' : 'users.passwordHelp')}
+            htmlFor={id('password')}
+            label={t(editing ? 'users.resetPassword' : 'users.typePassword')}
+          >
+            <input autoComplete="new-password" className={inputClass} id={id('password')} onChange={update('password')} type="password" value={form.password} />
+          </FormField>
+        )}
+        <button
+          className="block min-h-11 text-sm font-semibold text-primary hover:underline"
+          onClick={() => { setTyping((v) => !v); setForm((f) => ({ ...f, password: '' })) }}
+          type="button"
+        >
+          {t(typing ? 'users.oneTime.letGabay' : 'users.oneTime.type')}
+        </button>
+      </fieldset>
 
       <div className="flex flex-wrap gap-3">
         <button className={primaryButtonClass} disabled={submitting} type="submit">

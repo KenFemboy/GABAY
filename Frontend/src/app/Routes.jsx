@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes as ReactRoutes } from 'react-router-dom'
 
-import ProtectedRoute from '../auth/ProtectedRoute'
+import ProtectedRoute, { CHOOSE_PASSWORD_PATH } from '../auth/ProtectedRoute'
 import { ROLES } from '../auth/roles'
 import ChangePasswordPage from '../features/auth/ChangePasswordPage'
 import LoginPage from '../features/auth/LoginPage'
@@ -43,6 +43,11 @@ export default function Routes() {
       </Route>
 
       <Route element={<ProtectedRoute />}>
+        {/* First sign-in with a one-time password (Phase 6): nothing else until it is changed. */}
+        <Route element={<AuthLayout />}>
+          <Route element={<ChangePasswordPage firstSignIn />} path={CHOOSE_PASSWORD_PATH} />
+        </Route>
+
         {/* One task, no sidebar (FocusLayout). */}
         <Route element={<ProtectedRoute roles={LEARNER_READER_ROLES} />}>
           <Route element={<QuickLogPage />} path="/learners/:learnerId/log" />

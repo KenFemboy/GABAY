@@ -1,6 +1,6 @@
 import { Circle, CircleCheck } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import { changePassword } from '../../api/authApi'
 import useAuth from '../../auth/useAuth'
@@ -19,9 +19,13 @@ const RULES = [
   { key: 'password.rule.different', met: ({ current, next }) => next !== '' && next !== current },
 ]
 
-export default function ChangePasswordPage() {
+/**
+ * Change your password. `firstSignIn`: "Choose your own password" after signing in with a
+ * one-time password from the Administrator (the only page such an account can open).
+ */
+export default function ChangePasswordPage({ firstSignIn = false }) {
   const { t } = useT()
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState({ current: '', next: '', confirm: '' })
   const [errors, setErrors] = useState({})
@@ -54,7 +58,7 @@ export default function ChangePasswordPage() {
       // The server invalidates existing tokens on password change; sign in again.
       await logout({
         callServer: false,
-        notice: 'Password changed. Please sign in with your new password.',
+        notice: firstSignIn ? t('password.firstDone') : 'Password changed. Please sign in with your new password.',
       })
       navigate('/login', { replace: true })
     } catch (err) {
@@ -65,17 +69,19 @@ export default function ChangePasswordPage() {
     }
   }
 
+  if (firstSignIn && !user?.must_change_password && !submitting) return <Navigate replace to="/dashboard" />
+
   return (
-    <section className={`${cardClass} max-w-xl p-5 sm:p-8`}>
-      <h1 className="text-2xl font-bold text-ink">{t('header.changePassword')}</h1>
-      <p className="mt-1 text-sm text-muted">{t('password.intro')}</p>
+    <section className={`${cardClass} w-full max-w-xl p-5 sm:p-8`}>
+      <h1 className="text-2xl font-bold text-ink">{t(firstSignIn ? 'password.firstTitle' : 'header.changePassword')}</h1>
+      <p className="mt-1 text-sm text-muted">{t(firstSignIn ? 'password.firstIntro' : 'password.intro')}</p>
 
       <form className="mt-6 space-y-4" noValidate onSubmit={handleSubmit}>
         {formError && <Alert>{formError}</Alert>}
-        <FormField error={errors.current} htmlFor="current" label="Current password">
+        <FormField error={errors.current} htmlFor="current" label={t(firstSignIn ? 'password.given' : 'password.current')}>
           <input autoComplete="current-password" className={inputClass} id="current" {...(errors.current ? describe('current') : {})} onChange={update('current')} type="password" value={form.current} />
         </FormField>
-        <FormField error={errors.next} htmlFor="next" label="New password">
+        <FormField error={errors.next} htmlFor="next" label={t(firstSignIn ? 'password.own' : 'password.new')}>
           <input autoComplete="new-password" className={inputClass} id="next" {...(errors.next ? describe('next') : { 'aria-describedby': 'password-rules' })} onChange={update('next')} type="password" value={form.next} />
         </FormField>
         <ul aria-label={t('password.rules')} className="space-y-1.5 text-sm" id="password-rules">
@@ -96,9 +102,13 @@ export default function ChangePasswordPage() {
         </FormField>
         <div className="flex flex-wrap gap-3">
           <button className={primaryButtonClass} disabled={submitting || !form.current} type="submit">
-            {submitting ? t('common.saving') : t('header.changePassword')}
+            {submitting ? t('common.saving') : t(firstSignIn ? 'password.firstSave' : 'header.changePassword')}
           </button>
-          <Link className={secondaryButtonClass} to="/dashboard">{t('common.cancel')}</Link>
+          {firstSignIn ? (
+            <button className={secondaryButtonClass} onClick={() => logout()} type="button">{t('header.signOut')}</button>
+          ) : (
+            <Link className={secondaryButtonClass} to="/dashboard">{t('common.cancel')}</Link>
+          )}
         </div>
       </form>
     </section>

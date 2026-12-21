@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as authApi from '../api/authApi'
-import client, { getToken, NO_ACCESS_EVENT, SESSION_EXPIRED_EVENT, setToken } from '../api/client'
+import client, { getToken, NO_ACCESS_EVENT, PASSWORD_CHANGE_EVENT, SESSION_EXPIRED_EVENT, setToken } from '../api/client'
 import { USERS } from '../test/renderWithAuth'
 import { AuthProvider } from './AuthContext'
 import { getClockOffset } from './session'
@@ -140,5 +140,16 @@ describe('answers the API client acts on', () => {
     await refuse(403, { code: 'forbidden' })
     expect(noAccess).toHaveBeenCalledTimes(1)
     window.removeEventListener(NO_ACCESS_EVENT, noAccess)
+  })
+
+  it('reports an account that must choose its own password first', async () => {
+    setToken('current')
+    const mustChange = vi.fn()
+    window.addEventListener(PASSWORD_CHANGE_EVENT, mustChange)
+    await refuse(403, { code: 'forbidden' })
+    expect(mustChange).not.toHaveBeenCalled()
+    await refuse(403, { method: 'post', code: 'password_change_required' })
+    expect(mustChange).toHaveBeenCalledTimes(1)
+    window.removeEventListener(PASSWORD_CHANGE_EVENT, mustChange)
   })
 })

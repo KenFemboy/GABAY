@@ -6,7 +6,7 @@ from app.core.permissions import require_admin, require_roles
 from app.db.session import get_db
 from app.models.audit import AuditCategory
 from app.models.user import Role, User, UserStatus
-from app.schemas.user import UserBrief, UserCreate, UserList, UserRead, UserUpdate
+from app.schemas.user import OneTimePassword, UserBrief, UserCreate, UserCreated, UserList, UserRead, UserUpdate
 from app.services import audit, learner_service, user_service
 
 router = APIRouter(prefix="/api/users", tags=["users"])
@@ -37,17 +37,37 @@ def list_teachers(
     return learner_service.list_assignable_teachers(db)
 
 
-@router.post("", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=UserCreated, status_code=status.HTTP_201_CREATED)
 def create_user(
     payload: UserCreate,
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin),
 ) -> User:
+    """Without a password, the server makes a one-time password and returns it once."""
     user = user_service.create_user(db, payload)
+    details = {"role": user.role, "status": user.status}
+    if user.one_time_password is not None:
+        details["one_time"] = True  # never the password itself
     audit.record(db, user=admin, action="user.create", category=AuditCategory.ADMIN,
-                 summary="Created user account", entity=("user", user.id),
-                 details={"role": user.role, "status": user.status}, commit=True)
+                 summary="Created user account", entity=("user", user.id), details=details, commit=True)
     return user
+
+
+@router.post("/{user_id}/one-time-password", response_model=OneTimePassword)
+def one_time_password(
+    user_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+) -> dict:
+    """"Set a new password": the server makes one, signs the account out everywhere and returns it once."""
+    user = db.get(User, user_id)
+    if user is None:
+        raise not_found("User not found.")
+    password = user_service.set_one_time_password(db, user)
+    audit.record(db, user=admin, action="user.password_reset", category=AuditCategory.ADMIN,
+                 summary="Reset user password", entity=("user", user.id), details={"one_time": True},
+                 commit=True)
+    return {"user": user, "one_time_password": password}
 
 
 @router.get("/{user_id}", response_model=UserRead)

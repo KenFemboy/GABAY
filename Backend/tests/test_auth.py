@@ -24,7 +24,7 @@ def test_login_returns_token_and_safe_user(client, make_user):
     assert body["user"]["email"] == user.email
     assert body["user"]["role"] == "sned_coordinator"
     assert "password_hash" not in body["user"]
-    assert "password" not in response.text
+    assert "password" not in response.text.replace('"must_change_password"', "")
 
 
 def test_password_is_stored_hashed(make_user):

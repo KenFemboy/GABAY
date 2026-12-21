@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import * as authApi from '../api/authApi'
-import { SESSION_EXPIRED_EVENT, clearToken, getToken, setToken } from '../api/client'
+import { PASSWORD_CHANGE_EVENT, SESSION_EXPIRED_EVENT, clearToken, getToken, setToken } from '../api/client'
 import { AuthContext } from './context'
 import NoAccessWatcher from './NoAccessWatcher'
 import { getClockOffset, rememberClock, setClockOffset } from './session'
@@ -98,6 +98,13 @@ export function AuthProvider({ children }) {
     }
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
+  }, [])
+
+  // The server says this account must choose its own password first: ProtectedRoute shows that page.
+  useEffect(() => {
+    const onMustChange = () => setState((s) => (s.user ? { ...s, user: { ...s.user, must_change_password: true } } : s))
+    window.addEventListener(PASSWORD_CHANGE_EVENT, onMustChange)
+    return () => window.removeEventListener(PASSWORD_CHANGE_EVENT, onMustChange)
   }, [])
 
   /** A new token for this device: kept here and handed to the other tabs. */

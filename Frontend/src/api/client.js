@@ -7,6 +7,8 @@ const TOKEN_KEY = 'gabay.accessToken'
 export const SESSION_EXPIRED_EVENT = 'gabay:session-expired'
 /** A page's data was refused for this role (403 "forbidden" on a GET): the app goes home and says so. */
 export const NO_ACCESS_EVENT = 'gabay:no-access'
+/** The account still has a one-time password: only "Choose your own password" works (403). */
+export const PASSWORD_CHANGE_EVENT = 'gabay:password-change-required'
 
 export function getToken() {
   try {
@@ -49,6 +51,9 @@ client.interceptors.response.use(
     const isGet = (error.config?.method ?? 'get').toLowerCase() === 'get'
     if (error.response?.status === 403 && current && isGet && error.response.data?.error?.code === 'forbidden') {
       window.dispatchEvent(new CustomEvent(NO_ACCESS_EVENT))
+    }
+    if (error.response?.status === 403 && current && error.response.data?.error?.code === 'password_change_required') {
+      window.dispatchEvent(new CustomEvent(PASSWORD_CHANGE_EVENT))
     }
     if (error.response?.status === 401 && current) {
       clearToken()

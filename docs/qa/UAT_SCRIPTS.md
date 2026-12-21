@@ -93,7 +93,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 
 | ID | Steps | Expected result | P/F | Notes |
 |---|---|---|---|---|
-| A-01 | Sign in. **Users** → **Add a user** (Teacher) with a made-up email and a first password; sign in as that user in a private window. | The new account works. | | |
+| A-01 | Sign in. **Users** → **Add a user** (Teacher) with a made-up email → **Create account**. Copy the password shown, then **Done**. Sign in as that user in a private window. Then open the account again → **Set a new password**. | GABAY shows a 12-character password once, with "Give this to them in person or by phone. It works only until they choose their own." After **Done** it cannot be seen again; the list says "Must choose their own password". The new user sees only **Choose your own password** until they save their own (the rule checklist ticks while typing), then signs in with it. **Set a new password** signs them out and shows a new one-time password. **Type a password instead** still works. | | |
 | A-02 | Edit that user: change the role to School Head, then set **Inactive**. | The private window's session ends on the next action; the user cannot sign in. | | |
 | A-03 | In a private window, enter a wrong password 6 times for any email. | After 5 failures: "Too many failed sign-in attempts. Try again in 15 minutes." Same message for an email that does not exist. | | |
 | A-04 | **Audit log**: set **What** to **Sign-ins**, then **Show results**. | The failed attempts and the throttling are listed with time, and the IP address under **Details**. 5 or more failures in 15 minutes are marked **Unusual**, here and on Home. | | |

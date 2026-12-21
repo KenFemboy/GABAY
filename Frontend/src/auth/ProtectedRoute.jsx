@@ -2,6 +2,8 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import useAuth from './useAuth'
 
+export const CHOOSE_PASSWORD_PATH = '/account/choose-password'
+
 /**
  * Usability layer only: hides pages the user cannot use. The backend still
  * enforces every permission.
@@ -23,6 +25,11 @@ export default function ProtectedRoute({ roles }) {
 
   if (!user) {
     return <Navigate replace state={{ from: location }} to="/login" />
+  }
+
+  // A one-time password from the Administrator: nothing else until they choose their own.
+  if (user.must_change_password && location.pathname !== CHOOSE_PASSWORD_PATH) {
+    return <Navigate replace to={CHOOSE_PASSWORD_PATH} />
   }
 
   // Not for this role: home, which says so (features/home/HomePage.jsx).

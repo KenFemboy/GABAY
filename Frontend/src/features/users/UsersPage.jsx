@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-import { createUser, listUsers, updateUser } from '../../api/usersApi'
+import { createUser, listUsers, setOneTimePassword, updateUser } from '../../api/usersApi'
 import { ALL_ROLES, ROLE_LABELS } from '../../auth/roles'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
 import StatusPill from '../../shared/components/StatusPill'
+import useConfirm from '../../shared/hooks/useConfirm'
 import useMediaQuery from '../../shared/hooks/useMediaQuery'
 import { cardClass, inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import useT from '../../shared/i18n/useT'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import { accountState, lastSignIn } from './lastSignIn'
+import OneTimePassword from './OneTimePassword'
 import UserForm from './UserForm'
 
 const STATES = ['active', 'waiting', 'inactive']
@@ -41,9 +43,12 @@ export default function UsersPage() {
   const [editing, setEditing] = useState(null) // null | 'new' | user object
   const [message, setMessage] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [oneTime, setOneTime] = useState(null) // { name, password }: shown once
+  const [confirm, confirmDialog] = useConfirm()
   const openedBy = useRef(null)
+  const panelOpen = editing !== null || oneTime !== null
   // On small screens, and beside the open panel, everything about a person goes under their name.
-  const roomy = useMediaQuery('(min-width: 1024px)') && editing === null
+  const roomy = useMediaQuery('(min-width: 1024px)') && !panelOpen
 
   useEffect(() => {
     let active = true
@@ -70,6 +75,7 @@ export default function UsersPage() {
   const open = (what, e) => {
     openedBy.current = e.currentTarget
     setMessage(null)
+    setOneTime(null)
     setEditing(what)
   }
   const close = () => {
@@ -79,9 +85,39 @@ export default function UsersPage() {
 
   const handleCreate = async (payload) => {
     const { data: created } = await createUser(payload)
+    reload()
+    if (created.one_time_password) {
+      setEditing(null)
+      setOneTime({ name: created.name, password: created.one_time_password })
+      return
+    }
     close()
     setMessage(t('users.created', { name: created.name }))
-    reload()
+  }
+
+  const handleNewPassword = async () => {
+    const person = editing
+    const ok = await confirm({
+      title: t('users.oneTime.confirmTitle', { name: person.name }),
+      message: t('users.oneTime.confirm'),
+      confirmLabel: t('users.oneTime.make'),
+    })
+    if (!ok) return
+    try {
+      const { data } = await setOneTimePassword(person.id)
+      setEditing(null)
+      setOneTime({ name: data.user.name, password: data.one_time_password })
+      reload()
+    } catch (err) {
+      setMessage(null)
+      setLoadState((s) => ({ ...s, error: getErrorMessage(err) }))
+    }
+  }
+
+  const doneWithPassword = () => {
+    setMessage(t('users.oneTime.given', { name: oneTime.name }))
+    setOneTime(null)
+    openedBy.current?.focus()
   }
 
   const handleUpdate = async (payload) => {
@@ -103,12 +139,15 @@ export default function UsersPage() {
 
       <div aria-live="polite">{message && <Alert tone="success">{message}</Alert>}</div>
 
-      <div className={`grid items-start gap-6 ${editing === null ? '' : 'lg:grid-cols-[minmax(0,1fr)_22rem]'}`}>
+      {confirmDialog}
+      <div className={`grid items-start gap-6 ${panelOpen ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : ''}`}>
+        {oneTime && <OneTimePassword name={oneTime.name} onDone={doneWithPassword} password={oneTime.password} />}
         {editing !== null && (
           <UserPanel key={editing === 'new' ? 'new' : editing.id} title={editing === 'new' ? t('users.new') : t('users.edit', { name: editing.name })}>
             <UserForm
               isSelf={editing !== 'new' && editing.id === currentUser.id}
               onCancel={close}
+              onNewPassword={handleNewPassword}
               onSubmit={editing === 'new' ? handleCreate : handleUpdate}
               user={editing === 'new' ? undefined : editing}
             />
@@ -155,6 +194,7 @@ export default function UsersPage() {
                           {u.name}{u.id === currentUser.id && <span className="ml-2 text-sm font-normal text-muted">{t('users.you')}</span>}
                         </span>
                         <span className="block text-sm text-muted wrap-anywhere">{u.email}</span>
+                        {u.must_change_password && u.status === 'active' && <span className="block text-sm text-amber-text">{t('users.oneTime.pending')}</span>}
                         {!roomy && (
                           <>
                             <span className="block text-sm text-body2">{role}</span>

@@ -40,4 +40,26 @@ describe('ChangePasswordPage', () => {
     await waitFor(() => expect(changePassword).toHaveBeenCalledWith('old-password-1', 'sampaguita2027'))
     expect(auth.logout).toHaveBeenCalledWith(expect.objectContaining({ callServer: false }))
   })
+
+  it('asks a first-time user to choose their own password, and lets them sign out instead', async () => {
+    const user = userEvent.setup()
+    const { auth } = renderWithAuth(<ChangePasswordPage firstSignIn />, { user: { ...USERS.teacher, must_change_password: true }, route: '/p', path: '/p' })
+    expect(screen.getByRole('heading', { name: 'Choose your own password' })).toBeInTheDocument()
+    expect(screen.getByText(/one-time password from the Administrator/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Cancel' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
+    expect(auth.logout).toHaveBeenCalledWith()
+    await user.type(screen.getByLabelText('The password you were given'), 'Ab3dEf7hJk9m')
+    await user.type(screen.getByLabelText('Your own password'), 'my-own-password-5')
+    await user.type(screen.getByLabelText('Type the new password again'), 'my-own-password-5')
+    changePassword.mockResolvedValue({})
+    await user.click(screen.getByRole('button', { name: 'Save my password' }))
+    await waitFor(() => expect(changePassword).toHaveBeenCalledWith('Ab3dEf7hJk9m', 'my-own-password-5'))
+    expect(auth.logout).toHaveBeenLastCalledWith(expect.objectContaining({ notice: 'Password saved. Sign in with your own password.' }))
+  })
+
+  it('is not shown once the password is their own', () => {
+    renderWithAuth(<ChangePasswordPage firstSignIn />, { user: USERS.teacher, route: '/p', path: '/p', extraRoutes: <Route element={<p>Home page</p>} path="/dashboard" /> })
+    expect(screen.getByText('Home page')).toBeInTheDocument()
+  })
 })
