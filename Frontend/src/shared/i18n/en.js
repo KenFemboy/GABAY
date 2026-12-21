@@ -836,6 +836,7 @@ const en = {
   'session.saveFirst': 'Save your work, or stay signed in.',
   'session.failed': 'We couldn\'t reach the server. Check your connection and try again.',
   'session.stay': 'Stay signed in',
+  'noAccess.message': "You don't have access to that page.",
   'password.intro': 'You will be asked to sign in again afterwards.',
   'password.rules': 'Password rules',
   'password.rule.length.one': 'At least {count} characters',

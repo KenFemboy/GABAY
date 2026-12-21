@@ -838,6 +838,7 @@ const fil = {
   'session.saveFirst': 'Save your work, or stay signed in.', // TODO review
   'session.failed': 'We couldn\'t reach the server. Check your connection and try again.', // TODO review
   'session.stay': 'Stay signed in', // TODO review
+  'noAccess.message': "You don't have access to that page.", // TODO review
   'password.intro': 'You will be asked to sign in again afterwards.', // TODO translate
   'password.rules': 'Password rules', // TODO review
   'password.rule.length.one': 'At least {count} characters', // TODO review

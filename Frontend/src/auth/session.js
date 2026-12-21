@@ -25,6 +25,26 @@ export function rememberClock(token) {
   }
 }
 
+/** This tab's clock correction, to hand to another tab with the token (null when unknown). */
+export function getClockOffset() {
+  try {
+    const value = sessionStorage.getItem(CLOCK_KEY)
+    return value === null ? null : Number(value)
+  } catch {
+    return null
+  }
+}
+
+/** Takes the clock correction another tab worked out (a token received later can't be used for that). */
+export function setClockOffset(offset) {
+  if (offset === null || offset === undefined || Number.isNaN(Number(offset))) return
+  try {
+    sessionStorage.setItem(CLOCK_KEY, String(Number(offset)))
+  } catch {
+    // storage unavailable; the device clock is used as it is
+  }
+}
+
 /** Seconds until the token ends (0 or less: it has ended), or null when that can't be read. */
 export function secondsLeft(token) {
   const ends = token ? readClaims(token)?.exp : null

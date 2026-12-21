@@ -1,6 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
-import UnauthorizedPage from '../shared/components/UnauthorizedPage'
 import useAuth from './useAuth'
 
 /**
@@ -26,8 +25,9 @@ export default function ProtectedRoute({ roles }) {
     return <Navigate replace state={{ from: location }} to="/login" />
   }
 
+  // Not for this role: home, which says so (features/home/HomePage.jsx).
   if (roles && !roles.includes(user.role)) {
-    return <UnauthorizedPage />
+    return <Navigate replace state={{ noAccess: true }} to="/dashboard" />
   }
 
   return <Outlet />

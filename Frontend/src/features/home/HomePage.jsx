@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { getHome } from '../../api/homeApi'
 import { NAV_ITEMS } from '../../app/navigation'
@@ -8,6 +8,7 @@ import useAuth from '../../auth/useAuth'
 import useT from '../../shared/i18n/useT'
 import Alert from '../../shared/components/Alert'
 import TodoCard from '../../shared/components/TodoCard'
+import useToast from '../../shared/toast/useToast'
 import { getErrorMessage } from '../../shared/utils/apiError'
 import DashboardSummary from '../dashboard/DashboardSummary'
 import RecentlyFinished from './RecentlyFinished'
@@ -35,7 +36,18 @@ const HEALTH_VALUE = { ok: 'health.ok', missing: 'health.missing' }
 export default function HomePage() {
   const { user } = useAuth()
   const { t, lang } = useT()
+  const toast = useToast()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [state, setState] = useState({ loading: true, error: null, data: null })
+  const noAccess = Boolean(location.state?.noAccess)
+
+  // Sent here from a page this role can't open (auth/ProtectedRoute.jsx, auth/NoAccessWatcher.jsx).
+  useEffect(() => {
+    if (!noAccess) return
+    toast.show({ message: t('noAccess.message') })
+    navigate('.', { replace: true, state: null }) // not again after a reload
+  }, [noAccess, toast, t, navigate])
 
   useEffect(() => {
     let active = true

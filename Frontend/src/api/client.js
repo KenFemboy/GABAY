@@ -1,9 +1,12 @@
 import axios from 'axios'
 
-// sessionStorage: the token is dropped when the browser tab closes, which suits
-// shared school computers. Backend authorization remains the real boundary.
+// sessionStorage: the token is dropped when the browser tab closes, which suits shared school
+// computers. Open tabs share it through auth/tabSync.js, so the session ends when the last tab
+// closes. Backend authorization remains the real boundary.
 const TOKEN_KEY = 'gabay.accessToken'
 export const SESSION_EXPIRED_EVENT = 'gabay:session-expired'
+/** A page's data was refused for this role (403 "forbidden" on a GET): the app goes home and says so. */
+export const NO_ACCESS_EVENT = 'gabay:no-access'
 
 export function getToken() {
   try {
@@ -39,8 +42,15 @@ client.interceptors.request.use((config) => {
 client.interceptors.response.use(
   (response) => response,
   (error) => {
-    const sentToken = Boolean(error.config?.headers?.Authorization)
-    if (error.response?.status === 401 && sentToken) {
+    const sent = error.config?.headers?.Authorization
+    // Only the token in use counts: an older one may be refused after "Stay signed in" or a
+    // password change in another tab, and that does not end this session.
+    const current = Boolean(sent) && sent === `Bearer ${getToken()}`
+    const isGet = (error.config?.method ?? 'get').toLowerCase() === 'get'
+    if (error.response?.status === 403 && current && isGet && error.response.data?.error?.code === 'forbidden') {
+      window.dispatchEvent(new CustomEvent(NO_ACCESS_EVENT))
+    }
+    if (error.response?.status === 401 && current) {
       clearToken()
       const apiError = error.response.data?.error
       window.dispatchEvent(

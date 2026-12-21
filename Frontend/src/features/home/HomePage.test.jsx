@@ -8,6 +8,7 @@ import { AuthContext } from '../../auth/context'
 import LanguageToggle from '../../shared/components/LanguageToggle'
 import { LanguageProvider } from '../../shared/i18n/LanguageProvider'
 import useT from '../../shared/i18n/useT'
+import { ToastProvider } from '../../shared/toast/ToastProvider'
 import { renderWithAuth, USERS } from '../../test/renderWithAuth'
 import HomePage from './HomePage'
 
@@ -36,6 +37,12 @@ describe('HomePage', () => {
     // "Being read" has no button: GABAY will tell the user.
     expect(screen.getByText('We will let you know')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Everything else' })).toHaveTextContent('Learners')
+  })
+
+  it('says why when it was opened instead of a page this role cannot use', async () => {
+    getHome.mockResolvedValue({ data: { role: 'teacher', school_year: '2026-2027', cards: [] } })
+    renderWithAuth(<ToastProvider><HomePage /></ToastProvider>, { user: USERS.teacher, route: { pathname: '/dashboard', state: { noAccess: true } } })
+    expect(await screen.findByText("You don't have access to that page.")).toBeInTheDocument()
   })
 
   describe('for a Teacher', () => {

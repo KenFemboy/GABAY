@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { act, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
+import { NO_ACCESS_EVENT } from '../api/client'
 import { NAV_ITEMS } from '../app/navigation'
+import NoAccessWatcher from './NoAccessWatcher'
 import { USERS } from '../test/renderWithAuth'
 import { AuthContext } from './context'
 import ProtectedRoute from './ProtectedRoute'
@@ -18,10 +20,16 @@ function setup({ user, status, roles }) {
             <Route element={<p>Secret page</p>} path="/secret" />
           </Route>
           <Route element={<p>Login page</p>} path="/login" />
+          <Route element={<Home />} path="/dashboard" />
         </Routes>
+        <NoAccessWatcher />
       </MemoryRouter>
     </AuthContext.Provider>,
   )
+}
+function Home() {
+  const { state } = useLocation()
+  return <p>{`Home page${state?.noAccess ? ', no access' : ''}`}</p>
 }
 
 describe('ProtectedRoute', () => {
@@ -35,9 +43,17 @@ describe('ProtectedRoute', () => {
     expect(screen.getByText('Login page')).toBeInTheDocument()
   })
 
-  it('blocks roles that are not allowed', () => {
+  it('sends roles that are not allowed home, which says why', () => {
     setup({ user: USERS.teacher, roles: [ROLES.SYSTEM_ADMIN] })
     expect(screen.queryByText('Secret page')).not.toBeInTheDocument()
+    expect(screen.getByText('Home page, no access')).toBeInTheDocument()
+  })
+
+  it('goes home when the server refuses the page for this role', () => {
+    setup({ user: USERS.admin, roles: [ROLES.SYSTEM_ADMIN] })
+    expect(screen.getByText('Secret page')).toBeInTheDocument()
+    act(() => { window.dispatchEvent(new CustomEvent(NO_ACCESS_EVENT)) })
+    expect(screen.getByText('Home page, no access')).toBeInTheDocument()
   })
 
   it('shows the page to allowed roles', () => {

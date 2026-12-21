@@ -37,7 +37,18 @@ test('The System Admin manages users and the audit log, not learners', async ({ 
   await page.getByRole('button', { name: 'Show results' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'E2E Administrator signed in' }).first()).toBeVisible()
   await page.goto('/learners')
-  await expect(page.getByText(/not have access|not allowed|permission/i).first()).toBeVisible()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page.getByText("You don't have access to that page.")).toBeVisible()
+})
+
+test('Open tabs share one session', async ({ page, context }) => {
+  await signIn(page, 'admin')
+  const second = await context.newPage()
+  await second.goto('/admin/users')
+  await expect(second.getByRole('heading', { name: 'Users' })).toBeVisible() // no sign-in in the new tab
+  await signOut(second)
+  await expect(page).toHaveURL(/\/login/) // the first tab follows
+  await second.close()
 })
 
 test('The System Admin sets up the school year and checks system health', async ({ page }) => {
