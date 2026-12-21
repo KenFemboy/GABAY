@@ -1,7 +1,7 @@
 // Role boundaries as users see them (runs after the full workflow created learner E2E-0001).
 import { expect, test } from '@playwright/test'
 
-import { field, navLink, signIn } from './helpers'
+import { field, navLink, signIn, signOut } from './helpers'
 
 test('School Head reads learner records but cannot change them', async ({ page }) => {
   await signIn(page, 'head')
