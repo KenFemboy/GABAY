@@ -73,15 +73,21 @@ def me(current_user: User = Depends(get_current_user)) -> User:
     return current_user
 
 
-@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+@router.post("/change-password", response_model=TokenResponse)
 def change_password(
     payload: ChangePasswordRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> None:
+) -> TokenResponse:
+    """Every older token stops working (other devices are signed out); this device gets a new one.
+
+    Before December 2026 this answered 204 with no token; the website accepts both.
+    """
     user_service.change_password(db, current_user, payload.current_password, payload.new_password)
     audit.record(db, user=current_user, action="auth.password_changed", category=AuditCategory.AUTH,
                  summary="Changed own password", entity=("user", current_user.id), commit=True)
+    token, expires_in = create_access_token(current_user.id, current_user.token_version)
+    return TokenResponse(access_token=token, expires_in=expires_in, user=UserRead.model_validate(current_user))
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

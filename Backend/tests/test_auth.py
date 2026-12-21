@@ -137,10 +137,13 @@ def test_change_password_flow(client, make_user, login):
         headers=headers,
         json={"current_password": DEFAULT_PASSWORD, "new_password": "a-brand-new-password-4"},
     )
-    assert ok.status_code == 204
+    assert ok.status_code == 200, ok.text
+    body = ok.json()
+    assert body["access_token"] and body["expires_in"] > 0 and body["user"]["id"] == user.id
 
-    # Old token is invalidated, old password no longer works, new one does.
+    # Other devices are signed out: the old token is refused. This device stays signed in with the new one.
     assert client.get("/api/auth/me", headers=headers).status_code == 401
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {body['access_token']}"}).status_code == 200
     old = client.post("/api/auth/login", json={"email": user.email, "password": DEFAULT_PASSWORD})
     assert old.status_code == 401
     new = client.post("/api/auth/login", json={"email": user.email, "password": "a-brand-new-password-4"})

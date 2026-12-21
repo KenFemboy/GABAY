@@ -1014,7 +1014,7 @@ const fil = {
   'notify.goal_behind': '{name}\'s goal {goal} is falling behind', // TODO review
   'notify.review_due': '{name}\'s annual IEP review is on {date}', // TODO review
   'notify.account_unused': '{name} has not signed in yet, a week after the account was made', // TODO review
-  'password.intro': 'You will be asked to sign in again afterwards.', // TODO translate
+  'password.intro': 'Any other device where you\'re signed in will be signed out. This one stays signed in.', // TODO review
   'password.current': 'Current password', // TODO review
   'password.new': 'New password', // TODO review
   'password.firstTitle': 'Choose your own password', // TODO review
@@ -1022,7 +1022,9 @@ const fil = {
   'password.given': 'The password you were given', // TODO review
   'password.own': 'Your own password', // TODO review
   'password.firstSave': 'Save my password', // TODO review
-  'password.firstDone': 'Password saved. Sign in with your own password.', // TODO review
+  'password.changed': 'Password changed. You\'re still signed in on this device; other devices are signed out.', // TODO review
+  'password.signInAgain': 'Password changed. Please sign in with your new password.', // TODO review
+  'password.firstDone': 'Password saved. You\'re signed in with your own password now.', // TODO review
   'password.rules': 'Password rules', // TODO review
   'password.rule.length.one': 'At least {count} characters', // TODO review
   'password.rule.length.other': 'At least {count} characters', // TODO review

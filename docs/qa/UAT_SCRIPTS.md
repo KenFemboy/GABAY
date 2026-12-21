@@ -109,6 +109,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 | P-01 | Read `docs/PRIVACY_NOTICE.md` and `docs/RETENTION_POLICY.md`. | The DPO agrees with them or lists changes; the **[to confirm]** items are decided. | | |
 | P-02 | Close every GABAY tab while signed in, then reopen GABAY. | You must sign in again (the session ends with the last tab). | | |
 | P-04 | While signed in, open a learner in a new tab (Ctrl+click). Then **Sign out** in one tab. | The new tab opens signed in. After signing out, every open GABAY tab shows the sign-in page. | | |
+| P-05 | Sign in as the same user in two browsers (or a normal and a private window). In one, **Change password**. Then click something in the other. | The first stays signed in, on Home, with "Password changed. You're still signed in on this device; other devices are signed out." The second goes to the sign-in page; the new password works there and the old one doesn't. | | |
 | P-03 | Leave GABAY idle past the session length (60 minutes by default) and click something. | A warning appears 2 minutes before the end, with **Stay signed in**. Without an answer: "Your session has expired. Please sign in again." | | |
 
 ---

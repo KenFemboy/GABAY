@@ -62,7 +62,7 @@ computer through a Cloudflare tunnel) and an always-online setup (Vercel, Render
 
 - `POST /api/auth/login` – email + password, returns a JWT access token (60 min by default).
 - `GET /api/auth/me` – the signed-in user (safe fields only).
-- `POST /api/auth/change-password` – signs out all existing sessions.
+- `POST /api/auth/change-password` – signs out every other session and returns a new token for this one.
 - `POST /api/auth/logout` – client discards its token.
 - `POST /api/auth/refresh` – a new token for a signed-in user ("Stay signed in" in the session
   warning). Refused once the old token has expired or the account is inactive.

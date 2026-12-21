@@ -234,8 +234,9 @@ def test_old_tokens_die_after_password_change_and_deactivation(client, db_sessio
     headers = login(user)
     r = client.post("/api/auth/change-password", headers=headers,
                     json={"current_password": DEFAULT_PASSWORD, "new_password": "another-good-password-7"})
-    assert r.status_code == 204
+    assert r.status_code == 200
     assert client.get("/api/auth/me", headers=headers).status_code == 401
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"}).status_code == 200
 
     other = make_user(Role.TEACHER)
     other_headers = login(other)

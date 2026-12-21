@@ -9,6 +9,7 @@ import FormField from '../../shared/forms/FormField'
 import { cardClass, inputClass, primaryButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import { getErrorMessage, getFieldErrors } from '../../shared/utils/apiError'
 import useT from '../../shared/i18n/useT'
+import useToast from '../../shared/toast/useToast'
 
 const MIN_LENGTH = 10
 
@@ -25,8 +26,9 @@ const RULES = [
  */
 export default function ChangePasswordPage({ firstSignIn = false }) {
   const { t } = useT()
-  const { logout, user } = useAuth()
+  const { logout, passwordChanged, user } = useAuth()
   const navigate = useNavigate()
+  const toast = useToast()
   const [form, setForm] = useState({ current: '', next: '', confirm: '' })
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState(null)
@@ -54,12 +56,15 @@ export default function ChangePasswordPage({ firstSignIn = false }) {
 
     setSubmitting(true)
     try {
-      await changePassword(form.current, form.next)
-      // The server invalidates existing tokens on password change; sign in again.
-      await logout({
-        callServer: false,
-        notice: firstSignIn ? t('password.firstDone') : 'Password changed. Please sign in with your new password.',
-      })
+      const { data } = await changePassword(form.current, form.next)
+      // Other devices are signed out; this one keeps going with the new token.
+      if (passwordChanged?.(data)) {
+        toast.show({ message: t(firstSignIn ? 'password.firstDone' : 'password.changed') })
+        navigate('/dashboard', { replace: true })
+        return
+      }
+      // An older server answered 204: every token, this one too, has stopped working.
+      await logout({ callServer: false, notice: t('password.signInAgain') })
       navigate('/login', { replace: true })
     } catch (err) {
       const fields = getFieldErrors(err)

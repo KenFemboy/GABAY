@@ -126,6 +126,17 @@ export function AuthProvider({ children }) {
     adoptToken(data.access_token, data.user ?? userRef.current)
   }, [adoptToken])
 
+  /**
+   * After a password change the server signs out every other device and hands this one a new
+   * token. Returns false for an older server that answered 204 (this device is signed out too).
+   */
+  const passwordChanged = useCallback((data) => {
+    if (!data?.access_token || !data.user) return false
+    adoptToken(data.access_token, data.user)
+    setState({ user: data.user, status: 'authenticated', notice: null, expired: false })
+    return true
+  }, [adoptToken])
+
   // Any answer of 401 ends the session through SESSION_EXPIRED_EVENT; the server decides, not this clock.
   const checkSession = useCallback(() => { authApi.getMe().catch(() => {}) }, [])
 
@@ -152,8 +163,8 @@ export function AuthProvider({ children }) {
   )
 
   const value = useMemo(
-    () => ({ ...state, login, logout, hasRole, adoptToken }),
-    [state, login, logout, hasRole, adoptToken],
+    () => ({ ...state, login, logout, hasRole, adoptToken, passwordChanged }),
+    [state, login, logout, hasRole, adoptToken, passwordChanged],
   )
 
   return (

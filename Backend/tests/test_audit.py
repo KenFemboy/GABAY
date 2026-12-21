@@ -194,10 +194,10 @@ def test_login_success_failure_and_logout_are_logged(client, db_session, make_us
     assert one(db_session, "auth.logout").actor_user_id == teacher.id
     r = client.post("/api/auth/change-password", headers=headers,
                     json={"current_password": DEFAULT_PASSWORD, "new_password": "brand-new-password-9"})
-    assert r.status_code == 204, r.text
+    assert r.status_code == 200, r.text
     assert one(db_session, "auth.password_changed")
     assert_clean(db_session, DEFAULT_PASSWORD, "wrong-password-1", "brand-new-password-9",
-                 headers["Authorization"].split()[1])
+                 headers["Authorization"].split()[1], r.json()["access_token"])
 
 
 def test_admin_user_changes_are_logged_without_values(client, db_session, make_user, login):

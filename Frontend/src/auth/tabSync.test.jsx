@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -21,13 +22,17 @@ function otherTab() {
 }
 
 function Probe() {
-  const { user, status, logout } = useAuth()
+  const { user, status, logout, passwordChanged } = useAuth()
   const { pathname } = useLocation()
+  const [kept, setKept] = useState(null)
   return (
     <>
       <p>{status === 'loading' ? 'checking' : user ? `hello ${user.name}` : 'signed out'}</p>
       <p>{`at ${pathname}`}</p>
       <button onClick={() => logout()} type="button">Sign out</button>
+      <button onClick={() => setKept(passwordChanged({ access_token: 'after-change', user: USERS.teacher }))} type="button">New password</button>
+      <button onClick={() => setKept(passwordChanged(''))} type="button">Old server</button>
+      {kept !== null && <p>{`kept ${kept}`}</p>}
     </>
   )
 }
@@ -99,6 +104,22 @@ describe('open tabs share the session', () => {
     tab.post({ type: 'session', token: 'theirs', clock: 0, user: USERS.coordinator })
     expect(await screen.findByText('hello Cora Coordinator')).toBeInTheDocument()
     expect(screen.getByText('at /dashboard')).toBeInTheDocument()
+  })
+
+  it('keeps this tab and the others signed in after a password change', async () => {
+    setToken('before-change')
+    const tab = otherTab()
+    open()
+    expect(await screen.findByText('hello Tess Teacher')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Old server' }))
+    expect(screen.getByText('kept false')).toBeInTheDocument()
+    expect(getToken()).toBe('before-change')
+
+    await userEvent.click(screen.getByRole('button', { name: 'New password' }))
+    expect(screen.getByText('kept true')).toBeInTheDocument()
+    expect(getToken()).toBe('after-change')
+    expect(screen.getByText('hello Tess Teacher')).toBeInTheDocument()
+    await waitFor(() => expect(tab.heard).toContainEqual(expect.objectContaining({ type: 'session', token: 'after-change' })))
   })
 
   it('tells the other tabs when the server ends the session', async () => {
