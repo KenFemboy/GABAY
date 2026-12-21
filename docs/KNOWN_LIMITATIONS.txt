@@ -804,17 +804,21 @@ DECEMBER 2026 MOCKUPS
 -------------------------------------------------------------------------------
 
 Privacy and accounts
-- A quick log that is not saved yet stays in the browser of that device, also after sign-out.
-  It is kept per account, so another user does not see it on screen, but on a shared phone it
-  is still stored there (learner activity notes, no password). Save or "Start over" clears it.
+- A quick log that is not saved yet stays in the browser of that device. On sign-out GABAY
+  asks "Keep N unsaved logs on this device?", with Delete as the default answer; Keep leaves
+  them there (per account, so another user does not see them on screen, but they are stored on
+  that phone: learner activity notes, no password). Esc closes the question and stays signed
+  in. Closing the tab or a session that runs out does not ask, so the logs stay.
 - New goals need a second Coordinator: whoever wrote a goal (or its current version) can't
   activate it, also when it comes back from Archived. A reviewer may correct a draft's wording
   and still activate it. Editing a goal that is already Active is not reviewed again. A school
   with one Coordinator: the Administrator turns the check off on the School year page
   (GOAL_REVIEW_SECOND_PERSON sets the default; the stored setting wins), and the Goal bank then
   says goals are activated without a second check.
-- The Administrator sees learner names in the audit log, although the learner pages are closed
-  to that role.
+- The Administrator's audit log and CSV say "a learner (ID 142)" instead of the learner's name
+  and code, because learner pages are closed to that role. The id is still there, so a log
+  entry can be matched with the Coordinator, who sees names. The CSV has a new "learner" column
+  (after learner_id) with "Name (CODE)" for the Coordinator.
 - The open tabs of one browser share the session (BroadcastChannel); it ends when the last tab
   closes. A browser without BroadcastChannel asks for the password in every new tab.
 

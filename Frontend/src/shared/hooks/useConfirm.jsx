@@ -7,6 +7,8 @@ import ConfirmDialog from '../components/ConfirmDialog'
  *   const [confirm, confirmDialog] = useConfirm()
  *   if (!(await confirm({ title, message, confirmLabel, danger }))) return
  *   …and render {confirmDialog} once in the component.
+ * Options: cancelLabel; focusConfirm (focus starts on the confirm button); dismissable (Esc and the
+ * backdrop answer null, so "neither" differs from the cancel button's false).
  */
 export default function useConfirm() {
   const [asking, setAsking] = useState(null)
@@ -23,8 +25,10 @@ export default function useConfirm() {
       cancelLabel={asking.cancelLabel}
       confirmLabel={asking.confirmLabel}
       danger={asking.danger}
+      focusConfirm={asking.focusConfirm}
       onCancel={() => answer(false)}
       onConfirm={() => answer(true)}
+      onDismiss={asking.dismissable ? () => answer(null) : undefined}
       title={asking.title}
     >
       {asking.message}

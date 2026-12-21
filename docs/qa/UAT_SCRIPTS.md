@@ -105,6 +105,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 | A-07 | **School year** → **+ Add a school year** (dates are filled in) → **Add**; then **Make current**. | The year shows as Current; the home card "Set up the school year" disappears; new learners default to that year. | | |
 | A-08 | **System health**. Stop the background worker, upload a report as the Coordinator, wait 5 minutes, **Check again**. | Every line is in plain words; "Background reading" turns red with "probably not running"; no passwords or keys are shown. Start the worker again: it turns green. | | |
 | A-09 | **School year** → **Checking new goals**: untick **A second Coordinator activates new goals**, read the question, **Turn it off**. Sign in as the Coordinator and open the Goal bank. Then tick it again. | The question explains when to do this. The Goal bank shows "Goals are activated without a second check…", and the Coordinator can activate their own goal. The audit log shows the change, with the old and new value. | | |
+| A-10 | **Audit log**: set **What** to **Records opened**, then **Show results**; open **Details** on one row; **Download CSV**. | Rows about learners say "a learner (ID …)", never a name or learner code; the CSV's **learner** column says the same. (The Coordinator's audit log, C-17, shows names.) | | |
 | A-06 | Run a backup and a restore test (`docs/BACKUP_PROCEDURE.md` §2 and §4). | Backup files created; restore test prints `checksum OK` and `audit trigger = 2`. | | |
 
 ## E. Privacy and data protection (any role, with the DPO if possible)
@@ -115,6 +116,7 @@ evaluations. Learner `QA-0015` is inactive and `QA-0017` is transferred.
 | P-02 | Close every GABAY tab while signed in, then reopen GABAY. | You must sign in again (the session ends with the last tab). | | |
 | P-04 | While signed in, open a learner in a new tab (Ctrl+click). Then **Sign out** in one tab. | The new tab opens signed in. After signing out, every open GABAY tab shows the sign-in page. | | |
 | P-05 | Sign in as the same user in two browsers (or a normal and a private window). In one, **Change password**. Then click something in the other. | The first stays signed in, on Home, with "Password changed. You're still signed in on this device; other devices are signed out." The second goes to the sign-in page; the new password works there and the old one doesn't. | | |
+| P-06 | As a Teacher on a phone, **Log the week** in airplane mode so the log is "Not saved yet" (T-03). Go back online, **Sign out** and choose **Delete**. Sign in again and open **Log the week** for that learner. Repeat with **Keep**, then once more and press Esc. | **Sign out** first asks "Keep 1 unsaved log on this device?" with **Delete** highlighted. After Delete the form is empty; after Keep the typed log is back. Esc closes the question and you stay signed in. | | |
 | P-03 | Leave GABAY idle past the session length (60 minutes by default) and click something. | A warning appears 2 minutes before the end, with **Stay signed in**. Without an answer: "Your session has expired. Please sign in again." | | |
 
 ---

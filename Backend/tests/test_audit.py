@@ -1,5 +1,7 @@
 """Stage 14: audit logging and security. Synthetic data only."""
 
+import csv
+import io
 import json
 import logging
 import os
@@ -428,7 +430,7 @@ def test_viewer_roles(client, db_session, people, make_learner):
     admin_actions = {i["action"] for i in admin.json()["items"]}
     assert {"auth.login", "learner.create", "learner.view"} <= admin_actions
     row = next(i for i in admin.json()["items"] if i["action"] == "learner.view")
-    assert row["learner_code"] == learner["learner_code"] and row["ip_address"]
+    assert row["learner_id"] == learner["id"] and row["ip_address"]
 
     coord = client.get("/api/audit?limit=200", headers=people["coordinator"][1]).json()
     coord_categories = {i["category"] for i in coord["items"]}
@@ -449,6 +451,32 @@ def test_viewer_roles(client, db_session, people, make_learner):
     assert "auth" not in opts["categories"] and "learner.view" in opts["actions"]
     bad = client.get("/api/audit?from=2026-02-02&to=2026-02-01", headers=people["admin"][1])
     assert bad.status_code == 422
+
+
+def test_administrator_sees_learner_ids_not_names(client, db_session, people, make_learner):
+    """Learner pages are closed to the Administrator, so the log names no learner for that role."""
+    learner = make_learner()
+    client.get(f"/api/learners/{learner['id']}/summary", headers=people["coordinator"][1])
+    url = f"learner_id={learner['id']}&action=learner.view"
+
+    def listed(role):
+        return client.get(f"/api/audit?{url}", headers=people[role][1]).json()["items"][0]
+
+    def exported(role):
+        r = client.get(f"/api/audit/export.csv?{url}", headers=people[role][1])
+        return list(csv.DictReader(io.StringIO(r.text)))[0]
+
+    admin = listed("admin")
+    assert admin["learner_id"] == learner["id"]
+    assert admin["learner_name"] is None and admin["learner_code"] is None
+    coord = listed("coordinator")
+    assert coord["learner_code"] == learner["learner_code"] and coord["learner_name"] == "Rosa Villanueva1"
+
+    assert exported("admin")["learner"] == f"a learner (ID {learner['id']})"
+    row = exported("coordinator")
+    assert row["learner"] == f"Rosa Villanueva1 ({learner['learner_code']})"
+    assert row["learner_id"] == str(learner["id"])
+    assert "Villanueva" not in client.get(f"/api/audit/export.csv?{url}", headers=people["admin"][1]).text
 
 
 def test_date_filters_use_school_days(client, db_session, people):

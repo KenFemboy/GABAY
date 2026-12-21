@@ -6,13 +6,18 @@ import useAuth from '../auth/useAuth'
 import { LEARNER_READER_ROLES } from '../features/learners/constants'
 import NotificationsProvider from '../features/notifications/NotificationsProvider'
 import LearnerSearch from '../features/learners/LearnerSearch'
+import { deleteDrafts, waitingDrafts } from '../features/quicklog/drafts'
 import MobileBottomNav from '../shared/components/MobileBottomNav'
 import Sidebar from '../shared/components/Sidebar'
+import useConfirm from '../shared/hooks/useConfirm'
+import useT from '../shared/i18n/useT'
 
 /** Signed-in pages: sidebar + content (the sidebar stacks above the content on narrow screens). */
 export default function AppShell() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { t } = useT()
+  const [confirm, confirmDialog] = useConfirm()
   const [apiStatus, setApiStatus] = useState('checking')
 
   useEffect(() => {
@@ -24,6 +29,20 @@ export default function AppShell() {
   }, [])
 
   const handleSignOut = async () => {
+    // Unsaved quick logs stay in this browser after sign-out: on a shared phone they should go.
+    const drafts = waitingDrafts(user.id).length
+    if (drafts > 0) {
+      const remove = await confirm({
+        title: t('signOut.drafts.title', { count: drafts }),
+        message: t('signOut.drafts.text'),
+        confirmLabel: t('signOut.drafts.delete'),
+        cancelLabel: t('signOut.drafts.keep'),
+        focusConfirm: true,
+        dismissable: true,
+      })
+      if (remove === null) return // Esc: stay signed in
+      if (remove) deleteDrafts(user.id)
+    }
     await logout()
     navigate('/login', { replace: true })
   }
@@ -41,6 +60,7 @@ export default function AppShell() {
         </main>
         <MobileBottomNav role={user.role} />
       </div>
+      {confirmDialog}
     </NotificationsProvider>
   )
 }

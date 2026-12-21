@@ -123,12 +123,24 @@ def _query(user: User, f: AuditFilters) -> Select:
     return stmt
 
 
-def _learner_names(db: Session, rows: list[AuditLog]) -> dict[int, tuple[str, str]]:
+def _learner_names(db: Session, user: User, rows: list[AuditLog]) -> dict[int, tuple[str, str]]:
+    """Learner code and name per id. Empty for the Administrator: learner pages are closed to that role,
+    so the log says "a learner (ID 142)" instead."""
     ids = {r.learner_id for r in rows if r.learner_id is not None}
-    if not ids:
+    if not ids or user.role == Role.SYSTEM_ADMIN.value:
         return {}
     found = db.scalars(select(Learner).where(Learner.id.in_(ids)))
     return {lr.id: (lr.learner_code, lr.full_name) for lr in found}
+
+
+def _learner_label(row: AuditLog, names: dict[int, tuple[str, str]]) -> str:
+    """The CSV's learner column: "Name (CODE)", or "a learner (ID 142)" without a name."""
+    if row.learner_id is None:
+        return ""
+    if row.learner_id in names:
+        code, name = names[row.learner_id]
+        return f"{name} ({code})"
+    return f"a learner (ID {row.learner_id})"
 
 
 def _read(row: AuditLog, names: dict[int, tuple[str, str]]) -> AuditRead:
@@ -147,7 +159,7 @@ def list_audit(
     stmt = _query(user, f)
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     rows = list(db.scalars(stmt.order_by(AuditLog.occurred_at.desc(), AuditLog.id.desc()).offset(offset).limit(limit)))
-    names = _learner_names(db, rows)
+    names = _learner_names(db, user, rows)
     return AuditList(items=[_read(r, names) for r in rows], total=total)
 
 
@@ -168,7 +180,8 @@ def audit_options(db: Session = Depends(get_db), user: User = Depends(require_au
 
 
 CSV_COLUMNS = ["id", "occurred_at", "actor_user_id", "actor_name", "actor_role", "category", "action",
-               "entity_type", "entity_id", "learner_id", "summary", "details", "ip_address", "user_agent", "request_id"]
+               "entity_type", "entity_id", "learner_id", "learner", "summary", "details", "ip_address", "user_agent",
+               "request_id"]
 
 
 def _csv_cell(value) -> str:
@@ -185,6 +198,7 @@ def export_csv(
 ) -> StreamingResponse:
     stmt = _query(user, f).order_by(AuditLog.occurred_at.desc(), AuditLog.id.desc()).limit(EXPORT_LIMIT)
     rows = list(db.scalars(stmt))
+    names = _learner_names(db, user, rows)
     audit.record(db, user=user, action="audit.export", category=AuditCategory.ACCESS,
                  summary="Exported audit log (CSV)", details={"filters": f.as_details(), "rows": len(rows)},
                  commit=True)
@@ -194,7 +208,8 @@ def export_csv(
         writer = csv.writer(buffer)
         writer.writerow(CSV_COLUMNS)
         for row in rows:
-            writer.writerow([_csv_cell(getattr(row, c)) for c in CSV_COLUMNS])
+            writer.writerow([_csv_cell(_learner_label(row, names) if c == "learner" else getattr(row, c))
+                             for c in CSV_COLUMNS])
             yield buffer.getvalue()
             buffer.seek(0)
             buffer.truncate()

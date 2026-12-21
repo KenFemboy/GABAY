@@ -44,6 +44,8 @@ describe('sentenceParts', () => {
     expect(say({ action: 'user.update', entity_id: 8 })).toBe('Maria Reyes changed the account of a staff member')
     expect(say({ action: 'auth.login_failed', actor_name: 'anonymous', details: { email: 'x@example.test' } })).toBe('Failed sign-in for x@example.test')
     expect(say({ action: 'learner.view' })).toBe('Maria Reyes opened the profile of a learner')
+    // The Administrator gets ids, not names.
+    expect(say({ action: 'learner.view', learner_id: 142 })).toBe('Maria Reyes opened the profile of a learner (ID 142)')
   })
 
   it('says when GABAY did something by itself, and when a learner graduated', () => {

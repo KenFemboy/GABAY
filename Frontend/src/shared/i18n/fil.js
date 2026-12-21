@@ -11,6 +11,11 @@ const fil = {
   'nav.users': 'Users', // TODO translate
   'header.changePassword': 'Change password', // TODO translate
   'header.signOut': 'Sign out', // TODO translate
+  'signOut.drafts.title.one': 'Keep 1 unsaved log on this device?', // TODO review
+  'signOut.drafts.title.other': 'Keep {count} unsaved logs on this device?', // TODO review
+  'signOut.drafts.text': 'Choose Delete on a shared phone. Kept logs wait here for you to save them after you sign in again.', // TODO review
+  'signOut.drafts.delete': 'Delete', // TODO review
+  'signOut.drafts.keep': 'Keep', // TODO review
   'lang.label': 'Language', // TODO translate
   'lang.en': 'EN', // TODO translate
   'lang.fil': 'FIL', // TODO translate
@@ -940,6 +945,7 @@ const fil = {
   'audit.showMore': 'Show {count} more', // TODO review
   'audit.someone': 'Someone', // TODO review
   'audit.aLearner': 'a learner', // TODO review
+  'audit.aLearnerWithId': 'a learner (ID {id})', // TODO review
   'audit.anAccount': 'a staff member', // TODO review
   'audit.unknownEmail': 'an unknown email', // TODO review
   'audit.other': '{who}: {summary}', // TODO review

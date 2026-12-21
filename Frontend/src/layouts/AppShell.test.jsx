@@ -1,9 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { listLearners } from '../api/learnersApi'
+import { draftKey } from '../features/quicklog/drafts'
 import { renderWithAuth, USERS } from '../test/renderWithAuth'
 import AppShell from './AppShell'
 
@@ -111,5 +112,62 @@ describe('AppShell learner search', () => {
   it('is not shown to the Administrator, who cannot open learners', () => {
     show(USERS.admin)
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  })
+})
+
+describe('AppShell sign-out with unsaved logs', () => {
+  const me = USERS.teacher
+  const signOut = async (user) => user.click(screen.getByRole('button', { name: 'Sign out' }))
+  const drafts = () => Object.keys(localStorage).filter((key) => key.startsWith(`gabay.quicklog.${me.id}.`))
+
+  beforeEach(() => {
+    localStorage.setItem(draftKey(me.id, 7), JSON.stringify({ text: 'Counted to 10' }))
+    localStorage.setItem(draftKey(me.id, 9), JSON.stringify({ text: 'Read a short story' }))
+    localStorage.setItem(draftKey(USERS.coordinator.id, 7), JSON.stringify({ text: 'Someone else' }))
+  })
+  afterEach(() => localStorage.clear())
+
+  it('asks first, with Delete as the default, and deletes only this user\'s logs', async () => {
+    const user = userEvent.setup()
+    const { auth } = show(me)
+    await signOut(user)
+    const dialog = await screen.findByRole('alertdialog', { name: 'Keep 2 unsaved logs on this device?' })
+    expect(dialog).toHaveTextContent('Choose Delete on a shared phone.')
+    expect(within(dialog).getByRole('button', { name: 'Delete' })).toHaveFocus()
+    expect(auth.logout).not.toHaveBeenCalled()
+
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(auth.logout).toHaveBeenCalledTimes(1))
+    expect(drafts()).toEqual([])
+    expect(localStorage.getItem(draftKey(USERS.coordinator.id, 7))).not.toBeNull()
+  })
+
+  it('keeps the logs when asked to', async () => {
+    const user = userEvent.setup()
+    const { auth } = show(me)
+    await signOut(user)
+    await user.click(await screen.findByRole('button', { name: 'Keep' }))
+    await waitFor(() => expect(auth.logout).toHaveBeenCalledTimes(1))
+    expect(drafts()).toHaveLength(2)
+  })
+
+  it('stays signed in after Esc', async () => {
+    const user = userEvent.setup()
+    const { auth } = show(me)
+    await signOut(user)
+    await screen.findByRole('alertdialog')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(auth.logout).not.toHaveBeenCalled()
+    expect(drafts()).toHaveLength(2)
+  })
+
+  it('signs out straight away when there is nothing unsaved', async () => {
+    localStorage.clear()
+    const user = userEvent.setup()
+    const { auth } = show(me)
+    await signOut(user)
+    await waitFor(() => expect(auth.logout).toHaveBeenCalledTimes(1))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 })

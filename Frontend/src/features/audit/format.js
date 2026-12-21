@@ -71,7 +71,8 @@ export function sentenceParts(row, t, accounts = new Map()) {
   const who = row.actor_name && row.actor_name !== 'anonymous' ? row.actor_name : t('audit.someone')
   const names = {
     who,
-    learner: row.learner_name ?? row.learner_code ?? t('audit.aLearner'),
+    // The Administrator gets no learner names: "a learner (ID 142)".
+    learner: row.learner_name ?? row.learner_code ?? (row.learner_id != null ? t('audit.aLearnerWithId', { id: row.learner_id }) : t('audit.aLearner')),
     account: accounts.get(row.entity_id) ?? t('audit.anAccount'),
     email: row.details?.email ?? t('audit.unknownEmail'),
     summary: row.summary,
