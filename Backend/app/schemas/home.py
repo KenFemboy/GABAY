@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel
@@ -30,7 +31,29 @@ class HomeCard(BaseModel):
     items: list[CardItem] = []
 
 
+class StepCount(BaseModel):
+    key: Literal["report", "findings", "goals", "iep", "tracking"]
+    count: int
+
+
+class LearnerSteps(BaseModel):
+    total: int
+    steps: list[StepCount]
+
+
+class ComingUpItem(BaseModel):
+    date: date
+    kind: Literal["annual_review", "goal_review", "year_end"]
+    label: str
+    learner_id: int | None = None
+    to: str | None = None
+    count: int = 1  # goal_review: how many goals are checked that day
+
+
 class Home(BaseModel):
     role: str
     school_year: str
     cards: list[HomeCard]
+    # Coordinator only; None for the other roles.
+    steps: LearnerSteps | None = None
+    coming_up: list[ComingUpItem] | None = None

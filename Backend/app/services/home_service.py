@@ -8,10 +8,14 @@ Card fields:
   count    number shown on the card
   items    up to MAX_ITEMS rows {label, sublabel, to}
   to       where the card's main button goes
+
+The Coordinator also gets ``steps`` (how many active learners are at each of the 5 steps) and
+``coming_up`` (the next dated things in COMING_UP_DAYS days). Other roles get None for both.
 """
 
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from urllib.parse import quote
@@ -24,13 +28,13 @@ from app.models.assessment import Assessment
 from app.models.audit import AuditLog
 from app.models.evaluation import Evaluation
 from app.models.extraction import ExtractionVersion
-from app.models.iep import Iep
+from app.models.iep import Iep, IepGoal
 from app.models.ilaw import IlawEntry
 from app.models.learner import Learner, LearnerAssignment
 from app.models.matching import GoalRecommendation
 from app.models.progress import ProgressRecord
 from app.models.user import Role, User
-from app.services import learner_service, progress_service, school_year_service
+from app.services import journey_service, learner_service, progress_service, school_year_service
 from app.services.ocr_service import tesseract_status
 
 MAX_ITEMS = 5
@@ -38,6 +42,8 @@ MAX_ITEMS = 5
 UNUSUAL_FAILURES = 5
 UNUSUAL_MINUTES = 15
 TONE_ORDER = {"alert": 0, "check": 1, "reading": 2, "info": 3, "done": 4}
+COMING_UP_DAYS = 30
+COMING_UP_MAX = 5
 
 
 @dataclass
@@ -139,6 +145,56 @@ def coordinator_cards(db: Session, user: User) -> list[Card]:
                              lambda r: _item(r[1], r[0].annual_review_date.isoformat(),
                                              f"/learners/{r[1].id}/ieps/{r[0].id}")))
     return [c for c in cards if c]
+
+
+def learner_steps(db: Session, user: User) -> dict:
+    """{"total", "steps": [{"key", "count"}]} for the active learners this user can see.
+
+    A learner with every step done is still on step 5 (Tracking): the learner list shows them there too.
+    """
+    learners = list(db.scalars(_active_visible(user)))
+    found = journey_service.journeys(db, learners)
+    counts = dict.fromkeys(journey_service.STEPS, 0)
+    for learner in learners:
+        counts[found[learner.id]["current"] or "tracking"] += 1
+    return {"total": len(learners), "steps": [{"key": k, "count": v} for k, v in counts.items()]}
+
+
+def coming_up(db: Session, user: User) -> list[dict]:
+    """The next COMING_UP_MAX dated things in the next COMING_UP_DAYS days, soonest first.
+
+    Annual IEP reviews, goal progress checks (one row per IEP and day, with how many goals) and the
+    end of the current school year. Only finalized IEPs of active learners this user can see.
+    """
+    today = _today()
+    last = today + timedelta(days=COMING_UP_DAYS)
+    found: list[dict] = []
+    finalized = (select(Iep, Learner).join(Learner, Learner.id == Iep.learner_id)
+                 .where(Learner.id.in_(_visible_ids(user)), Iep.status == "finalized"))
+    for iep, learner in db.execute(finalized.where(
+            Iep.annual_review_date >= today, Iep.annual_review_date <= last)).unique().all():
+        found.append({"date": iep.annual_review_date, "kind": "annual_review", "label": learner.full_name,
+                      "learner_id": learner.id, "to": f"/learners/{learner.id}/ieps/{iep.id}", "count": 1})
+    # Review dates are a JSON list, so they are compared here rather than in SQL.
+    counts: dict[tuple[int, int, date], int] = defaultdict(int)
+    rows = db.execute(finalized.with_only_columns(IepGoal.review_dates, Iep.id, Learner.id)
+                      .join(IepGoal, IepGoal.iep_id == Iep.id)).all()
+    for review_dates, iep_id, learner_id in rows:
+        for value in review_dates or []:
+            day = date.fromisoformat(value)
+            if today <= day <= last:
+                counts[(learner_id, iep_id, day)] += 1
+    names = {lr.id: lr.full_name for lr in db.scalars(
+        select(Learner).where(Learner.id.in_({k[0] for k in counts})))} if counts else {}
+    found.extend({"date": day, "kind": "goal_review", "label": names[learner_id], "learner_id": learner_id,
+                  "to": f"/learners/{learner_id}?tab=progress", "count": n}
+                 for (learner_id, _, day), n in counts.items())
+    year = school_year_service.current(db)
+    if year is not None and today <= year.end_date <= last:
+        found.append({"date": year.end_date, "kind": "year_end", "label": year.name, "learner_id": None,
+                      "to": None, "count": 1})
+    found.sort(key=lambda r: (r["date"], r["kind"] != "annual_review", r["label"]))
+    return found[:COMING_UP_MAX]
 
 
 # --- Teacher ----------------------------------------------------------------------------------
@@ -277,5 +333,8 @@ def home(db: Session, user: User) -> dict:
     # Teacher learner cards keep their alphabetical order after the alerts.
     if user.role != Role.TEACHER.value:
         cards.sort(key=lambda c: TONE_ORDER.get(c.tone, 9))
+    coordinator = user.role == Role.SNED_COORDINATOR.value
     return {"role": user.role, "school_year": school_year_service.current_name(db, _today()),
-            "cards": [c.__dict__ for c in cards]}
+            "cards": [c.__dict__ for c in cards],
+            "steps": learner_steps(db, user) if coordinator else None,
+            "coming_up": coming_up(db, user) if coordinator else None}

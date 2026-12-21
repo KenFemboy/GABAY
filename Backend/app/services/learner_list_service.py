@@ -35,7 +35,9 @@ def page(db: Session, user: User, *, sort: str = "name", step: str | None = None
         learners = list(db.scalars(query))
         found = journey_service.journeys(db, learners)
         if step is not None:
-            learners = [lr for lr in learners if (found[lr.id]["current"] or ALL_DONE) == step]
+            # "tracking" also takes learners with every step done: the list shows them on step 5 too.
+            wanted = {step, ALL_DONE} if step == "tracking" else {step}
+            learners = [lr for lr in learners if (found[lr.id]["current"] or ALL_DONE) in wanted]
         actions = {lr.id: journey_service.next_action(lr, found[lr.id], user.role) for lr in learners}
         if sort == "needs_action":
             last = len(journey_service.ACTION_ORDER)

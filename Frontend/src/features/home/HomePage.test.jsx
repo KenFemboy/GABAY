@@ -1,9 +1,10 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getHome } from '../../api/homeApi'
+import { listLearners } from '../../api/learnersApi'
 import { AuthContext } from '../../auth/context'
 import LanguageToggle from '../../shared/components/LanguageToggle'
 import { LanguageProvider } from '../../shared/i18n/LanguageProvider'
@@ -13,9 +14,19 @@ import { renderWithAuth, USERS } from '../../test/renderWithAuth'
 import HomePage from './HomePage'
 
 vi.mock('../../api/homeApi', () => ({ getHome: vi.fn() }))
+vi.mock('../../api/learnersApi', () => ({ listLearners: vi.fn() }))
 vi.mock('../dashboard/DashboardSummary', () => ({ default: () => <p>School overview numbers</p> }))
 
 const card = (key, tone, count, items = [], to = '/learners') => ({ key, tone, count, to, items })
+/** A local date `days` from today as YYYY-MM-DD. */
+const inDays = (days) => {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+const STEPS = { total: 9, steps: [
+  { key: 'report', count: 4 }, { key: 'findings', count: 0 }, { key: 'goals', count: 2 }, { key: 'iep', count: 1 }, { key: 'tracking', count: 2 },
+] }
 
 describe('HomePage', () => {
   beforeEach(() => {
@@ -37,6 +48,61 @@ describe('HomePage', () => {
     // "Being read" has no button: GABAY will tell the user.
     expect(screen.getByText('We will let you know')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Everything else' })).toHaveTextContent('Learners')
+  })
+
+  it('shows the Coordinator where the learners are and what is coming up', async () => {
+    getHome.mockResolvedValue({ data: { role: 'sned_coordinator', school_year: '2026-2027', cards: [], steps: STEPS, coming_up: [
+      { date: inDays(3), kind: 'annual_review', label: 'Carlo Perez', learner_id: 3, to: '/learners/3/ieps/4', count: 1 },
+      { date: inDays(12), kind: 'goal_review', label: 'Ana Cruz', learner_id: 5, to: '/learners/5?tab=progress', count: 3 },
+      { date: inDays(20), kind: 'year_end', label: '2026-2027', learner_id: null, to: null, count: 1 },
+    ] } })
+    renderWithAuth(<HomePage />, { user: USERS.coordinator })
+    expect(await screen.findByRole('heading', { name: 'Where your learners are' })).toBeInTheDocument()
+    expect(screen.getByText('9 active learners')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '1 · Report: 4 learners' })).toHaveAttribute('href', '/learners?step=report')
+    expect(screen.getByRole('link', { name: '2 · Findings: 0 learners' })).toHaveAttribute('href', '/learners?step=findings')
+    expect(screen.getByRole('link', { name: 'See all learners' })).toHaveAttribute('href', '/learners')
+    expect(screen.getByRole('link', { name: /IEP review: Carlo Perez\s*In 3 days/ })).toHaveAttribute('href', '/learners/3/ieps/4')
+    expect(screen.getByRole('link', { name: /Progress check: Ana Cruz\s*In 12 days · 3 goals/ })).toHaveAttribute('href', '/learners/5?tab=progress')
+    expect(screen.getByText('School year 2026-2027 ends')).not.toHaveAttribute('href')
+    // Nothing to do: the overview is still there.
+    expect(screen.getByText(/Nothing needs your attention/)).toBeInTheDocument()
+  })
+
+  it('says when nothing is coming up, and has no overview for other roles', async () => {
+    getHome.mockResolvedValue({ data: { role: 'sned_coordinator', school_year: '2026-2027', cards: [], steps: STEPS, coming_up: [] } })
+    const { unmount } = renderWithAuth(<HomePage />, { user: USERS.coordinator })
+    expect(await screen.findByText('Nothing in the next 30 days.')).toBeInTheDocument()
+    unmount()
+    getHome.mockResolvedValue({ data: { role: 'school_head', school_year: '2026-2027', cards: [], steps: null, coming_up: null } })
+    renderWithAuth(<HomePage />, { user: USERS.head })
+    expect(await screen.findByText('School overview numbers')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Where your learners are' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add a report' })).not.toBeInTheDocument()
+  })
+
+  it('lets the Coordinator add a learner, or pick one and add a report', async () => {
+    const user = userEvent.setup()
+    getHome.mockResolvedValue({ data: { role: 'sned_coordinator', school_year: '2026-2027', cards: [], steps: STEPS, coming_up: [] } })
+    listLearners.mockResolvedValue({ data: { total: 1, items: [
+      { id: 7, full_name: 'Carlo Perez', grade_level: '3', section: 'Rosal', learner_code: 'L-7', status: 'active' }] } })
+    renderWithAuth(<HomePage />, { user: USERS.coordinator, extraRoutes: <Route element={<p>Add a report page</p>} path="/learners/:learnerId/reports/new" /> })
+    expect(await screen.findByRole('link', { name: 'Add a learner' })).toHaveAttribute('href', '/learners/new')
+    const add = screen.getByRole('button', { name: 'Add a report' })
+
+    await user.click(add)
+    let dialog = screen.getByRole('dialog', { name: 'Add a report for which learner?' })
+    expect(within(dialog).getByRole('combobox', { name: 'Learner name or code' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(add).toHaveFocus()
+
+    await user.click(add)
+    dialog = screen.getByRole('dialog', { name: 'Add a report for which learner?' })
+    await user.type(within(dialog).getByRole('combobox'), 'Car')
+    await user.click(await within(dialog).findByRole('option', { name: /Carlo Perez/ }))
+    expect(await screen.findByText('Add a report page')).toBeInTheDocument()
+    expect(listLearners).toHaveBeenLastCalledWith({ search: 'Car', limit: 6 })
   })
 
   it('says why when it was opened instead of a page this role cannot use', async () => {

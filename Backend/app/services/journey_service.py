@@ -27,6 +27,7 @@ from app.models.matching import GoalRecommendation, MatchingRun, RecommendationS
 from app.models.progress import ProgressRecord
 from app.models.user import Role
 
+STEPS = ("report", "findings", "goals", "iep", "tracking")
 RECENT_DAYS = 30
 READ = {"processed", "needs_review", "finalized"}
 READING = {"uploaded", "processing"}

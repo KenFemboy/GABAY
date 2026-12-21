@@ -63,6 +63,12 @@ describe('LearnersPage', () => {
     await waitFor(() => expect(listLearners).toHaveBeenLastCalledWith({ status: 'active', sort: 'name', offset: 0, limit: 25 }))
   })
 
+  it('opens already filtered by the step in the address (links from the home page)', async () => {
+    renderWithAuth(<LearnersPage />, { user: USERS.coordinator, route: '/learners?step=iep' })
+    await waitFor(() => expect(listLearners).toHaveBeenLastCalledWith({ status: 'active', step: 'iep', sort: 'needs_action', offset: 0, limit: 25 }))
+    expect(screen.getByLabelText('Filter by step')).toHaveValue('iep')
+  })
+
   it('has no next steps and no add button for the School Head', async () => {
     open(USERS.head)
     expect(await screen.findByText('Mendoza, Andrea')).toBeInTheDocument()

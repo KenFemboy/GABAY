@@ -829,6 +829,11 @@ Behaviour to know
 - Audit log From and To filters use the school's days (SCHOOL_TIMEZONE, default Asia/Manila).
 - The server refuses dates after its own "today", so it must run on Philippine time. The Docker
   image sets this (TZ=Asia/Manila). Without Docker, the computer's own time zone counts.
+- The Coordinator home's "Coming up" lists annual IEP reviews, goal progress checks and the end
+  of the school year, from finalized IEPs only. Grading periods and other school events are not
+  in GABAY's data, so they are not shown.
+- A learner with every step done is counted under step 5 (Tracking), on the home and in the
+  learner list's Tracking filter, because the list shows them on that step.
 - Every confirmation uses GABAY's own dialog. The reason for an IEP amendment is still typed
   into the browser's own prompt.
 - A page the role can't open, or whose data the server refuses, sends the user home with "You

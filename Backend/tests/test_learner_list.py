@@ -136,6 +136,8 @@ def test_next_action_depends_on_the_role(client, coord_headers, every_step, make
     assert r.status_code == 201, r.text
     done = by_code(get_list(client, teacher_headers, step="done"))["G-TRACK"]["journey"]
     assert (done["current"], done["state"], done["next_action"]) == (None, "done", None)
+    # The list shows such a learner on step 5, so the Tracking filter keeps them.
+    assert "G-TRACK" in by_code(get_list(client, teacher_headers, step="tracking"))
     # The School Head reads only.
     head = get_list(client, login(make_user(Role.SCHOOL_HEAD)), **MINE)
     assert (head["total"], head["needs_action"]) == (7, 0)
@@ -201,3 +203,52 @@ def test_number_of_queries_does_not_grow_with_learners(client, coord_headers, db
     db_session.expire_all()
     assert count() <= few + 1  # +1: the signed-in user may be reloaded after expire_all
     assert few <= 14
+
+
+# --- "Where your learners are" on the Coordinator's home (missing features, phase 2) -------------------
+
+
+def home_steps(client, headers):
+    r = client.get("/api/home", headers=headers)
+    assert r.status_code == 200, r.text
+    steps = r.json()["steps"]
+    return steps and {"total": steps["total"], **{s["key"]: s["count"] for s in steps["steps"]}}
+
+
+def test_home_counts_active_learners_at_each_step(client, coord_headers, every_step, make_user, login):
+    assert home_steps(client, coord_headers) == {
+        "total": 7, "report": 2, "findings": 1, "goals": 2, "iep": 1, "tracking": 1}
+    # The counts agree with the list filtered by each step.
+    for step in ("report", "findings", "goals", "iep", "tracking"):
+        assert get_list(client, coord_headers, step=step)["total"] == home_steps(client, coord_headers)[step]
+    # Inactive learners are not counted.
+    ids = every_step["ids"]
+    r = client.patch(f"/api/learners/{ids['A-EMPTY']}", headers=coord_headers, json={"status": "inactive"})
+    assert r.status_code == 200, r.text
+    assert home_steps(client, coord_headers)["report"] == 1
+    # Other roles get no counts.
+    for role in (Role.TEACHER, Role.SCHOOL_HEAD, Role.SYSTEM_ADMIN):
+        assert home_steps(client, login(make_user(role))) is None
+
+
+def test_home_step_counts_take_a_fixed_number_of_queries(client, coord_headers, db_session, storage):
+    def count():
+        seen = []
+        bind = db_session.get_bind()
+
+        def note(conn, cursor, statement, *rest):
+            seen.append(statement)
+
+        event.listen(bind, "before_cursor_execute", note)
+        try:
+            home_steps(client, coord_headers)
+        finally:
+            event.remove(bind, "before_cursor_execute", note)
+        return len(seen)
+
+    add_report(client, coord_headers, new_learner(client, coord_headers, "S-0")["id"], storage, db_session, read=False)
+    few = count()
+    for n in range(1, 12):
+        new_learner(client, coord_headers, f"S-{n}")
+    db_session.expire_all()
+    assert count() <= few + 1  # +1: the signed-in user may be reloaded after expire_all

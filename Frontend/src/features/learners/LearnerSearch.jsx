@@ -23,8 +23,12 @@ function isTyping(el) {
 
 const shortcutText = () => (/mac|iphone|ipad/i.test(navigator.platform) ? '⌘K' : 'Ctrl K')
 
-/** "Search a learner by name or code" in the page header. Ctrl+K / ⌘K moves the cursor here. */
-export default function LearnerSearch({ className = '' }) {
+/**
+ * "Search a learner by name or code" in the page header. Ctrl+K / ⌘K moves the cursor here.
+ * Elsewhere (a picker) pass `onPick` to get the chosen learner instead of opening their page,
+ * and `shortcut={false}` so only the header answers Ctrl+K.
+ */
+export default function LearnerSearch({ className = '', onPick, label, shortcut = true }) {
   const { t } = useT()
   const navigate = useNavigate()
   const id = useId()
@@ -41,6 +45,7 @@ export default function LearnerSearch({ className = '' }) {
   const items = asking && ready ? result.items : []
 
   useEffect(() => {
+    if (!shortcut) return undefined
     const onKey = (e) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k') return
       if (isTyping(e.target) || document.querySelector('[aria-modal="true"]')) return
@@ -51,7 +56,7 @@ export default function LearnerSearch({ className = '' }) {
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [])
+  }, [shortcut])
 
   useEffect(() => {
     if (term.length < MIN_LETTERS) return undefined
@@ -79,7 +84,8 @@ export default function LearnerSearch({ className = '' }) {
     close()
     setQuery('')
     inputRef.current?.blur()
-    navigate(`/learners/${learner.id}`)
+    if (onPick) onPick(learner)
+    else navigate(`/learners/${learner.id}`)
   }
 
   const move = (to) => {
@@ -89,7 +95,10 @@ export default function LearnerSearch({ className = '' }) {
 
   const onKeyDown = (e) => {
     if (e.key === 'Escape') {
+      // Nothing to close or clear: leave Esc to a dialog around the search.
+      if (!asking && !query) return
       e.preventDefault()
+      e.stopPropagation()
       if (asking) close()
       else setQuery('')
     } else if (e.key === 'Enter') {
@@ -117,10 +126,10 @@ export default function LearnerSearch({ className = '' }) {
         aria-autocomplete="list"
         aria-controls={items.length ? `${id}-list` : undefined}
         aria-expanded={items.length > 0}
-        aria-keyshortcuts="Control+K Meta+K"
-        aria-label={t('search.label')}
+        aria-keyshortcuts={shortcut ? 'Control+K Meta+K' : undefined}
+        aria-label={label ?? t('search.label')}
         autoComplete="off"
-        className={`${inputClass} mt-0! pr-18! pl-11!`}
+        className={`${inputClass} mt-0! pl-11! ${shortcut ? 'pr-18!' : ''}`}
         onBlur={close}
         onChange={(e) => { setQuery(e.target.value); setOpen(true) }}
         onFocus={() => setOpen(true)}
@@ -131,9 +140,11 @@ export default function LearnerSearch({ className = '' }) {
         type="text"
         value={query}
       />
-      <kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md border border-line bg-surface px-1.5 py-0.5 font-sans text-xs text-muted">
-        {shortcutText()}
-      </kbd>
+      {shortcut && (
+        <kbd aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md border border-line bg-surface px-1.5 py-0.5 font-sans text-xs text-muted">
+          {shortcutText()}
+        </kbd>
+      )}
       <p className="sr-only" role="status">{message ?? (items.length ? t('search.found', { count: result.total }) : '')}</p>
 
       {asking && (

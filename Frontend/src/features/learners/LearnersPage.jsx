@@ -1,5 +1,6 @@
 import { Plus, Search, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { listLearners } from '../../api/learnersApi'
 import useAuth from '../../auth/useAuth'
@@ -17,6 +18,13 @@ import { hasNextSteps, STEP_KEYS } from './learnerSteps'
 
 const PAGE_SIZE = 25
 const FILTERS = { search: '', grade_level: '', adviser: '', step: '', status: 'active', section: '', school_year: '' }
+const STEP_VALUES = [...STEP_KEYS, 'done']
+
+/** A link such as /learners?step=goals (from the Coordinator's home) opens the list already filtered. */
+function filtersFrom(params) {
+  const step = params.get('step')
+  return STEP_VALUES.includes(step) ? { ...FILTERS, step } : FILTERS
+}
 
 function Select({ label, className = '', children, ...rest }) {
   return <select aria-label={label} className={`${inputClass} mt-0! w-auto! min-w-0 flex-1 basis-32 ${className}`} {...rest}>{children}</select>
@@ -29,7 +37,8 @@ export default function LearnersPage() {
   const canEdit = LEARNER_EDITOR_ROLES.includes(user.role)
   const nextSteps = hasNextSteps(user.role)
 
-  const [filters, setFilters] = useState(FILTERS)
+  const [searchParams] = useSearchParams()
+  const [filters, setFilters] = useState(() => filtersFrom(searchParams))
   const [sort, setSort] = useState(nextSteps ? 'needs_action' : 'name')
   const [moreFilters, setMoreFilters] = useState(false)
   const [offset, setOffset] = useState(0)

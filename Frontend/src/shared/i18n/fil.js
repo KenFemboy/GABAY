@@ -96,6 +96,25 @@ const fil = {
   'home.card.reviews_due.one': '1 annual review is due in 30 days', // TODO translate
   'home.card.reviews_due.other': '{count} annual reviews are due in 30 days', // TODO translate
   'home.card.reviews_due.action': 'See learners', // TODO translate
+  'home.pick.title': 'Add a report for which learner?', // TODO review
+  'home.pick.hint': 'Type at least 2 letters of the name or the learner code, then choose the learner.', // TODO review
+  'home.pick.label': 'Learner name or code', // TODO review
+  'home.steps.title': 'Where your learners are', // TODO review
+  'home.steps.total.one': '1 active learner', // TODO review
+  'home.steps.total.other': '{count} active learners', // TODO review
+  'home.steps.row.one': '{step}: 1 learner', // TODO review
+  'home.steps.row.other': '{step}: {count} learners', // TODO review
+  'home.steps.all': 'See all learners', // TODO review
+  'home.coming.title': 'Coming up', // TODO review
+  'home.coming.none': 'Nothing in the next 30 days.', // TODO review
+  'home.coming.annual_review': 'IEP review: {name}', // TODO review
+  'home.coming.goal_review': 'Progress check: {name}', // TODO review
+  'home.coming.year_end': 'School year {name} ends', // TODO review
+  'home.coming.today': 'Today', // TODO review
+  'home.coming.tomorrow': 'Tomorrow', // TODO review
+  'home.coming.inDays': 'In {count} days', // TODO review
+  'home.coming.goals.one': '1 goal', // TODO review
+  'home.coming.goals.other': '{count} goals', // TODO review
   'home.card.log_week.one': 'Not logged this week', // TODO translate
   'home.card.log_week.action': 'Log the week', // TODO translate
   'home.card.logged_week.one': 'Logged {date}', // TODO translate

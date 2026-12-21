@@ -19,6 +19,7 @@ from test_matching import (  # noqa: F401
 from app.core.config import get_settings
 from app.models.audit import AuditLog
 from app.models.ocr import OcrJob
+from app.models.school_year import SchoolYear
 from app.models.user import Role, UserStatus
 from app.scripts.make_ocr_samples import FORMAL_REPORT_PAGES, text_layer_pdf
 from app.services import home_service, journey_service
@@ -166,6 +167,37 @@ def test_coordinator_home(client, coord_headers, storage, db_session, bank, lear
     # Urgency order: alerts, then checks, then information.
     order = [c["tone"] for c in client.get("/api/home", headers=coord_headers).json()["cards"]]
     assert order == sorted(order, key=["alert", "check", "reading", "info", "done"].index)
+
+
+def test_coordinator_coming_up(client, coord_headers, active, db_session, monkeypatch, make_user, login):
+    learner, iep = active(code="SOON-1")
+    review = date.fromisoformat(iep["annual_review_date"])
+    last_check = max(date.fromisoformat(d) for g in iep["goals"] for d in g["review_dates"])
+    today = review - timedelta(days=10)
+    assert review < last_check <= today + timedelta(days=30), "the IEP dates no longer fit this test"
+    monkeypatch.setattr(home_service, "_today", lambda: today)
+    db_session.add(SchoolYear(name=iep["school_year"], start_date=date(2025, 6, 16),
+                              end_date=review + timedelta(days=5), is_current=True, created_by=make_user(Role.SYSTEM_ADMIN).id))
+    db_session.commit()
+
+    coming = client.get("/api/home", headers=coord_headers).json()["coming_up"]
+    assert [(c["date"], c["kind"], c["label"], c["count"]) for c in coming] == [
+        (review.isoformat(), "annual_review", learner["full_name"], 1),
+        ((review + timedelta(days=5)).isoformat(), "year_end", iep["school_year"], 1),
+        (last_check.isoformat(), "goal_review", learner["full_name"], len(iep["goals"])),
+    ]
+    assert coming[0]["to"] == f"/learners/{learner['id']}/ieps/{iep['id']}"
+    assert coming[2]["to"] == f"/learners/{learner['id']}?tab=progress"
+    assert coming[1]["to"] is None and coming[1]["learner_id"] is None
+
+    # At most COMING_UP_MAX items, soonest first; nothing past 30 days.
+    monkeypatch.setattr(home_service, "COMING_UP_MAX", 2)
+    assert [c["kind"] for c in client.get("/api/home", headers=coord_headers).json()["coming_up"]] == [
+        "annual_review", "year_end"]
+    monkeypatch.setattr(home_service, "_today", lambda: last_check + timedelta(days=1))
+    assert client.get("/api/home", headers=coord_headers).json()["coming_up"] == []
+    # Only the Coordinator's home has it.
+    assert client.get("/api/home", headers=login(make_user(Role.SCHOOL_HEAD))).json()["coming_up"] is None
 
 
 def test_teacher_home_shows_only_assigned_learners(client, coord_headers, active, make_user, login, pinned_today):
