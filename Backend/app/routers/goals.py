@@ -15,6 +15,7 @@ from app.schemas.goal import (
     DomainCreate,
     DomainRead,
     DomainUpdate,
+    GoalCounts,
     GoalCreate,
     GoalDetail,
     GoalList,
@@ -189,23 +190,23 @@ def list_goals(
     q: str | None = Query(default=None, max_length=100),
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=200),
+    counts: bool = Query(default=False, description="Also count goals per area and per status (goal bank)"),
     db: Session = Depends(get_db),
     user: User = Depends(require_learner_readers),
 ) -> GoalList:
-    items, total = goal_service.list_goals(
-        db,
-        manager=_is_manager(user),
-        status=status_.value if status_ else None,
-        domain_id=domain,
-        skill_id=skill,
-        grade_band=grade_band.value if grade_band else None,
-        method=method.value if method else None,
-        q=q,
-        offset=offset,
-        limit=limit,
-    )
+    filters = {
+        "status": status_.value if status_ else None,
+        "domain_id": domain,
+        "skill_id": skill,
+        "grade_band": grade_band.value if grade_band else None,
+        "method": method.value if method else None,
+        "q": q,
+    }
+    manager = _is_manager(user)
+    items, total = goal_service.list_goals(db, manager=manager, offset=offset, limit=limit, **filters)
     second_person = app_settings_service.second_person_review(db)
-    return GoalList(items=[_goal_read(g, user, second_person) for g in items], total=total)
+    tallies = GoalCounts(**goal_service.goal_counts(db, manager=manager, **filters)) if counts else None
+    return GoalList(items=[_goal_read(g, user, second_person) for g in items], total=total, counts=tallies)
 
 
 # --- Import from a spreadsheet -------------------------------------------------------------

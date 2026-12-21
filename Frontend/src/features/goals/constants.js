@@ -3,6 +3,8 @@ import { ROLES } from '../../auth/roles'
 // Values must match Backend/app/models/goal.py.
 export const GOAL_MANAGER_ROLES = [ROLES.SNED_COORDINATOR]
 export const GOAL_READER_ROLES = [ROLES.SNED_COORDINATOR, ROLES.SCHOOL_HEAD, ROLES.TEACHER]
+/** The goal bank's status tabs, in order. */
+export const GOAL_STATUSES = ['active', 'draft', 'archived']
 
 export const MEASUREMENT_METHODS = [
   { value: 'percent_accuracy', label: 'Percent accuracy' },

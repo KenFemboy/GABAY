@@ -7,16 +7,11 @@ export const updateDomain = (id, data) => client.patch(`/goal-taxonomy/domains/$
 export const createSkill = (data) => client.post('/goal-taxonomy/skills', data)
 export const updateSkill = (id, data) => client.patch(`/goal-taxonomy/skills/${id}`, data)
 
+/**
+ * Filtered and paged on the server: q, status, domain, skill, grade_band, method, offset, limit (at most 200).
+ * With counts: true the answer also has counts { areas, statuses, area_ids } for the goal bank's pills and tabs.
+ */
 export const listGoals = (params = {}) => client.get('/goals', { params })
-/** Every goal the user may see. A bank has a few hundred at most, so filters and counts run in the browser. */
-export async function listAllGoals() {
-  const goals = []
-  for (;;) {
-    const { data } = await listGoals({ offset: goals.length, limit: 200 })
-    goals.push(...data.items)
-    if (data.items.length === 0 || goals.length >= data.total) return goals
-  }
-}
 export const getGoal = (id) => client.get(`/goals/${id}`)
 export const createGoal = (data) => client.post('/goals', data)
 /** Returns { goal, new_version }. */

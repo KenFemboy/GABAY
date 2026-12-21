@@ -3,23 +3,28 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { Info } from 'lucide-react'
 
-import { activateGoal, createGoal, getIndexStatus, getTaxonomy, listAllGoals, reindexGoals, searchGoals } from '../../api/goalsApi'
+import { activateGoal, createGoal, getIndexStatus, getTaxonomy, listGoals, reindexGoals, searchGoals } from '../../api/goalsApi'
 import { getAppSettings } from '../../api/settingsApi'
 import useAuth from '../../auth/useAuth'
 import Alert from '../../shared/components/Alert'
 import { cardClass, inputClass, primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../shared/forms/styles'
 import useT from '../../shared/i18n/useT'
 import { getErrorMessage } from '../../shared/utils/apiError'
-import { GOAL_MANAGER_ROLES, GRADE_BANDS, MEASUREMENT_METHODS } from './constants'
-import { filterGoals, STATUSES } from './filterGoals'
+import { GOAL_MANAGER_ROLES, GOAL_STATUSES as STATUSES, GRADE_BANDS, MEASUREMENT_METHODS } from './constants'
 import GoalCard from './GoalCard'
 import GoalDetail from './GoalDetail'
 import GoalForm from './GoalForm'
 import TaxonomyPanel from './TaxonomyPanel'
 
-const PAGE_SIZE = 25
+const PAGE_SIZE = 50
 const EMPTY_FILTERS = { q: '', status: 'active', domain: null, skill: '', grade_band: '', method: '' }
 const NO_SEARCH = { query: '', results: null, busy: false, error: null }
+
+/** GET /goals parameters for these filters. The server filters, pages and counts; other readers only get active goals. */
+function goalParams(filters, q, canManage) {
+  const params = { q, domain: filters.domain, skill: filters.skill, grade_band: filters.grade_band, method: filters.method, status: canManage ? filters.status : null }
+  return Object.fromEntries(Object.entries(params).filter(([, v]) => v !== null && v !== ''))
+}
 
 const pillClass = (selected) => `inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${selected ? 'border-primary bg-primary text-white' : 'border-line-strong bg-surface text-ink hover:bg-ground'}`
 
@@ -34,11 +39,14 @@ export default function GoalBankPage() {
   const [view, setView] = useState('goals') // goals | taxonomy
   const [taxonomy, setTaxonomy] = useState([])
   const [taxonomyKey, setTaxonomyKey] = useState(0)
-  const [all, setAll] = useState(null)
+  const [bank, setBank] = useState(null) // { items, total, counts } for the current filters
   const [loadError, setLoadError] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [filters, setFilters] = useState(imported ? { ...EMPTY_FILTERS, status: 'draft' } : EMPTY_FILTERS)
-  const [shown, setShown] = useState(PAGE_SIZE)
+  const [search, setSearch] = useState('') // filters.q once the typing stops
+  const [moreBusy, setMoreBusy] = useState(false)
+  const loadCount = useRef(PAGE_SIZE) // how many the next load asks for: 50 after a filter change, as many as shown after a change to a goal
+  const latest = useRef(0) // the newest load; older answers are dropped
   const [moreOpen, setMoreOpen] = useState(false)
   const [opened, setOpened] = useState(null) // null | { id, edit }
   const [writing, setWriting] = useState(false)
@@ -65,12 +73,23 @@ export default function GoalBankPage() {
   }, [taxonomyKey])
 
   useEffect(() => {
-    let active = true
-    listAllGoals()
-      .then((goals) => { if (active) { setAll(goals); setLoadError(null) } })
-      .catch((err) => { if (active) setLoadError(getErrorMessage(err)) })
-    return () => { active = false }
-  }, [reloadKey])
+    const timer = setTimeout(() => setSearch(filters.q.trim()), 300)
+    return () => clearTimeout(timer)
+  }, [filters.q])
+
+  // Each value on its own, so typing in the search box waits for `search` instead of loading at every key.
+  const { status, domain, skill, grade_band: gradeBand, method } = filters
+  const params = useMemo(
+    () => goalParams({ status, domain, skill, grade_band: gradeBand, method }, search, canManage),
+    [status, domain, skill, gradeBand, method, search, canManage],
+  )
+
+  useEffect(() => {
+    const request = ++latest.current
+    listGoals({ ...params, counts: true, offset: 0, limit: Math.min(200, loadCount.current) })
+      .then(({ data }) => { if (request === latest.current) { setBank(data); setLoadError(null) } })
+      .catch((err) => { if (request === latest.current) setLoadError(getErrorMessage(err)) })
+  }, [params, reloadKey])
 
   useEffect(() => {
     if (!canManage) return undefined
@@ -87,16 +106,33 @@ export default function GoalBankPage() {
   }, [canManage])
 
   const refresh = useCallback(() => setReloadKey((k) => k + 1), [])
-  const found = useMemo(() => filterGoals(all ?? [], filters), [all, filters])
-  const areas = useMemo(() => {
-    const used = new Set((all ?? []).map((g) => g.current_version.domain.id))
-    return taxonomy.filter((d) => used.has(d.id))
-  }, [all, taxonomy])
-  const inEveryArea = [...found.areas.values()].reduce((sum, n) => sum + n, 0)
+  const counts = bank?.counts ?? { areas: {}, statuses: {}, area_ids: [] }
+  const areas = useMemo(() => taxonomy.filter((d) => counts.area_ids.includes(d.id)), [counts.area_ids, taxonomy])
+  const inEveryArea = Object.values(counts.areas).reduce((sum, n) => sum + n, 0)
   const area = taxonomy.find((d) => d.id === filters.domain)
+  const goals = bank?.items ?? []
 
-  const filter = (changes) => { setFilters((f) => ({ ...f, ...changes })); setShown(PAGE_SIZE) }
+  const filter = (changes) => { loadCount.current = PAGE_SIZE; setFilters((f) => ({ ...f, ...changes })) }
   const setField = (key) => (e) => filter({ [key]: e.target.value })
+
+  const showMore = async () => {
+    const request = latest.current
+    setMoreBusy(true)
+    try {
+      const { data } = await listGoals({ ...params, offset: goals.length, limit: PAGE_SIZE })
+      if (request !== latest.current) return // the filters changed meanwhile
+      setBank((b) => {
+        const have = new Set(b.items.map((g) => g.id))
+        const items = [...b.items, ...data.items.filter((g) => !have.has(g.id))]
+        loadCount.current = items.length
+        return { ...b, items, total: data.total }
+      })
+    } catch (err) {
+      setLoadError(getErrorMessage(err))
+    } finally {
+      setMoreBusy(false)
+    }
+  }
 
   const closeForm = () => { setWriting(false); writeButton.current?.focus() }
 
@@ -200,17 +236,17 @@ export default function GoalBankPage() {
       )}
 
       {loadError && <Alert>{loadError}</Alert>}
-      {!all && !loadError && <p className="text-muted">{t('goals.loading')}</p>}
-      {all && found.goals.length === 0 && (
-        <p className={`${cardClass} px-4 py-8 text-center text-muted`}>{t(all.length === 0 ? 'goals.emptyBank' : 'goals.none')}</p>
+      {!bank && !loadError && <p className="text-muted">{t('goals.loading')}</p>}
+      {bank && goals.length === 0 && (
+        <p className={`${cardClass} px-4 py-8 text-center text-muted`}>{t(counts.area_ids.length === 0 ? 'goals.emptyBank' : 'goals.none')}</p>
       )}
-      <ul className="space-y-3">{found.goals.slice(0, shown).map((g) => card(g))}</ul>
-      {found.goals.length > 0 && (
+      <ul className="space-y-3">{goals.map((g) => card(g))}</ul>
+      {goals.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
-          <p aria-live="polite">{t('goals.showing', { shown: Math.min(shown, found.goals.length), total: found.goals.length })}</p>
-          {found.goals.length > shown && (
-            <button className={secondaryButtonClass} onClick={() => setShown((n) => n + PAGE_SIZE)} type="button">
-              {t('goals.showMore', { count: Math.min(PAGE_SIZE, found.goals.length - shown) })}
+          <p aria-live="polite">{t('goals.showing', { shown: goals.length, total: bank.total })}</p>
+          {bank.total > goals.length && (
+            <button aria-busy={moreBusy} className={secondaryButtonClass} disabled={moreBusy} onClick={showMore} type="button">
+              {t('goals.showMore', { count: Math.min(PAGE_SIZE, bank.total - goals.length) })}
             </button>
           )}
         </div>
@@ -279,7 +315,7 @@ export default function GoalBankPage() {
                   </button>
                   {areas.map((d) => (
                     <button aria-pressed={filters.domain === d.id} className={pillClass(filters.domain === d.id)} key={d.id} onClick={() => filter({ domain: d.id, skill: '' })} type="button">
-                      {d.name} <span className="font-normal">{found.areas.get(d.id) ?? 0}</span>
+                      {d.name} <span className="font-normal">{counts.areas[d.id] ?? 0}</span>
                     </button>
                   ))}
                 </div>
@@ -298,7 +334,7 @@ export default function GoalBankPage() {
                           tabIndex={filters.status === s ? 0 : -1}
                           type="button"
                         >
-                          {t(`goals.status.${s}`)} <span className="font-normal">{found.statuses.get(s) ?? 0}</span>
+                          {t(`goals.status.${s}`)} <span className="font-normal">{counts.statuses[s] ?? 0}</span>
                         </button>
                       ))}
                     </div>

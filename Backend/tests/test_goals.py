@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import event, func, insert, select, update
 
 from app.core.config import get_settings
 from app.main import app
@@ -497,3 +497,99 @@ def test_real_model_ranks_related_goal_first():
     ])
     assert vectors.shape == (3, 384)
     assert float(vectors[0] @ vectors[1]) > float(vectors[0] @ vectors[2])
+
+
+# --- Goal bank filters and counts on the server (missing features, phase 13) ----------------------
+
+
+def bank(client, headers, query=""):
+    r = client.get(f"/api/goals?counts=true&{query}", headers=headers)
+    assert r.status_code == 200, r.text
+    data = r.json()
+    return data["counts"], sorted(g["code"] for g in data["items"]), data["total"]
+
+
+def test_goal_bank_counts_follow_the_other_filters(client, coord_headers, reviewer_headers, taxonomy, embedder,
+                                                    make_user, login):
+    reading, math = taxonomy["reading"].id, taxonomy["math"].id
+    rd1 = create(client, coord_headers, taxonomy)
+    create(client, coord_headers, taxonomy, skill_id=taxonomy["comprehension"].id, grade_band="4-6",
+           statement="After reading a passage, the learner will answer 3 questions about it.")
+    ma1 = create(client, coord_headers, taxonomy, domain_id=math, skill_id=taxonomy["subtraction"].id,
+                 statement="Given counters, the learner will subtract within 10 with 80% accuracy.", grade_band="any")
+    activate(client, reviewer_headers, rd1["id"])
+    activate(client, reviewer_headers, ma1["id"])
+
+    counts, codes, total = bank(client, coord_headers, "status=active")
+    assert (codes, total) == (["MA-001", "RD-001"], 2)
+    assert counts == {"areas": {str(reading): 1, str(math): 1}, "statuses": {"active": 2, "draft": 1},
+                      "area_ids": sorted([reading, math])}
+
+    # An area: the pills still count every area; the tabs count that area only.
+    counts, codes, _ = bank(client, coord_headers, f"status=draft&domain={reading}")
+    assert codes == ["RD-002"]
+    assert counts["areas"] == {str(reading): 1}  # Mathematics has no draft
+    assert counts["statuses"] == {"active": 1, "draft": 1}
+
+    # A skill counts like an area in the tabs, but the pills leave it out.
+    counts, codes, _ = bank(client, coord_headers, f"status=active&domain={reading}&skill={taxonomy['comprehension'].id}")
+    assert codes == [] and counts["statuses"] == {"draft": 1} and counts["areas"] == {str(reading): 1, str(math): 1}
+
+    # Search and grades narrow everything; "any" grade goals match every grade.
+    counts, codes, _ = bank(client, coord_headers, "status=active&grade_band=4-6")
+    assert codes == ["MA-001"] and counts["statuses"] == {"active": 1, "draft": 1}
+    counts, codes, _ = bank(client, coord_headers, "status=active&q=subtract")
+    assert codes == ["MA-001"] and counts["areas"] == {str(math): 1} and counts["statuses"] == {"active": 1}
+    assert bank(client, coord_headers, "q=nothing like this")[0]["area_ids"] == sorted([reading, math])
+
+    # Other readers count active goals only.
+    teacher = login(make_user(Role.TEACHER))
+    counts, codes, _ = bank(client, teacher, "status=draft")
+    assert codes == ["MA-001", "RD-001"] and counts["statuses"] == {"active": 2}
+
+    # Without counts=true the answer is as before.
+    plain = client.get("/api/goals", headers=coord_headers).json()
+    assert plain["counts"] is None and plain["total"] == 3
+
+
+def add_goals(db_session, taxonomy, first: int, last: int) -> None:
+    """Goals straight into the database: thousands in a second."""
+    statuses = ("active", "draft", "archived")
+    areas = [(taxonomy["reading"].id, taxonomy["decoding"].id), (taxonomy["math"].id, taxonomy["subtraction"].id)]
+    ids = range(first, last + 1)
+    db_session.execute(insert(Goal), [{"id": i, "code": f"BK-{i:04d}", "status": statuses[i % 3]} for i in ids])
+    db_session.execute(insert(GoalVersion), [{
+        "id": i, "goal_id": i, "version_number": 1, "domain_id": areas[i % 2][0], "skill_id": areas[i % 2][1],
+        "statement": f"Given {i} picture cards, the learner will name 8 of 10.", "measurement_method": "percent_accuracy",
+        "target_value": 80, "target_unit": "percent", "grade_band": "K-3",
+    } for i in ids])
+    db_session.execute(update(Goal).where(Goal.id.in_(ids)).values(current_version_id=Goal.id))
+    db_session.commit()
+
+
+@pytest.mark.parametrize("query", ["", "status=draft", "q=picture&grade_band=K-3&offset=100"])
+def test_goal_bank_takes_a_fixed_number_of_queries(client, coord_headers, taxonomy, db_session, query):
+    def count():
+        seen = []
+        bind = db_session.get_bind()
+
+        def note(conn, cursor, statement, *rest):
+            seen.append(statement)
+
+        event.listen(bind, "before_cursor_execute", note)
+        try:
+            counts, codes, total = bank(client, coord_headers, f"limit=50&{query}")
+        finally:
+            event.remove(bind, "before_cursor_execute", note)
+        return len(seen), counts, codes, total
+
+    add_goals(db_session, taxonomy, 1, 150)
+    few, *_ = count()
+    add_goals(db_session, taxonomy, 151, 2000)
+    db_session.expire_all()
+    many, counts, codes, total = count()
+    assert many <= few + 1  # +1: the signed-in user may be reloaded after expire_all
+    assert few <= 14
+    assert len(codes) == 50
+    assert sum(counts["statuses"].values()) == 2000 and len(counts["area_ids"]) == 2
+    assert total == (2000 if query == "" or "q=" in query else 667)

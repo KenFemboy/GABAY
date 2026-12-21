@@ -152,31 +152,60 @@ def list_goals(
     offset: int = 0,
     limit: int = 50,
 ) -> tuple[list[Goal], int]:
-    query = select(Goal).join(GoalVersion, GoalVersion.id == Goal.current_version_id)
-    if not manager:
-        query = query.where(Goal.status == ACTIVE)
-    elif status:
-        query = query.where(Goal.status == status)
-    if domain_id:
-        query = query.where(GoalVersion.domain_id == domain_id)
-    if skill_id:
-        query = query.where(GoalVersion.skill_id == skill_id)
-    if grade_band:
-        query = query.where(or_(GoalVersion.grade_band == grade_band, GoalVersion.grade_band == "any"))
-    if method:
-        query = query.where(GoalVersion.measurement_method == method)
-    if q:
-        like = contains_pattern(q)
-        query = query.where(
-            or_(
-                func.lower(GoalVersion.statement).like(like, escape=LIKE_ESCAPE),
-                func.lower(Goal.code).like(like, escape=LIKE_ESCAPE),
-                func.lower(func.coalesce(GoalVersion.criterion, "")).like(like, escape=LIKE_ESCAPE),
-            )
-        )
+    where = _goal_conditions(manager=manager, status=status, domain_id=domain_id, skill_id=skill_id,
+                             grade_band=grade_band, method=method, q=q)
+    query = select(Goal).join(GoalVersion, GoalVersion.id == Goal.current_version_id).where(*where)
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     items = db.scalars(query.order_by(Goal.code).offset(offset).limit(limit)).unique()
     return list(items), total
+
+
+def _goal_conditions(*, manager: bool, status: str | None = None, domain_id: int | None = None,
+                     skill_id: int | None = None, grade_band: str | None = None, method: str | None = None,
+                     q: str | None = None, skip: frozenset[str] = frozenset()) -> list:
+    """The goal bank's filters as WHERE conditions on Goal joined to its current GoalVersion.
+    `skip` leaves filters out, for the counts. Other readers only ever see active goals."""
+    where = []
+    if not manager:
+        where.append(Goal.status == ACTIVE)
+    elif status and "status" not in skip:
+        where.append(Goal.status == status)
+    if domain_id and "domain" not in skip:
+        where.append(GoalVersion.domain_id == domain_id)
+    if skill_id and "skill" not in skip:
+        where.append(GoalVersion.skill_id == skill_id)
+    if grade_band:
+        where.append(or_(GoalVersion.grade_band == grade_band, GoalVersion.grade_band == "any"))
+    if method:
+        where.append(GoalVersion.measurement_method == method)
+    if q:
+        like = contains_pattern(q)
+        where.append(or_(
+            func.lower(GoalVersion.statement).like(like, escape=LIKE_ESCAPE),
+            func.lower(Goal.code).like(like, escape=LIKE_ESCAPE),
+            func.lower(func.coalesce(GoalVersion.criterion, "")).like(like, escape=LIKE_ESCAPE),
+        ))
+    return where
+
+
+def goal_counts(db: Session, *, manager: bool, **filters) -> dict:
+    """For the goal bank's area pills and status tabs, in three queries whatever the bank's size.
+    Every count follows the other filters, so a number is always what a click gives:
+    areas leave out the area and skill filters, statuses leave out the status filter.
+    area_ids are the areas with any goal this user can see, whatever the filters."""
+    def counted(column, skip):
+        where = _goal_conditions(manager=manager, skip=skip, **filters)
+        stmt = (select(column, func.count()).select_from(Goal)
+                .join(GoalVersion, GoalVersion.id == Goal.current_version_id).where(*where).group_by(column))
+        return {key: n for key, n in db.execute(stmt)}
+
+    used = select(GoalVersion.domain_id).select_from(Goal).join(
+        GoalVersion, GoalVersion.id == Goal.current_version_id).where(*_goal_conditions(manager=manager)).distinct()
+    return {
+        "areas": counted(GoalVersion.domain_id, frozenset({"domain", "skill"})),
+        "statuses": counted(Goal.status, frozenset({"status"})),
+        "area_ids": sorted(db.scalars(used)),
+    }
 
 
 def is_used(version: GoalVersion) -> bool:

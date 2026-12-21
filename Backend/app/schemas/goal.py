@@ -126,9 +126,18 @@ class GoalDetail(GoalRead):
     indexed: bool = False
 
 
+class GoalCounts(BaseModel):
+    """For the goal bank's area pills and status tabs. Each count follows every other filter."""
+
+    areas: dict[int, int] = Field(description="Goals per area id, with every filter but area and skill")
+    statuses: dict[str, int] = Field(description="Goals per status, with every filter but status")
+    area_ids: list[int] = Field(description="Areas with any goal this user can see, filters left out")
+
+
 class GoalList(BaseModel):
     items: list[GoalRead]
     total: int
+    counts: GoalCounts | None = Field(default=None, description="Only with counts=true")
 
 
 class GoalFields(BaseModel):

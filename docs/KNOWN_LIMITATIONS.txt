@@ -831,8 +831,10 @@ Behaviour to know
   are not caught.
 - A report is one PDF or a set of photos (30 at most), not both. Each file may be up to 15 MB;
   large photos are made smaller when they are joined.
-- The goal bank page loads every goal and filters in the browser. That is fine for hundreds
-  of goals; for thousands, move the filters to the server.
+- The goal bank page asks the server for 50 goals at a time (GET /api/goals?counts=true); the
+  server filters and counts, in the same number of queries for 2,000 goals as for 150 (tested).
+  The search waits 0.3 s after the last key before it asks. "Show more" adds the next 50; after
+  a goal changes, the list reloads as many as were shown, at most 200.
 - Audit log From and To filters use the school's days (SCHOOL_TIMEZONE, default Asia/Manila).
 - The server refuses dates after its own "today", so it must run on Philippine time. The Docker
   image sets this (TZ=Asia/Manila). Without Docker, the computer's own time zone counts.
