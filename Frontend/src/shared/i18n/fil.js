@@ -871,6 +871,22 @@ const fil = {
   'session.failed': 'We couldn\'t reach the server. Check your connection and try again.', // TODO review
   'session.stay': 'Stay signed in', // TODO review
   'noAccess.message': "You don't have access to that page.", // TODO review
+  'notify.title': 'Notifications', // TODO review
+  'notify.count.one': '1 new', // TODO review
+  'notify.count.other': '{count} new', // TODO review
+  'notify.new': 'New', // TODO review
+  'notify.announce.one': 'You have 1 new notification.', // TODO review
+  'notify.announce.other': 'You have {count} new notifications.', // TODO review
+  'notify.markAll': 'Mark all as read', // TODO review
+  'notify.close': 'Close notifications', // TODO review
+  'notify.none': 'Nothing here yet. GABAY tells you here when a report is read, an IEP is finalized, a goal falls behind or an annual review is near.', // TODO review
+  'notify.latest': 'Showing the latest {count}.', // TODO review
+  'notify.report_ready': '{name}\'s report is ready to check', // TODO review
+  'notify.report_failed': '{name}\'s report could not be read. Open it to try again.', // TODO review
+  'notify.iep_finalized': '{name}\'s IEP was finalized', // TODO review
+  'notify.goal_behind': '{name}\'s goal {goal} is falling behind', // TODO review
+  'notify.review_due': '{name}\'s annual IEP review is on {date}', // TODO review
+  'notify.account_unused': '{name} has not signed in yet, a week after the account was made', // TODO review
   'password.intro': 'You will be asked to sign in again afterwards.', // TODO translate
   'password.rules': 'Password rules', // TODO review
   'password.rule.length.one': 'At least {count} characters', // TODO review

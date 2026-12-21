@@ -29,6 +29,7 @@ from app.models.matching import (
     RecommendationSource,
     RecommendationStatus,
 )
+from app.models.notification import Notification, NotificationKind
 from app.models.ocr import OcrJob, OcrJobStatus, OcrPage, OcrPageSource, OcrPageStatus
 from app.models.progress import EvidenceType, GradingPeriod, ProgressRecord, ProgressUnit
 from app.models.school_year import SchoolYear
@@ -57,6 +58,8 @@ __all__ = [
     "GoalRecommendation",
     "MatchingRun",
     "NeedEmbedding",
+    "Notification",
+    "NotificationKind",
     "RecommendationSource",
     "RecommendationStatus",
     "GoalSkill",

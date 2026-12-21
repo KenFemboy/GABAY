@@ -22,7 +22,7 @@ from app.models.goal import Goal, GoalStatus
 from app.models.iep import Iep, IepFinding, IepGoal, IepGoalSource, IepStatus
 from app.models.learner import Learner
 from app.models.user import User
-from app.services import extraction_service, goal_service, learner_service, matching_service
+from app.services import extraction_service, goal_service, learner_service, matching_service, notification_service
 from app.services.extraction.schema import FindingCategory
 
 DRAFT = IepStatus.DRAFT.value
@@ -453,6 +453,7 @@ def finalize(db: Session, user: User, iep: Iep) -> Iep:
     iep.status = FINALIZED
     iep.finalized_by = user.id
     iep.finalized_at = _now()
+    notification_service.iep_finalized(db, iep)
     db.commit()
     db.refresh(iep)
     return iep

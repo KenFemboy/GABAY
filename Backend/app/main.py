@@ -25,6 +25,7 @@ from app.routers import (
     ilaw,
     learners,
     matching,
+    notifications,
     progress,
     quicklog,
     school_years,
@@ -156,6 +157,7 @@ app.include_router(audit_router.router)
 app.include_router(home.router)
 app.include_router(quicklog.router)
 app.include_router(school_years.router)
+app.include_router(notifications.router)
 
 
 @app.get("/api/health")

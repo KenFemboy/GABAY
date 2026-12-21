@@ -785,9 +785,8 @@ How it works / limits
 - Reading starts right after upload. While a report is being read it cannot be removed; remove
   it after reading if it was the wrong file. Set AUTO_PROCESS_UPLOADS=false to go back to the
   manual "process" call (the unit tests do this).
-- "Ready to check" is shown by the page that is open (it polls every 3 seconds). There is no
-  push notification or e-mail when you are on another page; the home's "reports to check"
-  card shows it next time.
+- "Ready to check" is shown by the page that is open (it polls every 3 seconds). On another
+  page the bell shows it within a minute. There is no push notification or e-mail.
 - Teachers can no longer add reports (Coordinator-only, backend enforced). Existing reports
   that Teachers uploaded earlier are unchanged.
 - The Teacher home counts a learner as "logged this week" if there is an ILAW entry or a
@@ -816,7 +815,7 @@ Privacy and accounts
   closes. A browser without BroadcastChannel asks for the password in every new tab.
 
 Not possible with the current data (left out of the screens)
-- Notifications (the bell), one-time passwords, "stay signed in on this device" after a
+- One-time passwords, "stay signed in on this device" after a
   password change, importing goals from a spreadsheet, a printed copy of the evaluation.
 
 Behaviour to know
@@ -827,6 +826,11 @@ Behaviour to know
 - Audit log From and To filters use the school's days (SCHOOL_TIMEZONE, default Asia/Manila).
 - The server refuses dates after its own "today", so it must run on Philippine time. The Docker
   image sets this (TZ=Asia/Manila). Without Docker, the computer's own time zone counts.
+- The bell checks for new notifications once a minute while the tab is visible. Report and
+  IEP notifications appear when the event happens; goals falling behind (once a week per goal),
+  annual reviews in 14 days and accounts never used after 7 days come from the worker's hourly
+  check, so they need the worker running. Notifications are deleted after 90 days. There is
+  no e-mail or push notification, and marking them as read is not written to the audit log.
 - The Coordinator home's "Coming up" lists annual IEP reviews, goal progress checks and the end
   of the school year, from finalized IEPs only. Grading periods and other school events are not
   in GABAY's data, so they are not shown.

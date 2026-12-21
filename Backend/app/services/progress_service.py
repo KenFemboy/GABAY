@@ -269,10 +269,12 @@ def timeline(db: Session, learner_id: int, *, kinds=None, date_from=None, date_t
 # --- Attention list -----------------------------------------------------------------------------------
 
 
-def attention(db: Session, user: User, statuses: set[str] | None = None, today: date | None = None) -> list[dict]:
+def attention(db: Session, user: User | None, statuses: set[str] | None = None, today: date | None = None) -> list[dict]:
+    """Goals that need attention. ``user`` None means every learner (the worker's notifications)."""
     statuses = statuses or set(ATTENTION)
     # Same visibility rules as everywhere else (Teachers: assigned learners only).
-    visible_ids = learner_service.visible_learners_query(user).with_only_columns(Learner.id)
+    visible_ids = (select(Learner.id) if user is None
+                   else learner_service.visible_learners_query(user).with_only_columns(Learner.id))
     query = (
         select(Iep, Learner)
         .join(Learner, Learner.id == Iep.learner_id)

@@ -19,6 +19,7 @@ from app.core.errors import APIError, conflict, not_found
 from app.models.assessment import Assessment, ProcessingStatus
 from app.models.ocr import OcrJob, OcrJobStatus, OcrPage, OcrPageSource, OcrPageStatus
 from app.models.user import User
+from app.services import notification_service
 from app.services.assessment_status import transition
 from app.services.ocr_service import PageResult
 
@@ -198,6 +199,7 @@ def complete(
     job.error_code = None
     job.error_message = None
     job.finished_at = _now()
+    notification_service.report_read(db, job, failed=False)
     db.commit()
 
 
@@ -211,6 +213,7 @@ def fail(db: Session, job: OcrJob, code: str, message: str) -> None:
     assessment = db.get(Assessment, job.assessment_id)
     if assessment is not None and assessment.processing_status == S.PROCESSING.value:
         transition(db, assessment, S.UPLOADED, manual=False)
+    notification_service.report_read(db, job, failed=True)
     db.commit()
 
 

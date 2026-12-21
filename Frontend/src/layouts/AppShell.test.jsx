@@ -8,6 +8,7 @@ import { renderWithAuth, USERS } from '../test/renderWithAuth'
 import AppShell from './AppShell'
 
 vi.mock('../api/learnersApi', () => ({ listLearners: vi.fn() }))
+vi.mock('../api/notificationsApi', () => ({ getNotifications: vi.fn(() => Promise.resolve({ data: { items: [], total: 0, unread: 0 } })), markNotificationsRead: vi.fn() }))
 vi.mock('../api/systemApi', () => ({ getHealth: vi.fn(() => Promise.resolve({ data: { status: 'ok' } })) }))
 
 const MIGUEL = { id: 7, full_name: 'Miguel Santos', learner_code: 'L-0142', grade_level: '2', section: 'Sampaguita', status: 'active' }

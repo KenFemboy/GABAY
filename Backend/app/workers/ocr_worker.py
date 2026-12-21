@@ -28,6 +28,8 @@ from app.services.storage_service import StorageBackend, StorageError, get_stora
 logger = logging.getLogger("gabay.ocr_worker")
 
 RECOVER_EVERY_SECONDS = 60
+# Notifications that come from the passing of time (falling behind, reviews due, unused accounts).
+NOTIFY_EVERY_SECONDS = 3600
 
 
 def process_one(
@@ -107,6 +109,21 @@ def recover(session_factory: Callable[[], Session], settings: Settings) -> None:
     reindex_goals_if_needed(session_factory)
 
 
+def check_notifications(session_factory: Callable[[], Session]) -> None:
+    """The hourly notification check. Never stops the worker."""
+    from app.services import notification_service
+
+    db = session_factory()
+    try:
+        made = notification_service.hourly(db)
+        logger.info("Notification check done: %s", made)
+    except Exception:  # noqa: BLE001 - try again next hour
+        db.rollback()
+        logger.exception("Notification check failed")
+    finally:
+        db.close()
+
+
 def reindex_goals_if_needed(session_factory: Callable[[], Session], embedder=None) -> None:
     """Keep goal embeddings current (Stage 7). Failures are logged, never fatal."""
     from app.services import embedding_service
@@ -159,11 +176,15 @@ def main(argv: list[str] | None = None) -> None:
     signal.signal(signal.SIGTERM, stop)
 
     last_recover = time.monotonic()
+    last_notify = None
     logger.info("OCR worker started; polling every %ss", settings.ocr_worker_poll_seconds)
     while not stopping:
         if time.monotonic() - last_recover >= RECOVER_EVERY_SECONDS:
             recover(SessionLocal, settings)
             last_recover = time.monotonic()
+        if last_notify is None or time.monotonic() - last_notify >= NOTIFY_EVERY_SECONDS:
+            check_notifications(SessionLocal)
+            last_notify = time.monotonic()
         try:
             worked = process_one(SessionLocal, storage, engine, settings)
         except Exception:  # database down etc.; keep the worker alive

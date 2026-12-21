@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
 import { navItemsFor } from '../../app/navigation'
+import NotificationBell from '../../features/notifications/NotificationBell'
 import { ROLE_LABELS } from '../../auth/roles'
 import useT from '../i18n/useT'
 import LanguageToggle from './LanguageToggle'
@@ -29,16 +30,19 @@ export default function Sidebar({ user, apiStatus, onSignOut }) {
           <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-control bg-primary text-base text-white">G</span>
           GABAY
         </Link>
-        <button
-          aria-controls="main-nav"
-          aria-expanded={open}
-          aria-label={open ? t('shell.closeMenu') : t('shell.openMenu')}
-          className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-control border border-line-strong text-ink md:hidden"
-          onClick={() => setOpen((v) => !v)}
-          type="button"
-        >
-          {open ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <NotificationBell compact />
+          <button
+            aria-controls="main-nav"
+            aria-expanded={open}
+            aria-label={open ? t('shell.closeMenu') : t('shell.openMenu')}
+            className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-control border border-line-strong text-ink md:hidden"
+            onClick={() => setOpen((v) => !v)}
+            type="button"
+          >
+            {open ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       <div className={`${open ? 'flex' : 'hidden'} flex-1 flex-col gap-4 px-4 pb-4 md:flex md:px-5 md:pb-6`} id="main-nav">
@@ -56,6 +60,7 @@ export default function Sidebar({ user, apiStatus, onSignOut }) {
         </nav>
 
         <div className="mt-auto space-y-3 border-t border-line-soft pt-4">
+          <NotificationBell className="max-md:hidden" />
           <LanguageToggle />
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-tint font-semibold text-primary-dark">
