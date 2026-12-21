@@ -221,6 +221,116 @@ const fil = {
   'term.aimLine.def': 'The straight path from the baseline to the target. Points below it mean the goal is falling behind.', // TODO translate
   'term.presentLevel': 'Present level', // TODO translate
   'term.presentLevel.def': 'How the learner is doing now in one area, such as reading or math.', // TODO translate
+  'help.title': 'Help', // TODO review
+  'help.open': 'Help', // TODO review
+  'help.close': 'Close help', // TODO review
+  'help.all': 'All help topics', // TODO review
+  'help.pageIntro': 'Every help topic for your role. Press Help on any page for the part about that page.', // TODO review
+  'help.contents': 'Help topics', // TODO review
+  'help.statuses': 'What the statuses mean', // TODO review
+  'help.status.check': 'You need to look at it and decide.', // TODO review
+  'help.status.reading': 'GABAY is reading the report. It takes a minute or two.', // TODO review
+  'help.status.not_started': 'Nothing has been done on this step yet.', // TODO review
+  'help.status.done': 'This step is finished.', // TODO review
+  'help.status.waitCoordinator': 'The SNED Coordinator does the next step.', // TODO review
+  'help.status.waitTeacher': 'The teacher does the next step: logging the week.', // TODO review
+  'help.status.upToDate': 'Every step is done for now.', // TODO review
+  'help.words': 'Words used in GABAY', // TODO review
+  'help.ask': 'Who to ask', // TODO review
+  'help.ask.accounts': 'Accounts and passwords: the System Administrator.', // TODO review
+  'help.ask.learners': 'Learners, reports, goals and IEPs: the SNED Coordinator.', // TODO review
+  'help.topic.general.title': 'About GABAY', // TODO review
+  'help.topic.general.purpose': 'GABAY helps the school plan and follow the IEPs of learners with special needs.', // TODO review
+  'help.topic.general.step.1': 'The SNED Coordinator adds learners and their reports, checks what GABAY found and makes the IEP.', // TODO review
+  'help.topic.general.step.2': 'Teachers log each week what they did and how each goal went.', // TODO review
+  'help.topic.general.step.3': 'GABAY only suggests. People check, choose and approve everything.', // TODO review
+  'help.topic.home.title': 'Home', // TODO review
+  'help.topic.home.purpose': 'Your to-do list. The most urgent things come first, each with one button.', // TODO review
+  'help.topic.home.step.1': 'Start with the first card and press its button.', // TODO review
+  'help.topic.home.step.2': 'A card goes away when its work is done.', // TODO review
+  'help.topic.home.step.3': 'The bell shows what changed while you were away.', // TODO review
+  'help.topic.learners.title': 'Learners', // TODO review
+  'help.topic.learners.purpose': 'Every learner you may see, the step each one is on and what to do next.', // TODO review
+  'help.topic.learners.step.1': 'Search by name or learner code, or filter by grade, adviser or step.', // TODO review
+  'help.topic.learners.step.2': 'Press the button under "Next step" to do that step.', // TODO review
+  'help.topic.learners.step.3': 'Open a learner to see their reports, IEP, activities and progress.', // TODO review
+  'help.topic.newLearner.title': 'Add a learner', // TODO review
+  'help.topic.newLearner.purpose': 'Make the record of a new learner.', // TODO review
+  'help.topic.newLearner.step.1': 'Fill in the name, learner code, birth date, grade and school year.', // TODO review
+  'help.topic.newLearner.step.2': 'Press Save learner. If the code is taken, GABAY shows who has it.', // TODO review
+  'help.topic.learner.title': 'Learner page', // TODO review
+  'help.topic.learner.purpose': 'Everything about one learner, in tabs.', // TODO review
+  'help.topic.learner.step.1': 'The tracker at the top shows the 5 steps: Report, Findings, Goals, IEP and Tracking.', // TODO review
+  'help.topic.learner.step.2': 'The button under the tracker is the next thing to do.', // TODO review
+  'help.topic.learner.step.3': 'Open a tab for reports, the IEP, activities (ILAW), progress or history.', // TODO review
+  'help.topic.addReport.title': 'Add a report', // TODO review
+  'help.topic.addReport.purpose': 'Upload a report about the learner so GABAY can read it.', // TODO review
+  'help.topic.addReport.step.1': 'Choose the kind of report, its date and who wrote it.', // TODO review
+  'help.topic.addReport.step.2': 'Add one PDF, or photos of the pages in their order.', // TODO review
+  'help.topic.addReport.step.3': 'Press Save and start reading. The bell tells you when it is ready to check.', // TODO review
+  'help.topic.check.title': 'Check what GABAY found', // TODO review
+  'help.topic.check.purpose': 'The report is on the left and what GABAY found is on the right. You decide what is right.', // TODO review
+  'help.topic.check.step.1': 'Read each finding. A "!" says why GABAY is not sure; "See page N" shows that page.', // TODO review
+  'help.topic.check.step.2': 'If a page was read wrongly, fix its text, then press Update the findings.', // TODO review
+  'help.topic.check.step.3': 'Change, remove or add findings.', // TODO review
+  'help.topic.check.step.4': 'Press Looks right, approve. Only a person approves; GABAY only suggests.', // TODO review
+  'help.topic.chooseGoals.title': 'Choose goals', // TODO review
+  'help.topic.chooseGoals.purpose': 'GABAY suggests goals from the goal bank for each approved finding.', // TODO review
+  'help.topic.chooseGoals.step.1': '"Strong match" and "Possible match" say how close a goal is, and "Why" says why.', // TODO review
+  'help.topic.chooseGoals.step.2': 'Accept a goal, change its wording, or choose Not this one.', // TODO review
+  'help.topic.chooseGoals.step.3': 'The chosen goals go into the IEP when it is created.', // TODO review
+  'help.topic.iep.title': 'IEP', // TODO review
+  'help.topic.iep.purpose': 'The learner\'s plan for the school year.', // TODO review
+  'help.topic.iep.step.1': 'Fill in the plan details and the team. Your changes are saved as you type.', // TODO review
+  'help.topic.iep.step.2': 'Open each goal with Edit and fill in the baseline.', // TODO review
+  'help.topic.iep.step.3': 'When the checklist is empty, press Finalize. A finalized IEP is not changed; make an amendment instead.', // TODO review
+  'help.topic.iep.step.4': 'Download DOCX gives a Word copy to print or sign.', // TODO review
+  'help.topic.logWeek.title': 'Log the week', // TODO review
+  'help.topic.logWeek.purpose': 'Write down what you did with the learner this week and how each goal went.', // TODO review
+  'help.topic.logWeek.step.1': 'Pick an activity, or press Same as last week.', // TODO review
+  'help.topic.logWeek.step.2': 'Tick the goals it worked on and enter how each one went.', // TODO review
+  'help.topic.logWeek.step.3': 'Press Save log. Without internet it stays on this device until you save again.', // TODO review
+  'help.topic.evaluation.title': 'Year-end evaluation', // TODO review
+  'help.topic.evaluation.purpose': 'A summary of the learner\'s year, built from the records.', // TODO review
+  'help.topic.evaluation.step.1': 'Read the draft. Each sentence points to the records it comes from.', // TODO review
+  'help.topic.evaluation.step.2': 'Change what is not right, then press Finalize.', // TODO review
+  'help.topic.evaluation.step.3': 'Once finalized, the School Head and the learner\'s teachers can read it.', // TODO review
+  'help.topic.goalBank.title': 'Goal bank', // TODO review
+  'help.topic.goalBank.purpose': 'All the goals GABAY can suggest.', // TODO review
+  'help.topic.goalBank.step.1': 'Search, or filter by area and status.', // TODO review
+  'help.topic.goalBank.step.2': 'Write a goal in its four parts and send it for review.', // TODO review
+  'help.topic.goalBank.step.3': 'A new goal is suggested only after it is activated.', // TODO review
+  'help.topic.alerts.title': 'Progress alerts', // TODO review
+  'help.topic.alerts.purpose': 'Goals that are falling behind, or that have no recent data.', // TODO review
+  'help.topic.alerts.step.1': 'Start with the first row: it is the furthest behind.', // TODO review
+  'help.topic.alerts.step.2': 'Open the learner to see the chart and add data.', // TODO review
+  'help.topic.analytics.title': 'Analytics', // TODO review
+  'help.topic.analytics.purpose': 'Numbers for the whole school, a grade or an adviser.', // TODO review
+  'help.topic.analytics.step.1': 'Choose the school year, grade or adviser.', // TODO review
+  'help.topic.analytics.step.2': 'Press a number to see the learners behind it.', // TODO review
+  'help.topic.users.title': 'Users', // TODO review
+  'help.topic.users.purpose': 'The accounts of everyone who uses GABAY.', // TODO review
+  'help.topic.users.step.1': 'Add a user and choose their role.', // TODO review
+  'help.topic.users.step.2': 'Give them their password in person or by phone.', // TODO review
+  'help.topic.users.step.3': 'Reset a password or make an account inactive here. Accounts are never deleted.', // TODO review
+  'help.topic.audit.title': 'Audit log', // TODO review
+  'help.topic.audit.purpose': 'Who did what, and when. Nobody can change it.', // TODO review
+  'help.topic.audit.step.1': 'Choose what, who and the dates, then press Show results.', // TODO review
+  'help.topic.audit.step.2': 'Open Details on a row to see more.', // TODO review
+  'help.topic.audit.step.3': 'Download CSV saves the list; the download is logged too.', // TODO review
+  'help.topic.schoolYear.title': 'School year', // TODO review
+  'help.topic.schoolYear.purpose': 'Set up the school years and choose the current one.', // TODO review
+  'help.topic.schoolYear.step.1': 'Add the next school year; its dates are filled in for you.', // TODO review
+  'help.topic.schoolYear.step.2': 'Make it current when it starts.', // TODO review
+  'help.topic.schoolYear.step.3': 'Start the new school year moves the learners to their next grade.', // TODO review
+  'help.topic.health.title': 'System health', // TODO review
+  'help.topic.health.purpose': 'Whether the database, the reading of reports and the file storage work.', // TODO review
+  'help.topic.health.step.1': 'Each line says OK, or what is missing.', // TODO review
+  'help.topic.health.step.2': 'Tell the person who installed GABAY when something is missing.', // TODO review
+  'help.topic.password.title': 'Change password', // TODO review
+  'help.topic.password.purpose': 'Choose a new password for your account.', // TODO review
+  'help.topic.password.step.1': 'Type your current password, then the new one twice.', // TODO review
+  'help.topic.password.step.2': 'The checklist shows what the new password still needs.', // TODO review
 
   // --- Stage 16 Phase 2 ---
   'common.save': 'Save', // TODO translate

@@ -17,6 +17,7 @@ import DrilldownPage from '../features/analytics/DrilldownPage'
 import RedirectToCheck from '../features/review/RedirectToCheck'
 import ReviewScreenPage from '../features/review/ReviewScreen'
 import QuickLogPage from '../features/quicklog/QuickLogPage'
+import HelpPage from '../features/help/HelpPage'
 import HomePage from '../features/home/HomePage'
 import { GOAL_READER_ROLES } from '../features/goals/constants'
 import GoalRecommendationsPage from '../features/matching/GoalRecommendationsPage'
@@ -51,6 +52,7 @@ export default function Routes() {
         <Route element={<AppShell />}>
           <Route element={<HomePage />} path="/dashboard" />
           <Route element={<ChangePasswordPage />} path="/account/password" />
+          <Route element={<HelpPage />} path="/help" />
 
           <Route element={<ProtectedRoute roles={LEARNER_READER_ROLES} />}>
             <Route element={<LearnersPage />} path="/learners" />

@@ -831,6 +831,9 @@ Behaviour to know
   annual reviews in 14 days and accounts never used after 7 days come from the worker's hourly
   check, so they need the worker running. Notifications are deleted after 90 days. There is
   no e-mail or push notification, and marking them as read is not written to the audit log.
+- Help (the Help button and the /help page) is short text kept in the i18n files, one topic
+  per page, with no outside links. Its Filipino text is still an English copy waiting for
+  review, like the other new strings.
 - The Coordinator home's "Coming up" lists annual IEP reviews, goal progress checks and the end
   of the school year, from finalized IEPs only. Grading periods and other school events are not
   in GABAY's data, so they are not shown.

@@ -1,8 +1,9 @@
-import { KeyRound, LogOut, Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { CircleHelp, KeyRound, LogOut, Menu, X } from 'lucide-react'
+import { useCallback, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
 import { navItemsFor } from '../../app/navigation'
+import HelpPanel from '../../features/help/HelpPanel'
 import NotificationBell from '../../features/notifications/NotificationBell'
 import { ROLE_LABELS } from '../../auth/roles'
 import useT from '../i18n/useT'
@@ -21,7 +22,9 @@ const linkClass = ({ isActive }) =>
 export default function Sidebar({ user, apiStatus, onSignOut }) {
   const { t } = useT()
   const [open, setOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const items = navItemsFor(user.role)
+  const closeHelp = useCallback(() => setHelpOpen(false), [])
 
   return (
     <aside className="border-b border-line bg-surface md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-b-0">
@@ -61,6 +64,15 @@ export default function Sidebar({ user, apiStatus, onSignOut }) {
 
         <div className="mt-auto space-y-3 border-t border-line-soft pt-4">
           <NotificationBell className="max-md:hidden" />
+          <button
+            aria-expanded={helpOpen}
+            aria-haspopup="dialog"
+            className="flex min-h-11 w-full items-center gap-3 rounded-control px-3 font-medium text-body2 hover:bg-ground hover:text-ink"
+            onClick={() => { setOpen(false); setHelpOpen(true) }}
+            type="button"
+          >
+            <CircleHelp aria-hidden="true" className="h-5 w-5 shrink-0" />{t('help.open')}
+          </button>
           <LanguageToggle />
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-tint font-semibold text-primary-dark">
@@ -82,6 +94,7 @@ export default function Sidebar({ user, apiStatus, onSignOut }) {
           {apiStatus && <p className="text-xs text-muted">{t(`api.${apiStatus}`)}</p>}
         </div>
       </div>
+      {helpOpen && <HelpPanel onClose={closeHelp} />}
     </aside>
   )
 }
