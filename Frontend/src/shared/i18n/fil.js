@@ -48,7 +48,6 @@ const fil = {
   'tracker.state.in_progress': 'In progress', // TODO translate
   'tracker.state.needs_check': 'Needs your check', // TODO translate
   'tracker.state.done': 'Done', // TODO translate
-  'tracker.continue': 'Continue: {step}', // TODO translate
   'tracker.allDone': 'All steps are done. Keep logging progress every week.', // TODO translate
   'tracker.stepOf': 'Step {number} of {total}', // TODO review
 

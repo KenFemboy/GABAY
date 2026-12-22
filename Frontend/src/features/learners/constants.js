@@ -36,6 +36,9 @@ export const PROFILE_TABS = [
   { key: 'history', label: 'History' },
 ]
 
+// The tab section of the learner page; the step tracker scrolls to it.
+export const LEARNER_TABS_ID = 'learner-tabs'
+
 export const LEARNER_READER_ROLES = [ROLES.SNED_COORDINATOR, ROLES.SCHOOL_HEAD, ROLES.TEACHER]
 export const LEARNER_EDITOR_ROLES = [ROLES.SNED_COORDINATOR]
 

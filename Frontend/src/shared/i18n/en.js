@@ -46,7 +46,6 @@ const en = {
   'tracker.state.in_progress': 'In progress',
   'tracker.state.needs_check': 'Needs your check',
   'tracker.state.done': 'Done',
-  'tracker.continue': 'Continue: {step}',
   'tracker.allDone': 'All steps are done. Keep logging progress every week.',
   'tracker.stepOf': 'Step {number} of {total}',
 

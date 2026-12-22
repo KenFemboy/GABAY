@@ -15,8 +15,11 @@ const PHONE_CIRCLE = {
 /**
  * Report -> Findings -> Goals -> IEP -> Tracking (docs/FRONTEND_DESIGN_GUIDE.txt section 5).
  * steps: [{ key, state, detail }], current: key of the next step, linkFor(key) -> path.
+ * action: { to, label } of what the signed-in user does next; without it there is no button,
+ * because the next step is someone else's (or GABAY is still working).
+ * onFollow(to): called when a link of the tracker is pressed.
  */
-export default function StepTracker({ steps, current, linkFor }) {
+export default function StepTracker({ steps, current, linkFor, action = null, onFollow }) {
   const { t } = useT()
   const currentStep = steps.find((s) => s.key === current)
   const circle = (step, isCurrent) => [
@@ -35,6 +38,7 @@ export default function StepTracker({ steps, current, linkFor }) {
               <Link
                 aria-current={isCurrent ? 'step' : undefined}
                 className={`flex min-h-11 items-center hover:bg-ground @max-2xl:w-11 @max-2xl:shrink-0 @max-2xl:justify-center @max-2xl:rounded-full @2xl:min-w-0 @2xl:flex-1 @2xl:gap-2 @2xl:rounded-lg @2xl:border @2xl:px-2 @2xl:py-1.5 ${isCurrent ? '@2xl:border-primary @2xl:ring-1 @2xl:ring-primary' : '@2xl:border-line'}`}
+                onClick={() => onFollow?.(linkFor(step.key))}
                 title={step.detail}
                 to={linkFor(step.key)}
               >
@@ -71,9 +75,11 @@ export default function StepTracker({ steps, current, linkFor }) {
               </p>
               <p className="mt-0.5 text-sm text-muted @2xl:mt-0">{currentStep.detail}</p>
             </div>
-            <Link className={`${primaryButtonClass} @2xl:text-sm`} to={linkFor(currentStep.key)}>
-              {t('tracker.continue', { step: t(`tracker.step.${currentStep.key}`) })}
-            </Link>
+            {action && (
+              <Link className={`${primaryButtonClass} @2xl:text-sm`} onClick={() => onFollow?.(action.to)} to={action.to}>
+                {action.label}
+              </Link>
+            )}
           </>
         ) : (
           <p className="text-sm text-primary">✓ {t('tracker.allDone')}</p>

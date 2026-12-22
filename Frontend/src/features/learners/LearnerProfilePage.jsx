@@ -14,7 +14,7 @@ import ProgressTab from '../progress/ProgressTab'
 import EvaluationsTab from '../evaluations/EvaluationsTab'
 import AssignmentsPanel from './AssignmentsPanel'
 import JourneyTracker from './JourneyTracker'
-import { GRADE_LABELS, LEARNER_EDITOR_ROLES, PROFILE_TABS, SEX_LABELS } from './constants'
+import { GRADE_LABELS, LEARNER_EDITOR_ROLES, LEARNER_TABS_ID, PROFILE_TABS, SEX_LABELS } from './constants'
 import LearnerForm from './LearnerForm'
 import StatusBadge from './StatusBadge'
 import useT from '../../shared/i18n/useT'
@@ -167,7 +167,7 @@ function LearnerProfile({ learnerId }) {
 
       <AssignmentsPanel canEdit={canEdit} learner={learner} />
 
-      <section className="rounded-xl bg-white shadow">
+      <section className="scroll-mt-4 rounded-xl bg-white shadow focus:outline-none" id={LEARNER_TABS_ID} tabIndex={-1}>
         <div className="flex gap-1 overflow-x-auto border-b border-line px-4" role="tablist">
           {PROFILE_TABS.map((tab) => {
             const module = modules[tab.key]

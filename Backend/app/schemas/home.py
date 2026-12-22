@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.schemas.learner import NextAction
+
 
 class JourneyStep(BaseModel):
     key: Literal["report", "findings", "goals", "iep", "tracking"]
@@ -14,6 +16,8 @@ class JourneyStep(BaseModel):
 class Journey(BaseModel):
     steps: list[JourneyStep]
     current: str | None
+    # What the signed-in user does next for this learner; None when the next step is someone else's.
+    next_action: NextAction | None = None
 
 
 class CardItem(BaseModel):

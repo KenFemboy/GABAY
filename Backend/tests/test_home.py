@@ -139,6 +139,34 @@ def test_journey_iep_and_tracking(client, coord_headers, active, pinned_today):
     assert current is None
 
 
+def next_action(client, headers, learner_id):
+    r = client.get(f"/api/learners/{learner_id}/journey", headers=headers)
+    assert r.status_code == 200, r.text
+    return r.json()["next_action"]
+
+
+def test_journey_next_action_depends_on_the_role(client, coord_headers, make_user, login, active, pinned_today):
+    """The learner page's button: the signed-in user's own next step, or nothing (D-009)."""
+    teacher = make_user(Role.TEACHER)
+    as_teacher = login(teacher)
+    as_head = login(make_user(Role.SCHOOL_HEAD))
+
+    # Step 1, Report: only the SNED Coordinator adds reports.
+    learner = new_learner(client, coord_headers, "JRN-5")
+    client.post(f"/api/learners/{learner['id']}/assignments", headers=coord_headers, json={"user_id": teacher.id})
+    assert next_action(client, coord_headers, learner["id"]) == {
+        "key": "add_report", "to": f"/learners/{learner['id']}/reports/new"}
+    assert next_action(client, as_teacher, learner["id"]) is None
+    assert next_action(client, as_head, learner["id"]) is None
+
+    # Step 5, Tracking with nothing logged lately: the Teacher logs the week.
+    tracked, _ = active(code="JRN-6")
+    client.post(f"/api/learners/{tracked['id']}/assignments", headers=coord_headers, json={"user_id": teacher.id})
+    assert next_action(client, as_teacher, tracked["id"]) == {"key": "log_week", "to": f"/learners/{tracked['id']}/log"}
+    assert next_action(client, coord_headers, tracked["id"]) is None
+    assert next_action(client, as_head, tracked["id"]) is None
+
+
 def test_journey_respects_teacher_visibility(client, coord_headers, make_user, login):
     learner = new_learner(client, coord_headers, "JRN-4")
     stranger = login(make_user(Role.TEACHER))
