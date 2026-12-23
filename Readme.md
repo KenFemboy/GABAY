@@ -2,6 +2,8 @@
 
 Full-stack foundation for the GABAY application.
 
+Just want to run it for development? See [`readme.short.md`](readme.short.md).
+
 ## Prerequisites
 
 - Node.js 20+
@@ -45,6 +47,19 @@ Full-stack foundation for the GABAY application.
 
 The frontend is available at `http://localhost:5173`. The API is available at
 `http://localhost:8000`, with interactive documentation at `/docs`.
+
+**On a phone or another computer on the same Wi-Fi:** `npm run dev` also listens on the
+network. Open the **Network** address Vite prints (for example `http://192.168.1.10:5173`).
+The frontend passes `/api` calls to the API on this computer, so the API itself stays private.
+
+- The first time, Windows asks to let Node.js through the firewall. Allow it on **Private**
+  networks only, and set the Wi-Fi to Private.
+- Anyone on the same Wi-Fi can reach the sign-in page while it runs. On a shared network, use
+  made-up data only.
+- Over plain `http` on another device, **Copy** on a one-time password can't use the clipboard;
+  select the password by hand.
+- With `STORAGE_BACKEND=local`, uploaded files open from `PUBLIC_API_URL`. To open them from
+  another device, set it to `http://<this computer's address>:5173`.
 
 ## Deployment
 

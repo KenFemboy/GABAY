@@ -235,7 +235,7 @@ Never put this setup on a public server: it uses placeholder passwords and has n
 |---|---|
 | The website cannot reach the server | Part A: the tunnel stopped, or Vercel still has the old tunnel address. Update `VITE_API_BASE_URL` and redeploy |
 | CORS error in the browser | `FRONTEND_ORIGIN` is not exactly the website address, or GABAY was not restarted. Vercel preview links also fail, because only one address is allowed |
-| The website calls `localhost:8000` | `VITE_API_BASE_URL` was missing when Vercel built it. Add it and redeploy |
+| API calls go to the Vercel site's own `/api` and fail | `VITE_API_BASE_URL` was missing when Vercel built it. Add it and redeploy |
 | Every API call gives 404 | `/api` is missing at the end of `VITE_API_BASE_URL` |
 | Cloudflare error page | GABAY is not running on port 8000 |
 | Reports stay on "Reading…" | The worker is not running. Look for `[worker]` in the `npm run dev` terminal, or the `gabay-worker` logs on Render |

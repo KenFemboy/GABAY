@@ -54,7 +54,8 @@ Needed on the computer first:
     cd ..\Frontend
     npm install
     copy .env.example .env
-   (The default VITE_API_BASE_URL=http://localhost:8000/api is fine for local use.)
+   (The default VITE_API_BASE_URL=/api is right for local use: the frontend
+   passes /api calls to the API on this computer.)
 
 7) Project folder: install the dev starter (concurrently)
 
@@ -101,6 +102,18 @@ Then open:
     Status:   http://localhost:8000/api/config/status
 
 Stop each one with Ctrl+C.
+
+Open it on a phone or another computer (same Wi-Fi)
+
+    The [web] lines show a "Network:" address, for example
+    http://192.168.1.10:5173. Open that address on the other device.
+    - The first time, Windows asks to let Node.js through the firewall.
+      Allow it on Private networks only, and set this Wi-Fi to Private
+      (Settings > Network & internet > Wi-Fi > your network).
+    - Anyone on the same Wi-Fi can reach the sign-in page while it runs.
+      On a shared school network, use made-up data only.
+    - Copy on a one-time password doesn't work from another device (plain
+      http); select the password and copy it by hand.
 
 
 -------------------------------------------------------------------------------

@@ -31,7 +31,8 @@ export function clearToken() {
 }
 
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api',
+  // In dev, /api is passed to the API by the Vite server (vite.config.js); a deployed site sets its full API address.
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   headers: { 'Content-Type': 'application/json' },
 })
 
